@@ -242,7 +242,24 @@ class TrainingFacade(
     val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
 
     /** Treino de hoje, meta do dia e ofensiva (#951), no mesmo armazenamento local do progresso. */
-    val engagement = app.chesstier.engagement.EngagementTracker(boardStore, time, utcOffset)
+    /** XP e nível da conta (AC-TRE-23, AC-TRE-24), junto do progresso local. */
+    val xp = app.chesstier.xp.XpLedger(boardStore)
+    val engagement = app.chesstier.engagement.EngagementTracker(boardStore, time, utcOffset, onGoalMet = { streak ->
+        gainXp(listOfNotNull(app.chesstier.xp.XpSource.WORKOUT_DONE, app.chesstier.xp.XpSource.STREAK_KEPT.takeIf { streak.current >= 2 }))
+    })
+
+    /** Paga XP por uma ação; o Dev Mode não paga (como no Elo). */
+    private fun gainXp(source: app.chesstier.xp.XpSource, times: Int = 1) = gainXp(List(times.coerceAtLeast(0)) { source })
+
+    private fun gainXp(sources: List<app.chesstier.xp.XpSource>) {
+        if (!_devMode.value) xp.award(sources)
+    }
+
+    /** A pessoa pegou [count] estrelas no desafio de Primeiros passos (AC-TRE-24). */
+    fun onStarsCollected(count: Int) = gainXp(app.chesstier.xp.XpSource.STAR, count)
+
+    /** Puzzles resolvidos fora da facade (Tática da Academia, Puzzle do dia): [count] puzzles (AC-TRE-24). */
+    fun onPuzzlesSolved(count: Int) = gainXp(app.chesstier.xp.XpSource.PUZZLE, count)
 
     private val mistakeStore = app.chesstier.mistakes.MistakeStore(boardStore)
     private val _mistakes = MutableStateFlow(mistakeStore.load())
@@ -1193,6 +1210,7 @@ class TrainingFacade(
         val next = real.solvePosition(trail) ?: return
         // Published before the progress so the screen never sees a finished stop without its completion (#531).
         if (next.completed > real.completed) {
+            gainXp(app.chesstier.xp.XpSource.LESSON_WON)
             val elo = applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
             _lessonCompletion.value = LessonCompletion(trail.tutorId, stop.number, elo)
         }
@@ -1225,6 +1243,7 @@ class TrainingFacade(
         val expected = session.expectedMove()
         val attempt = session.attempt(move)
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        if (correct != null) gainXp(listOfNotNull(app.chesstier.xp.XpSource.CORRECT_MOVE, app.chesstier.xp.XpSource.PUZZLE.takeIf { correct.solved }))
         if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) reportPuzzleMistake(fenBefore, expected.uci(), session)
         reviewEntryId?.let { settleReview(it, attempt) }
         if (correct?.reply != null) pauseBeforePuzzleReply()
@@ -1351,6 +1370,7 @@ class TrainingFacade(
                     app.chesstier.mistakes.TacticalThemes.ofMissedMove(ask.fen, it.uci()) ?: app.chesstier.mistakes.TacticalThemes.GENERIC)
             }
         }
+        if (result is app.chesstier.lesson.AskResult.Correct) gainXp(app.chesstier.xp.XpSource.CORRECT_MOVE)
         lessonRunner = next
         settleLesson(result as? app.chesstier.lesson.AskResult.Wrong)
         return result
@@ -1369,6 +1389,7 @@ class TrainingFacade(
             reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fenBefore, expected.uci(), lessonRunner?.lesson?.title.orEmpty(), theme)
         }
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        if (correct != null) gainXp(listOfNotNull(app.chesstier.xp.XpSource.CORRECT_MOVE, app.chesstier.xp.XpSource.PUZZLE.takeIf { correct.solved }))
         if (correct?.reply != null) pauseBeforePuzzleReply()
         _lessonPuzzle.value = puzzleRunOf(session, reply = correct?.reply, hint = if (correct == null) _lessonPuzzle.value?.hint else null)
         if (correct?.solved == true) {
@@ -1867,7 +1888,7 @@ class TrainingFacade(
         if (!canEnterTutor(trail.tutorId)) return
         val current = progress.getLessonProgress(trail.tutorId)
         if (current.currentStop(trail) != stop) return
-        current.completeStop(trail)?.let { progress.saveLessonProgress(trail.tutorId, it); setTrail(trail.tutorId, it); floorStepDone(trail.tutorId, "lesson:") }
+        current.completeStop(trail)?.let { progress.saveLessonProgress(trail.tutorId, it); setTrail(trail.tutorId, it); gainXp(app.chesstier.xp.XpSource.LESSON_WON); floorStepDone(trail.tutorId, "lesson:") }
     }
 
     /** Tutor presentation video (#283): watched once, then the card goes straight to the lessons. */
@@ -1910,6 +1931,7 @@ class TrainingFacade(
         val next = progress.getLessonProgress(SARAH_ID).completeFirstSteps() ?: return
         progress.saveLessonProgress(SARAH_ID, next)
         setTrail(SARAH_ID, next)
+        gainXp(app.chesstier.xp.XpSource.LESSON_WON)
         floorStepDone(SARAH_ID, "lesson:")
     }
 
@@ -1962,6 +1984,7 @@ class TrainingFacade(
     /** A lesson finished for the first time outside the puzzle trail (middlegame): the same +Elo as a won lesson, shown inline (#531). Null in Dev Mode or with the tank full. */
     suspend fun awardLessonWin(): app.chesstier.journey.EloChange? {
         if (_devMode.value) return null
+        gainXp(app.chesstier.xp.XpSource.LESSON_WON) // o XP não para quando o tanque do Elo enche
         return applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
     }
 
@@ -3084,6 +3107,7 @@ class TrainingFacade(
                 _profile.value = progress.getProfile()
                 _recentGames.value = progress.recentGames(20)
                 settleChallenge(settledFloor, score, ratingBeforeGame)
+                if (freeSettled) app.chesstier.xp.XpSource.ofFreeGame(score)?.let { gainXp(it) } // AC-TRE-24: vitória vale mais
                 // A partida livre não dá nem tira Elo (AC-JOG-10, decisão do Dono em 30/11, #757): nada de applyElo nem celebração.
                 if (!freeSettled && proofOpponent == null && trailSettled == null) applyElo { it } // plain games keep the old rule, still held inside the tutor's band
                 // Any finished game completes the proof (a result, not a win, is what the lesson asks for).

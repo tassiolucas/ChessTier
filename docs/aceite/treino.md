@@ -201,3 +201,39 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #951
 - **Status conhecido:** pedido novo.
+
+### AC-TRE-23: XP sem teto e nível de conta
+- **Pedido:** "XP sem teto e nível de conta (o Elo continua em tanque por andar e para de recompensar quando enche)... Curva de nível crescente (ex.: nível n pede 100+40·n XP; documente)" (Tássio, 2026-12-19, engajamento fase 1)
+- **Critério:**
+  - A conta começa no nível 1 com 0 XP. Passar do nível n para o n+1 pede 100 + 40·n XP (140, 180, 220...); o XP total acumulado é 20·(n−1)·(n+5) para estar no nível n.
+  - O XP não tem teto: continua somando com o Elo cheio e depois do último andar.
+  - O XP é guardado no armazenamento local do progresso (chave `engagement_xp`) e sobrevive a fechar o app; valor corrompido ou negativo vira 0.
+  - O Elo segue como estava (tanque por andar, sem ganho quando enche).
+  - Subir de nível deixa um gancho de recompensa por nível (`LevelReward`, vazio nesta fase; o baú é da fase 2).
+- **Prova:** unit (curva, limites de nível, persistência, sem teto).
+- **Roteiro:** unit
+- **Issue/PR:** #961
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-24: fontes de XP por ação
+- **Pedido:** "XP por ação: lance certo em lição/treino, lição vencida, estrela, Treino de hoje concluído, puzzle, partida no Jogo livre (vitória vale mais), ofensiva mantida" (Tássio, 2026-12-19)
+- **Critério:**
+  - Cada ação rende XP fixo: lance certo em lição ou treino 2, estrela 5, puzzle resolvido 15, lição vencida 30, Treino de hoje concluído 50, ofensiva mantida (meta do dia que estende a ofensiva) 10, partida no Jogo livre: vitória 40, empate 20, derrota 10.
+  - Lance errado não rende XP. Dev Mode não rende XP.
+  - Cada ação rende uma vez só por ocorrência (o mesmo passo não paga duas vezes).
+- **Prova:** unit (tabela de valores e cada gancho: lição, treino, puzzle, estrela, Treino de hoje, partida livre).
+- **Roteiro:** unit
+- **Issue/PR:** #961
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-25: nível e XP na Início e celebrações
+- **Pedido:** "Mostre na Início o nível e a barra de XP ao lado do Elo, e '+N XP' animado nas celebrações. Subir de nível tem celebração." Respeitar Reduzir movimento e o mudo (Tássio, 2026-12-19)
+- **Critério:**
+  - A Início mostra "Nível N" e a barra de XP (XP do nível / XP pedido) ao lado do Elo.
+  - Ao ganhar XP numa celebração aparece "+N XP" animado (contando até N); com Reduzir movimento aparece o valor final de uma vez.
+  - Subir de nível mostra uma celebração com o novo nível; o som respeita o mudo do app e o segundo plano.
+  - Texto sem corte em retrato, paisagem e fonte 1,3.
+- **Prova:** print (Início, "+N XP", subida de nível; retrato, paisagem e fonte 1,3).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #961
+- **Status conhecido:** pedido novo.
