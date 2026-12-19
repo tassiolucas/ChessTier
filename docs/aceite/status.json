@@ -1198,5 +1198,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "PR: captura de crash, vídeo com AVPlayerLayer como layer da view e testes; falta o Tássio abrir o app no iPhone."
+  },
+  "AC-VOZ-19": {
+    "issue": "#949",
+    "roteiro": "unit (SarahVoiceCoverageTest, LessonVoiceRealManifestTest) e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "bloqueado: falta gerar e publicar o MP3 (chaves ElevenLabs e R2)."
   }
 }
