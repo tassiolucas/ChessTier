@@ -32,4 +32,13 @@ class PreviousCrashTest {
         assertEquals(1, store.clears)
         assertNull(PreviousCrash(store).report)
     }
+
+    // AC-REL-15: arquivo que só tem BOM/NUL/espaços invisíveis não vira tela vazia: nenhuma tela.
+    @Test fun AC_REL_15_arquivo_so_com_bom_ou_nul_nao_mostra_tela() {
+        assertNull(PreviousCrash(FakeStore("\uFEFF\u0000\u0000 \n")).report)
+    }
+
+    @Test fun AC_REL_15_texto_com_bom_na_frente_chega_sem_o_bom() {
+        assertEquals("CRASH x", PreviousCrash(FakeStore("\uFEFFCRASH x\u0000")).report)
+    }
 }
