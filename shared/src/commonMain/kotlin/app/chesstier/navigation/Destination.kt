@@ -78,6 +78,10 @@ sealed interface Destination {
 
     /** Treino livre: review of the player's own mistakes in spaced repetition (#569; was a random lesson review, #355). */
     data object LessonReview : FullScreen { override val key = "lesson-review" }
+    /** Treino de hoje (#951, AC-TRE-19): a sessão em passos; abre a revisão, o puzzle do dia e a lição do andar. */
+    data object TodayWorkout : FullScreen { override val key = "today-workout" }
+    /** Passo "revisão" do Treino de hoje: a revisão de erros que termina ao acertar uma posição. */
+    data object TodayReview : FullScreen { override val key = "today-review" }
 
     /** Academy > Táticas (6e): themes, daily puzzle and the Woodpecker cycle (#304). */
     data object AcademyTactics : FullScreen { override val key = "academy-tactics" }
@@ -204,6 +208,8 @@ sealed interface Destination {
             key.startsWith("lesson:") -> parseLesson(key)
             key.startsWith("intro-video:") -> parseIntroVideo(key)
             key == "lesson-review" -> LessonReview
+            key == "today-workout" -> TodayWorkout
+            key == "today-review" -> TodayReview
             key == "academy-tactics" -> AcademyTactics
             key.startsWith("academy-tactics:") -> key.removePrefix("academy-tactics:").takeIf { it.isNotBlank() }?.let(::AcademyTacticsPlay)
             key == "lessons" -> Lessons

@@ -924,4 +924,37 @@
     <string name="fs_test_rule">Acertou as 3? Você pula os primeiros passos.</string>
     <string name="fs_test_wrong_title">Não foi dessa vez</string>
     <string name="fs_test_wrong_speech">Tudo bem! Vamos começar do zero, um passo de cada vez. Eu estou com você.</string>
+
+    <!-- Treino de hoje, meta do dia e ofensiva (#951, AC-TRE-19..22) -->
+    <string name="today_plate">TREINO DE HOJE · 5 A 10 MIN</string>
+    <string name="today_title_idle">Seu treino do dia está pronto</string>
+    <string name="today_title_step">Passo %1$d de %2$d</string>
+    <string name="today_title_done">Treino de hoje concluído</string>
+    <string name="today_cta_start">Começar</string>
+    <string name="today_cta_continue">Continuar</string>
+    <string name="today_cta_done">Ver o resumo</string>
+    <string name="today_step_review">Revise um erro antigo</string>
+    <string name="today_step_puzzle">Puzzle do dia</string>
+    <string name="today_step_lesson">Lição do andar</string>
+    <string name="today_step_challenge">Desafio do andar</string>
+    <string name="today_step_done">feito</string>
+    <string name="today_idle_body">Revisão, puzzle e lição, montados para você.</string>
+    <string name="today_at_risk">Faça o treino hoje para manter a ofensiva.</string>
+    <string name="today_streak_one">Ofensiva: 1 dia seguido</string>
+    <string name="today_streak_many">Ofensiva: %1$d dias seguidos</string>
+    <string name="today_streak_none">Sem ofensiva ainda</string>
+    <string name="today_freezes">Congelares guardados: %1$d</string>
+    <string name="today_screen_title">Treino de hoje</string>
+    <string name="today_screen_intro">Passos curtos, montados para você. Feche o treino e a meta do dia está cumprida.</string>
+    <string name="today_empty">Hoje não há nada para montar. Volte amanhã.</string>
+    <string name="today_loading">Montando o seu treino…</string>
+    <string name="today_done_headline">Meta do dia cumprida!</string>
+    <string name="today_done_summary">Você fechou o treino de hoje.</string>
+    <string name="today_done_streak_one">1 dia de ofensiva</string>
+    <string name="today_done_streak_many">%1$d dias de ofensiva</string>
+    <string name="today_done_best">Seu recorde: %1$d dias</string>
+    <string name="today_done_milestone">Marco de %1$d dias seguidos!</string>
+    <string name="today_done_freeze">Você ganhou um congelar: ele perdoa 1 dia perdido. Guardados: %1$d</string>
+    <string name="today_done_back">Voltar à Início</string>
+    <string name="today_review_continue">Continuar o treino</string>
 </resources>

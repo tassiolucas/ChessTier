@@ -288,6 +288,7 @@ fun ChessTierApp(
                                     onMenu = { homeMenuOpen = true },
                                     onOpenLessons = openTutorCard,
                                     onTrainings = { stack = stack.push(Destination.LessonReview) },
+                                    onToday = { stack = stack.push(Destination.TodayWorkout) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
@@ -354,6 +355,22 @@ fun ChessTierApp(
                                     goBack()
                                 },
                             )
+                            Destination.TodayWorkout -> FullScreenFrame(onBack = goBack) {
+                                app.chesstier.ui.home.TodayWorkoutScreen(
+                                    facade,
+                                    onOpenStep = { kind ->
+                                        when (kind) {
+                                            app.chesstier.engagement.StepKind.REVIEW -> stack = stack.push(Destination.TodayReview)
+                                            app.chesstier.engagement.StepKind.PUZZLE -> stack = stack.push(Destination.AcademyTacticsPlay("daily"))
+                                            app.chesstier.engagement.StepKind.FLOOR -> scope.launch {
+                                                stack = stack.push(facade.floorTutorEntry(TutorLessons.forFloor(journey.currentFloor).tutorId))
+                                            }
+                                        }
+                                    },
+                                    onHome = goBack,
+                                )
+                            }
+                            Destination.TodayReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) }, startReviewing = true, onSessionStep = goBack)
                             Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) })
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()

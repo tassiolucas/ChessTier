@@ -105,4 +105,12 @@ class StreakTest {
         assertEquals(s, s.recordGoalMet(99))
         assertEquals(s, s.sync(99))
     }
+
+    @Test
+    fun `AC-TRE-22 the day a freeze is earned is known so the completion screen can say it`() {
+        assertFalse(days(100, 6).freezeEarnedOn(105))
+        assertTrue(days(100, 7).freezeEarnedOn(106))
+        assertFalse(days(100, 7).freezeEarnedOn(107))
+        assertTrue(days(100, 14).freezeEarnedOn(113))
+    }
 }

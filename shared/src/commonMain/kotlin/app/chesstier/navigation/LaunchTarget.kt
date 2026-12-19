@@ -79,6 +79,7 @@ object LaunchTarget {
         val parts = target?.split('/') ?: return null
         return when (parts.first()) {
             "home" -> BackStack().takeIf { parts.size == 1 }
+            "today" -> BackStack().push(Destination.TodayWorkout).takeIf { parts.size == 1 }
             "lessons" -> lessons(parts.drop(1))
             "free-play" -> when (parts.drop(1)) {
                 emptyList<String>() -> BackStack(Destination.FreePlay)

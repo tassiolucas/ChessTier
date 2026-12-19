@@ -52,6 +52,26 @@
    "manual": false
   },
   {
+   "id": "today-workout",
+   "nome": "Treino de hoje (sessão em passos e conclusão)",
+   "aba": "Início",
+   "dev": "today",
+   "passos": [],
+   "expect": [
+    "Treino de hoje"
+   ],
+   "estados": [
+    "sessão (passos)",
+    "concluído"
+   ],
+   "ref": [
+    "docs/screenshots/951-treino-de-hoje/sessao-passo-2-360x800-dia.png"
+   ],
+   "origem": "#951",
+   "fluxo": false,
+   "manual": false
+  },
+  {
    "id": "progress",
    "nome": "Meu progresso (4 trilhas da árvore de conhecimento)",
    "aba": "Início",

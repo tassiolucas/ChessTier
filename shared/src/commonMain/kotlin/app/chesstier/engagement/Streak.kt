@@ -54,6 +54,9 @@ data class Streak(
     /** O marco batido em [today], se foi hoje. */
     fun milestoneOn(today: Long): Int? = milestone.takeIf { milestoneDay == today && it > 0 }
 
+    /** Hoje a meta fechou um múltiplo de [FREEZE_EVERY] dias: a pessoa ganhou (ou já tinha o teto de) um congelar. */
+    fun freezeEarnedOn(today: Long): Boolean = doneOn(today) && current % FREEZE_EVERY == 0
+
     /** Dado salvo é fronteira: números absurdos viram valores possíveis. */
     fun sanitized(): Streak = copy(
         current = current.coerceAtLeast(0), best = maxOf(best, current).coerceAtLeast(0),
