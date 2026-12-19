@@ -84,6 +84,7 @@ import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.kit.SpeechBubble
 import app.chesstier.ui.kit.TypingSpeechBubble
 import app.chesstier.ui.lessons.LessonVoice
+import app.chesstier.ui.lessons.LocalLessonVoice
 import app.chesstier.ui.lessons.LocalMeasureOnly
 import app.chesstier.ui.lessons.ProvideLessonVoice
 import app.chesstier.ui.lessons.TutorSays
@@ -124,7 +125,13 @@ fun FirstStepsScreen(facade: TrainingFacade, onBack: () -> Unit, onNextLesson: (
 
 /** Stateless lição 1: the same header, title, step bar, coach line and fixed footer of the lesson match. */
 @Composable
-fun FirstStepsContent(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
+fun FirstStepsContent(flow: FirstStepsFlow, onFlowChange: (FirstStepsFlow) -> Unit, onBack: () -> Unit, onNextLesson: () -> Unit) {
+    // AC-VOZ-18 (#950): trocar de passo é ação da pessoa e corta a fala que toca na hora; senão a do passo novo (follow) esperava a velha acabar.
+    val cut = LocalLessonVoice.current?.cut
+    val onFlow: (FirstStepsFlow) -> Unit = { next ->
+        if (next.stage != flow.stage || next.pieceIndex != flow.pieceIndex || next.testIndex != flow.testIndex) cut?.invoke()
+        onFlowChange(next)
+    }
     val plate = stringResource(if (flow.stage == FirstStepsStage.TEST) Res.string.fs_plate_test else Res.string.fs_plate)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.statusBarsPadding()) { GameHeader(plate, onBack) }

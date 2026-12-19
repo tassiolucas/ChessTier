@@ -1198,5 +1198,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "PR: captura de crash, vídeo com AVPlayerLayer como layer da view e testes; falta o Tássio abrir o app no iPhone."
+  },
+  "AC-VOZ-18": {
+    "issue": "#950",
+    "roteiro": "unit (FirstStepsCutsSpeechOnAdvanceTest, SpeechQueueAdvanceCutTest)",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR do #950; falta o vídeo no iPad."
   }
 }
