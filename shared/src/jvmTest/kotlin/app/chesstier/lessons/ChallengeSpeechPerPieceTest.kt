@@ -19,7 +19,7 @@ class ChallengeSpeechPerPieceTest {
     private val pieces = mapOf("rook" to "torre", "bishop" to "bispo", "queen" to "dama", "knight" to "cavalo", "king" to "rei", "pawn" to "peão")
     private val moments = mapOf("open" to listOf(""), "hint" to listOf(""), "done" to listOf("_1", "_2"), "miss" to listOf("_1", "_2"))
 
-    private fun keys(piece: String) = moments.flatMap { (m, v) -> v.map { "fs_challenge_speech_${m}_$piece$it" } }
+    private fun keys(piece: String) = moments.flatMap { (m, v) -> v.map { "fs_challenge_line_${m}_$piece$it" } }
 
     @Test fun ac_aul_44_every_piece_has_lines_for_open_hint_done_and_miss() {
         val missing = pieces.keys.flatMap { p -> keys(p).filter { it !in strings } }
@@ -48,9 +48,9 @@ class ChallengeSpeechPerPieceTest {
 
     @Test fun ac_aul_44_each_piece_opens_by_name_and_variants_differ() {
         for ((p, pt) in pieces) {
-            assertTrue(strings.getValue("fs_challenge_speech_open_$p").contains(pt, ignoreCase = true), "$p opening does not name the piece")
-            assertTrue(strings.getValue("fs_challenge_speech_done_${p}_1") != strings.getValue("fs_challenge_speech_done_${p}_2"), "$p done variants equal")
-            assertTrue(strings.getValue("fs_challenge_speech_miss_${p}_1") != strings.getValue("fs_challenge_speech_miss_${p}_2"), "$p miss variants equal")
+            assertTrue(strings.getValue("fs_challenge_line_open_$p").contains(pt, ignoreCase = true), "$p opening does not name the piece")
+            assertTrue(strings.getValue("fs_challenge_line_done_${p}_1") != strings.getValue("fs_challenge_line_done_${p}_2"), "$p done variants equal")
+            assertTrue(strings.getValue("fs_challenge_line_miss_${p}_1") != strings.getValue("fs_challenge_line_miss_${p}_2"), "$p miss variants equal")
         }
     }
 }

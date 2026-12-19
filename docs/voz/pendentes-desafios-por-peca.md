@@ -1,11 +1,11 @@
 # Falas novas dos desafios de Primeiros passos (AC-AUL-44, #956)
 
-**Para o Tássio revisar antes de qualquer áudio.** Nenhum crédito do ElevenLabs foi gasto: as 36 falas abaixo estão no catálogo (`composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json`, seção `falas`) e nas strings, e hoje aparecem só em texto (sem áudio a Sarah fica em texto, nunca no TTS do aparelho).
+**Para o Tássio revisar antes de qualquer áudio.** Nenhum crédito do ElevenLabs foi gasto: as 36 falas abaixo estão só nas strings (`fs_challenge_line_*` em `values/strings.xml`) e aparecem em texto (sem áudio a Sarah fica em texto, nunca no TTS do aparelho). Elas **não** estão no catálogo de voz (`pt-BR.json`) de propósito: o `VoiceGateInvariantsTest` exige clipe no pacote para toda fala do catálogo.
 
 - Total: 36 falas, 2477 caracteres falados (mais a tag de emoção de cada uma na hora de gerar).
-- Ids novos, sem áudio gravado. Os ids antigos (`PASSOS.desafio_torre.1` ... `PASSOS.desafio_peao.1`, `PASSOS.desafio_dica.1`, `PASSOS.desafio_fim.1`) seguem no catálogo com o áudio que já existe, mas nenhuma tela os usa mais.
+- Os ids da tabela são os propostos para o catálogo. Os ids antigos (`PASSOS.desafio_torre.1` ... `PASSOS.desafio_peao.1`, `PASSOS.desafio_dica.1`, `PASSOS.desafio_fim.1`) seguem no catálogo com o áudio que já existe, mas nenhuma tela os usa mais.
 - Tom conferido com `docs/coach/sarah-guia-de-tom.md`: 40 a 110 caracteres, no máximo dois períodos e uma exclamação, sem algarismo, sem casa, sem gíria.
-- Depois da revisão: gerar só estes 36 ids com a voz da Sarah (a tag da tabela vira a emoção) e publicar no pacote de voz.
+- Depois da revisão: gerar só estes 36 com a voz da Sarah (a tag da tabela vira a emoção), publicar no pacote de voz e, no mesmo PR, pôr as falas no `pt-BR.json` com estes ids, trocar `fs_challenge_line_*` por nomes `*_speech` e mapeá-los no `SarahVoiceCoverageTest`.
 
 | id | momento | peça | tag / expressão | fala |
 |---|---|---|---|---|

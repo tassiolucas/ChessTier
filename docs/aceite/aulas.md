@@ -401,7 +401,7 @@
   - Cada uma das 6 peças tem fala própria de abertura, de dica, de acerto (2 variantes) e de erro (2 variantes).
   - Nenhuma frase se repete entre peças, nem trocando só o nome da peça.
   - Tocar numa casa que a peça não alcança faz a Sarah dar a fala de erro daquela peça; terminar o desafio dá a de acerto.
-  - As falas seguem o guia de tom (`docs/coach/sarah-guia-de-tom.md`). Falas novas ficam só em texto até o Tássio revisar a lista (`docs/voz/pendentes-desafios-por-peca.md`); sem geração de áudio.
+  - As falas seguem o guia de tom (`docs/coach/sarah-guia-de-tom.md`). Falas novas ficam só em texto (strings, fora do catálogo de voz) até o Tássio revisar a lista (`docs/voz/pendentes-desafios-por-peca.md`); sem geração de áudio.
   - Vale para Android e iOS (código comum).
 - **Prova:** unit (`ChallengeSpeechPerPieceTest` e `FirstStepsTest`, nomes `ac_aul_44_*`) e print antes/depois do desafio.
 - **Roteiro:** unit

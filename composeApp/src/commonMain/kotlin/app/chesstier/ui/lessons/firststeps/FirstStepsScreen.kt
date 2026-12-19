@@ -572,54 +572,54 @@ private fun FirstPiece.challengeTitleRes(): StringResource = when (this) {
 
 /** Sarah's own lines for each piece's challenge (AC-AUL-44): opening, hint, done and miss, never shared between pieces. */
 private fun FirstPiece.challengeOpenRes(): StringResource = when (this) {
-    FirstPiece.ROOK -> Res.string.fs_challenge_speech_open_rook
-    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_open_bishop
-    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_open_queen
-    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_open_knight
-    FirstPiece.KING -> Res.string.fs_challenge_speech_open_king
-    FirstPiece.PAWN -> Res.string.fs_challenge_speech_open_pawn
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_open_rook
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_open_bishop
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_open_queen
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_open_knight
+    FirstPiece.KING -> Res.string.fs_challenge_line_open_king
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_open_pawn
 }
 
 private fun FirstPiece.challengeHintRes(): StringResource = when (this) {
-    FirstPiece.ROOK -> Res.string.fs_challenge_speech_hint_rook
-    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_hint_bishop
-    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_hint_queen
-    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_hint_knight
-    FirstPiece.KING -> Res.string.fs_challenge_speech_hint_king
-    FirstPiece.PAWN -> Res.string.fs_challenge_speech_hint_pawn
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_hint_rook
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_hint_bishop
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_hint_queen
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_hint_knight
+    FirstPiece.KING -> Res.string.fs_challenge_line_hint_king
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_hint_pawn
 }
 
 /** Two variants of "done", picked by the moves it took; two of "miss", alternating with each miss. */
 private fun FirstPiece.challengeDoneRes(variant: Int): StringResource = if (variant % 2 == 0) when (this) {
-    FirstPiece.ROOK -> Res.string.fs_challenge_speech_done_rook_1
-    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_done_bishop_1
-    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_done_queen_1
-    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_done_knight_1
-    FirstPiece.KING -> Res.string.fs_challenge_speech_done_king_1
-    FirstPiece.PAWN -> Res.string.fs_challenge_speech_done_pawn_1
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_done_rook_1
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_done_bishop_1
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_done_queen_1
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_done_knight_1
+    FirstPiece.KING -> Res.string.fs_challenge_line_done_king_1
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_done_pawn_1
 } else when (this) {
-    FirstPiece.ROOK -> Res.string.fs_challenge_speech_done_rook_2
-    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_done_bishop_2
-    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_done_queen_2
-    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_done_knight_2
-    FirstPiece.KING -> Res.string.fs_challenge_speech_done_king_2
-    FirstPiece.PAWN -> Res.string.fs_challenge_speech_done_pawn_2
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_done_rook_2
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_done_bishop_2
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_done_queen_2
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_done_knight_2
+    FirstPiece.KING -> Res.string.fs_challenge_line_done_king_2
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_done_pawn_2
 }
 
 private fun FirstPiece.challengeMissRes(variant: Int): StringResource = if (variant % 2 == 1) when (this) {
-    FirstPiece.ROOK -> Res.string.fs_challenge_speech_miss_rook_1
-    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_miss_bishop_1
-    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_miss_queen_1
-    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_miss_knight_1
-    FirstPiece.KING -> Res.string.fs_challenge_speech_miss_king_1
-    FirstPiece.PAWN -> Res.string.fs_challenge_speech_miss_pawn_1
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_miss_rook_1
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_miss_bishop_1
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_miss_queen_1
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_miss_knight_1
+    FirstPiece.KING -> Res.string.fs_challenge_line_miss_king_1
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_miss_pawn_1
 } else when (this) {
-    FirstPiece.ROOK -> Res.string.fs_challenge_speech_miss_rook_2
-    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_miss_bishop_2
-    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_miss_queen_2
-    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_miss_knight_2
-    FirstPiece.KING -> Res.string.fs_challenge_speech_miss_king_2
-    FirstPiece.PAWN -> Res.string.fs_challenge_speech_miss_pawn_2
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_miss_rook_2
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_miss_bishop_2
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_miss_queen_2
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_miss_knight_2
+    FirstPiece.KING -> Res.string.fs_challenge_line_miss_king_2
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_miss_pawn_2
 }
 
 /** A piece drawn with the player's chosen set (white). */
