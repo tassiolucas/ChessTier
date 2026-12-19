@@ -161,3 +161,43 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #771
 - **Status conhecido:** pedido novo. Exceção declarada ao AC-ACA-04 (Academia sem personagem): esta tela passa a ter a Sarah por pedido do Dono. O desafio diário e o ciclo mantêm o layout antigo.
+
+### AC-TRE-19: Treino de hoje na Início, em sessão de passos
+- **Pedido:** "um cartão grande 'Treino de hoje' [...] que abre uma sessão de 5–10 min montada para a pessoa: 1 revisão de erro antigo, o Puzzle do dia e 1 lição ou desafio do andar atual; progresso da sessão em passos (1/3, 2/3, 3/3) e tela de conclusão com celebração" (Tássio, 2026-12-19, estratégia de engajamento, fase 1)
+- **Critério:**
+  - A Início mostra, no topo, acima dos demais blocos, o cartão "Treino de hoje" com o passo atual ("Passo 1 de 3") e o botão para continuar.
+  - A sessão tem até 3 passos, nesta ordem: revisão de um erro devido (MistakeLog), Puzzle do dia e lição (ou desafio, se aberto) do andar atual. Sem erro devido, a sessão tem 2 passos e diz "n de 2".
+  - Cada passo concluído marca o passo; a sessão do dia é a mesma ao reabrir o app no mesmo dia.
+  - Ao fechar o último passo, a tela de conclusão celebra (Celebration existente); com Reduzir movimento mostra o quadro final de uma vez; com o app mudo, sem som.
+- **Prova:** print (cartão e passos, retrato, paisagem e fonte 1,3; conclusão) e unit (montagem e progresso da sessão).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-20: fechar o Treino de hoje cumpre a meta do dia
+- **Pedido:** "Fechar o Treino de hoje cumpre a meta do dia" (Tássio, 2026-12-19)
+- **Critério:** a meta do dia é cumprida quando todos os passos do Treino de hoje estão feitos, e só então; o cartão da Início passa a "Treino de hoje concluído". Fechar duas vezes no mesmo dia conta uma vez só. A virada do dia é pelo fuso do aparelho (meia-noite local), com relógio injetável nos testes.
+- **Prova:** unit (virada de dia, fuso, idempotência) e print do cartão concluído.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-21: ofensiva de dias seguidos
+- **Pedido:** "Ofensiva de dias seguidos: chama + número na Início" (Tássio, 2026-12-19). Substitui a decisão de 2026-11-18 ("não engaja", AC-AUL-25 e #448).
+- **Critério:** cada dia com a meta cumprida soma 1 à ofensiva; passar um dia sem cumprir (sem congelar) zera a ofensiva; a Início mostra a chama e o número. O dado fica no aparelho, junto do progresso. O recorde é guardado.
+- **Prova:** unit (soma, perda, mesmo dia, relógio voltando) e print (chama + número).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-22: marcos da ofensiva e congelar
+- **Pedido:** "marcos em 3, 7, 30 e 100 dias com celebração, 'congelar' ganho a cada 7 dias seguidos (máx. 2 guardados) que perdoa 1 dia perdido" (Tássio, 2026-12-19)
+- **Critério:**
+  - Chegar a 3, 7, 30 e 100 dias celebra o marco na tela de conclusão.
+  - A cada 7 dias seguidos (7, 14, 21...) a pessoa ganha 1 congelar; guarda no máximo 2.
+  - Um congelar perdoa 1 dia perdido: se faltou 1 dia e há congelar, a ofensiva continua e 1 congelar é gasto; faltaram n dias, gastam-se n congelares, e sem o bastante a ofensiva zera sem gastar nenhum.
+  - A Início mostra quantos congelares estão guardados.
+- **Prova:** unit (marcos, ganho, teto de 2, consumo, falta maior que o estoque) e print.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
