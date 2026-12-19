@@ -1198,5 +1198,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "PR: captura de crash, vídeo com AVPlayerLayer como layer da view e testes; falta o Tássio abrir o app no iPhone."
+  },
+  "AC-LAY-17": {
+    "issue": "#942",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #942: 3 botões no Início (HomePlayButtonsTest); falta conferir no iPad."
   }
 }

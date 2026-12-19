@@ -97,6 +97,10 @@ class HomeHubActions(
     val onOpenLessons: () -> Unit,
     val onTrainings: () -> Unit,
     val onReviewGames: () -> Unit,
+    /** AC-LAY-17: the big "start playing" buttons; [onContinueLesson] opens the next lesson of Sarah's trail. */
+    val onContinueLesson: () -> Unit = {},
+    val onOpenAcademy: () -> Unit = {},
+    val onStartFreePlay: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -133,7 +137,8 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val checked = remember(actions, facade, games) {
         HomeHubActions(
             actions.onMenu, actions.onOpenLessons, actions.onTrainings,
-            {
+            onContinueLesson = actions.onContinueLesson, onOpenAcademy = actions.onOpenAcademy, onStartFreePlay = actions.onStartFreePlay,
+            onReviewGames = {
                 val last = games.firstOrNull()
                 when (facade.reviewAvailability(last)) {
                     ReviewAvailability.MOMENTS -> actions.onReviewGames()

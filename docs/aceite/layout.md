@@ -150,3 +150,14 @@
 - **Issue/PR:** #632
 - **Status conhecido:** corrigido no PR do #632 (precisa de QA no emulador, paisagem com fonte 1,3).
 
+### AC-LAY-17: o Início tem 3 botões grandes para começar a jogar (Lições, Academia, Jogo livre)
+- **Pedido:** "o jogo não está com cara de jogo, o menu iniciar precisa de algumas opções para a pessoa iniciar a jogar" (2026-12-19, iPad, TestFlight 111, print 1.jpg: 3 botões grandes abaixo das insígnias, "Iniciar Lições", "Ir para a Academia", "Iniciar Jogo Livre")
+- **Critério:**
+  - Abaixo das insígnias o Início mostra 3 botões grandes, no estilo do app: o principal (destacado) continua de onde a pessoa parou nas Lições ("Continuar: Lição N da Sarah", N = próxima lição; num perfil novo, "Iniciar Lições"), depois "Ir para a Academia" e "Iniciar Jogo Livre".
+  - O principal abre a próxima lição; "Ir para a Academia" abre a aba Academia; "Iniciar Jogo Livre" abre a aba Jogo livre, já na preparação da partida, pronta para começar.
+  - Em retrato, paisagem e fonte 1,3 (iPad e celular) os 3 botões aparecem inteiros, sem texto cortado e com alvo de toque de pelo menos 48 dp.
+- **Prova:** print (retrato, paisagem e fonte 1,3, antes e depois) e unit (rótulo do principal e destino de cada toque).
+- **Roteiro:** desktop-print e unit
+- **Issue/PR:** #942
+- **Status conhecido:** em andamento (PR do #942); falta conferir no iPad.
+
