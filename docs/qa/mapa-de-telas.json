@@ -42,12 +42,13 @@
    ],
    "estados": [
     "primeira abertura",
-    "com progresso"
+    "com progresso",
+    "nível e XP ao lado do Elo"
    ],
    "ref": [
-    "docs/design/548-licoes/home-hub-day.png"
+    "docs/screenshots/961-xp-nivel/inicio-depois-360x800-dia.png"
    ],
-   "origem": "#548",
+   "origem": "#548, #961",
    "fluxo": false,
    "manual": false
   },

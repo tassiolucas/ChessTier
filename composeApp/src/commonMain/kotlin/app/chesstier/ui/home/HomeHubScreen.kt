@@ -113,6 +113,7 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     // #951: Treino de hoje e ofensiva. A virada do dia é lida de novo sempre que o app volta ao primeiro plano (AC-TRE-20).
     val workout by facade.engagement.workout.collectAsState()
     val streak by facade.engagement.streak.collectAsState()
+    val xpLevel by facade.xp.progress.collectAsState()
     val foreground = app.chesstier.ui.rememberAppInForeground()
     var dayKey by remember { mutableStateOf(facade.engagement.today()) }
     LaunchedEffect(foreground) { if (foreground) { facade.engagement.refresh(); dayKey = facade.engagement.today() } }
@@ -164,11 +165,11 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry)
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -176,7 +177,11 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         Header(state, actions.onMenu)
         // AC-TRE-19: o Treino de hoje fica no topo, acima dos demais blocos da Início.
         if (today != null) TodayCard(today, todayNextRef, actions.onToday)
-        EloTank(state.meter)
+        // AC-TRE-25: o nível e a barra de XP ficam ao lado do Elo.
+        if (level == null) EloTank(state.meter) else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            EloTank(state.meter, Modifier.weight(1f))
+            XpBar(level, Modifier.weight(1f))
+        }
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
         if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
