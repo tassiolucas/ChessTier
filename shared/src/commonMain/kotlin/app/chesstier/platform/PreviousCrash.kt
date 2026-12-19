@@ -10,12 +10,12 @@ interface CrashStore {
 }
 
 /**
- * AC-REL-14: decide se a abertura mostra "O app fechou na última vez". Só existe se o arquivo existir e tiver texto;
+ * AC-REL-14: decide se a abertura mostra "O app fechou na última vez". Só existe se o arquivo existir e tiver texto visível (BOM e NUL não contam; AC-REL-15);
  * [dismiss] apaga o arquivo para a tela não voltar na abertura seguinte.
  */
 class PreviousCrash(private val store: CrashStore) {
     /** Lido uma vez ao criar: a tela não muda de ideia durante a sessão. */
-    val report: String? = store.read()?.takeIf { it.isNotBlank() }
+    val report: String? = store.read()?.filterNot { it == '\uFEFF' || it == '\u0000' }?.takeIf { it.isNotBlank() }
 
     fun dismiss() = store.clear()
 }

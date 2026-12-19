@@ -131,3 +131,13 @@
 - **Roteiro:** unit
 - **Issue/PR:** #771
 - **Status conhecido:** pedido novo; o botão era o chip do #579.
+
+### AC-JOG-15: o Jogo livre não trava no fim da partida
+- **Pedido:** "quando eu venço uma partida no jogo livre, sem ter selecionado nenhum personagem, ele está travando no final do jogo... nenhuma interação com a tela funciona" (Tássio, 2026-12-16, iPhone, TestFlight 111; no print o relógio do motor estava em 0:01).
+- **Critério:**
+  1. O mate do aluno no Jogo livre sem tutor mostra a tela de fim (resultado, revisão e histórico) e os botões e abas respondem.
+  2. Uma partida acabada por tempo (inclusive o relógio do motor zerando enquanto ele pensa) continua acabada: o lance do motor que chega depois do fim, ou o erro dele, não devolve a partida a "esperando o aluno" nem emite lance.
+- **Prova:** unit (`FreeMatchMateFreezeTest`, `EngineFlagWhileThinkingTest`) e tela (`FreeMatchMateScreenTest`).
+- **Roteiro:** unit e desktop
+- **Issue/PR:** branch `fix/jogo-livre-trava-fim`
+- **Status conhecido:** o mate sem tutor já passa nos testes (não reproduz sozinho); o caminho do relógio do motor zerando com ele pensando reproduziu e foi corrigido. Falta confirmar no aparelho.
