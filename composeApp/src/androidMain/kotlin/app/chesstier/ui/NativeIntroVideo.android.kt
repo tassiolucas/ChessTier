@@ -36,10 +36,11 @@ import java.io.File
 private const val TAG = "IntroVideo"
 private const val PROGRESS_POLL_MS = 250L
 
-/** Only a downloaded file is playable; [IntroVideoSource.Pending] has no Uri. */
+/** A cached file or the R2 stream (AC-VID-09) is playable; [IntroVideoSource.Pending] has no Uri. */
 internal fun IntroVideoSource.toUri(): Uri? = when (this) {
     IntroVideoSource.Pending -> null
     is IntroVideoSource.LocalFile -> Uri.fromFile(File(path))
+    is IntroVideoSource.Remote -> Uri.parse(url)
 }
 
 @Composable
