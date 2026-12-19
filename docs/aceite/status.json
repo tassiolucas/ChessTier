@@ -1198,5 +1198,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "PR: captura de crash, vídeo com AVPlayerLayer como layer da view e testes; falta o Tássio abrir o app no iPhone."
+  },
+  "AC-REL-15": {
+    "issue": "#943",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR da #943: PreviousCrashScreenTest (antes/depois) e PreviousCrashTest; falta o Tássio abrir no iPad."
   }
 }

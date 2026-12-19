@@ -61,14 +61,15 @@ class TelaDoCrashAnteriorTest(unittest.TestCase):
         self.assertNotIn("NSDocumentDirectory", t)
 
     def test_tela_tem_texto_rolavel_copiar_e_continuar(self):
-        t = ler("composeApp/src/iosMain/kotlin/app/chesstier/ui/PreviousCrashScreen.ios.kt")
-        for trecho in ("O app fechou na última vez", "verticalScroll", "UIPasteboard", '"Copiar"', '"Continuar"'):
+        t = ler("composeApp/src/commonMain/kotlin/app/chesstier/ui/PreviousCrashScreen.kt")
+        for trecho in ("O app fechou na última vez", "verticalScroll", "onCopy", '"Copiar"', '"Continuar"'):
             self.assertIn(trecho, t)
 
     def test_main_mostra_a_tela_e_continuar_apaga(self):
         t = ler(MAIN)
         self.assertIn("PreviousCrashScreen(", t)
         self.assertIn("previous.dismiss()", t)
+        self.assertIn("UIPasteboard", t)
 
 
 class VideoIosTest(unittest.TestCase):
