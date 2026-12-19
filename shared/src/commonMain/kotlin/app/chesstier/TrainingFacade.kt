@@ -3,6 +3,7 @@ package app.chesstier
 import app.chesstier.coach.director.OpeningLines
 import app.chesstier.assets.fetchIntroVideo
 import app.chesstier.assets.introVideoSourceNow
+import app.chesstier.assets.prepareIntroVideo
 import app.chesstier.dev.released
 import app.chesstier.analysis.AnalysisEngine
 import app.chesstier.analysis.AnalysisQueue
@@ -1839,6 +1840,10 @@ class TrainingFacade(
 
     /** Local file of the tutor's intro video (cache, else download); null = skip the video and go on. */
     suspend fun introVideoPath(tutorId: String): String? = assets.fetchIntroVideo(tutorId)
+
+    /** Gets the film ready and reports where to play it from; false = skip it (AC-VID-09). */
+    suspend fun prepareIntroVideo(tutorId: String, onSource: (app.chesstier.lessons.IntroVideoSource) -> Unit): Boolean =
+        assets.prepareIntroVideo(tutorId, onSource = onSource)
 
     /** What to play now (the cached file, else Pending until the pack downloads). */
     fun introVideoSourceNow(tutorId: String): app.chesstier.lessons.IntroVideoSource = assets.introVideoSourceNow(tutorId)

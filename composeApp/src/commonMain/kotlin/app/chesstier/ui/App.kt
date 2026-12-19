@@ -512,8 +512,7 @@ fun ChessTierApp(
                                 // Launched on the app scope so leaving the screen does not cancel the download.
                                 LaunchedEffect(destination.tutorId) {
                                     scope.launch {
-                                        val path = facade.introVideoPath(destination.tutorId)
-                                        if (path != null) source = app.chesstier.lessons.IntroVideoSource.LocalFile(path) else downloadFailed = true
+                                        if (!facade.prepareIntroVideo(destination.tutorId) { source = it }) downloadFailed = true
                                     }
                                 }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
