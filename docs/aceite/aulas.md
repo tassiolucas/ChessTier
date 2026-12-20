@@ -394,3 +394,15 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #933
 - **Status conhecido:** corrigido no PR do #933; falta o QA no emulador e conferir no iPhone.
+
+### AC-AUL-43: as 12 posições de "Como andam torre, bispo e dama" têm objetivo claro e nenhuma peça sem função
+- **Pedido:** Tássio, 19/12/2026 (iPad, build 111, Posição 3 de 12: torre f2, reis c4/f4, dama b5, peão c7): "Não achei esse exercício interessante. Por que o peão?" Pedido de revisão: as 12 posições, cada uma com objetivo claro e sem peça sem função; trocar as fracas.
+- **Critério:**
+  - São 12 posições, 4 para cada uma de torre, bispo e dama.
+  - O objetivo de cada uma é pegar a peça de maior valor que a peça da lição alcança (o alvo vale 3 ou mais, nunca peão), é a única melhor captura e a peça não é perdida logo depois.
+  - Toda peça que não é rei tem função: é o alvo, uma captura alternativa, uma peça que bloqueia o caminho ou uma isca (vale mais que o alvo mas está fora das linhas da peça).
+  - Vale para Android e iOS (dado comum, `floor-01-built.tsv`).
+- **Prova:** unit (`PieceLinesPositionsPurposeTest`, nomes `ac_aul_43_*`) e print antes/depois das posições.
+- **Roteiro:** unit
+- **Issue/PR:** #955
+- **Status conhecido:** corrigido no PR do #955; falta conferir no aparelho.
