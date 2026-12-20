@@ -479,6 +479,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue no PR do #771: chip removido da partida; falta o Tássio ver no aparelho."
   },
+  "AC-JOG-15": {
+    "issue": "branch fix/jogo-livre-trava-fim",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "lance do motor após o fim por tempo reabria a partida; corrigido em GameLoop.engineReply; falta o Tássio ver no aparelho."
+  },
   "AC-LAY-01": {
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",
@@ -1025,6 +1031,12 @@
     "status": "desconhecido",
     "ultima_evidencia": "fechada s/ PR."
   },
+  "AC-VID-09": {
+    "issue": "#947",
+    "roteiro": "unit (IntroVideoStreamingTest); iPad",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: streaming do R2 enquanto o pacote baixa. Falta o tempo até o 1º quadro no iPad (log ChessTier/Video)."
+  },
   "AC-VOZ-01": {
     "issue": "#562 (épico), #612 (PR #615, #617), #643 (PR #646), #640",
     "roteiro": "maestro (.maestro/ac-voz-01.yaml)",
@@ -1204,5 +1216,11 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "PR do #942: 3 botões no Início (HomePlayButtonsTest); falta conferir no iPad."
+  },
+  "AC-REL-15": {
+    "issue": "#943",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR da #943: PreviousCrashScreenTest (antes/depois) e PreviousCrashTest; falta o Tássio abrir no iPad."
   }
 }

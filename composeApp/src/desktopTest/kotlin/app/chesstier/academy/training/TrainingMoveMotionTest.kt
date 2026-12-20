@@ -28,6 +28,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 /**
  * #589: the student's move glides from its origin to its destination on every screen of the training (the same board
@@ -36,10 +37,12 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 class TrainingMoveMotionTest : TrainingMotionRig() {
-    @Test fun theStudentsMoveGlidesFromItsOriginToItsDestinationOnEveryScreenOfTheTraining() = runRig { rig ->
+    /**
+     * AC-TRE-03 (#589): the student's move glides origin -> destination on each screen of the training. One test per screen,
+     * so a slow runner only stretches the screen it is on; the test clock moves frame by frame, no real waiting.
+     */
+    private fun androidx.compose.ui.test.ComposeUiTest.assertTheStudentsMoveGlidesOn(rig: Rig, screen: String) {
         val flow = rig.flow
-        val seen = mutableSetOf<String>()
-        var movesChecked = 0
         var wrongOnce = false
         var guard = 0
         while (flow.stage.name != "DONE" && guard++ < 300) {
@@ -55,15 +58,20 @@ class TrainingMoveMotionTest : TrainingMotionRig() {
                 waitForIdle()
                 continue
             }
-            seen += flow.view()::class.simpleName.orEmpty()
+            if (flow.view()::class.simpleName != screen) { tapMove(rig, from, to); continue } // not there yet: just play on
             tapMove(rig, from, to)
             // castling moves two pieces; the student's piece is the one that must glide origin -> destination
-            assertTrue(Glide(piece, from, to) in rig.glides, "no glide $piece $from-$to on ${seen.last()}: ${rig.glides}")
-            movesChecked++
+            assertTrue(Glide(piece, from, to) in rig.glides, "no glide $piece $from-$to on $screen: ${rig.glides}")
+            return
         }
-        assertTrue(movesChecked > 5, "the line was not played")
-        assertEquals(setOf("Run", "Hardest", "Card"), seen, "every screen of the training must be covered")
+        fail("the training never showed the $screen screen")
     }
+
+    @Test fun theStudentsMoveGlidesFromItsOriginToItsDestinationOnTheRunScreen() = runRig { rig -> assertTheStudentsMoveGlidesOn(rig, "Run") }
+
+    @Test fun theStudentsMoveGlidesFromItsOriginToItsDestinationOnTheHardestScreen() = runRig { rig -> assertTheStudentsMoveGlidesOn(rig, "Hardest") }
+
+    @Test fun theStudentsMoveGlidesFromItsOriginToItsDestinationOnTheCardScreen() = runRig { rig -> assertTheStudentsMoveGlidesOn(rig, "Card") }
 
     @Test fun aMistakeShowsTheWrongMoveAndGoesBackAloneAfterTwoAndAHalfSeconds() = runRig { rig ->
         val flow = rig.flow

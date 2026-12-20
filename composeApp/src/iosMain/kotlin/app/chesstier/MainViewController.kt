@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import platform.UIKit.UIPasteboard
 
 private const val TAG = "ChessTier/iOS"
 
@@ -31,7 +32,7 @@ fun MainViewController() = run {
     ComposeUIViewController {
         var showCrash by remember { mutableStateOf(previous.report != null) }
         val report = previous.report
-        if (showCrash && report != null) PreviousCrashScreen(report) { previous.dismiss(); showCrash = false }
+        if (showCrash && report != null) PreviousCrashScreen(report, onCopy = { UIPasteboard.generalPasteboard.string = it }) { previous.dismiss(); showCrash = false }
         else ChessTierApp(facade = facade)
     }.also {
         // Fora do composable: roda uma vez, não a cada recomposição.
