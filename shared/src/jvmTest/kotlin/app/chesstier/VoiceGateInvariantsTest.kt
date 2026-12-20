@@ -30,7 +30,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Invariantes de voz no gate (docs/aceite/voz-inventario-tts.md): (1) toda fala do catálogo da Sarah tem id e clipe no pacote sarah/1;
+ * Invariantes de voz no gate (docs/aceite/voz-inventario-tts.md): (1) toda fala do catálogo da Sarah tem id e clipe no pacote sarah/2 (o que o app pede, AC-VOZ-09; AC-VOZ-19: PASSOS.intro_zero.1);
  * (2) cada fala loga `motor=pack|texto` (não existe `tts`, AC-VOZ-17) e a sessão fecha com a contagem por motor.
  */
 class VoiceGateInvariantsTest {
@@ -38,7 +38,6 @@ class VoiceGateInvariantsTest {
     private val sarahJson = Json.parseToJsonElement(File(root, "coach/sarah/pt-BR.json").readText()).jsonObject
     private val manifest = Json.parseToJsonElement(this::class.java.getResource("/fixtures/sarah-manifest-1.json")!!.readText())
         .jsonObject.getValue("lines").jsonObject
-    private val manifestIds = manifest.values.map { it.jsonObject.getValue("id").jsonPrimitive.content }.toSet()
     private val manifestHashes = manifest.keys
     /** O app pede `sarah/2` (SarahVoiceVersionTest); as 98 falas NOME.040-137 (lote 5, #637) só existem nele. */
     private val manifestV2Ids = Json.parseToJsonElement(this::class.java.getResource("/fixtures/sarah-manifest-2.json")!!.readText())
@@ -55,7 +54,7 @@ class VoiceGateInvariantsTest {
                 val text = (line["texto"] ?: line["text"])?.jsonPrimitive?.content.orEmpty()
                 when {
                     id.isBlank() -> bad += "$name: fala sem id [${text.take(50)}]"
-                    id !in manifestIds -> bad += "$name: $id sem clipe no pacote sarah/1 [${text.take(50)}]"
+                    id !in manifestV2Ids -> bad += "$name: $id sem clipe no pacote sarah/2 [${text.take(50)}]"
                 }
             }
         }

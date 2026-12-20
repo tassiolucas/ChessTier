@@ -1203,6 +1203,6 @@
     "issue": "#949",
     "roteiro": "unit (SarahVoiceCoverageTest, LessonVoiceRealManifestTest) e maestro",
     "status": "pendente",
-    "ultima_evidencia": "bloqueado: falta gerar e publicar o MP3 (chaves ElevenLabs e R2)."
+    "ultima_evidencia": "PR do #949: catálogo, speak = true e testes prontos; falta gerar e publicar o MP3 (Gestor no host, docs/voz/lote6-gerar-e-publicar.md) e o manifest na fixture."
   }
 }

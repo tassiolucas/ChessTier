@@ -38,6 +38,6 @@ class SarahApresentaUmaVezTest {
         val fala = string("fs_intro_zero_text")
         assertTrue(Regex("(?i)do zero").containsMatchIn(fala), "diz que ensina do zero: $fala")
         assertTrue(Regex("(?i)pul").containsMatchIn(fala), "diz que quem já sabe pode pular: $fala")
-        assertTrue(bankLines().values.none { it == fala }, "sem clipe gravado a fala não entra no catálogo da voz (VoiceGateInvariantsTest); ver docs/voz/lote6-pendentes.md")
+        assertEquals(fala, bankLines().getValue("PASSOS.intro_zero.1"), "AC-VOZ-19: a fala do catálogo (voz) é a mesma da tela")
     }
 }

@@ -1,27 +1,27 @@
 # Catálogo de falas dos tutores (voz da Sarah, épico #562, etapa 1)
 
-Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `6f5946f8`. **Não chama o ElevenLabs nem gasta créditos**: só lê o repositório. Dados completos em `catalogo-falas.json` (uma entrada por fala: id, tutor, contexto, texto, dinâmica, frequência).
+Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `76e821dd`. **Não chama o ElevenLabs nem gasta créditos**: só lê o repositório. Dados completos em `catalogo-falas.json` (uma entrada por fala: id, tutor, contexto, texto, dinâmica, frequência).
 
 ## Resumo
 
-- **3009 falas** e **189.705 caracteres** no total (texto limpo como o app fala; dinâmicas contadas pelo molde, sem os espaços preenchidos).
-- **Dinâmicas** (com casa, peça, lance, número, motivo etc.): 950 falas (32%), 64.257 caracteres (34%). Fixas: 2059. Vocativo `{nome}` sozinho conta como fixa (versão sem nome, como no `generate_pack`): 429 falas.
+- **3010 falas** e **191.592 caracteres** no total (texto limpo como o app fala; dinâmicas contadas pelo molde, sem os espaços preenchidos).
+- **Dinâmicas** (com casa, peça, lance, número, motivo etc.): 950 falas (32%), 64.425 caracteres (34%). Fixas: 2060. Vocativo `{nome}` sozinho conta como fixa (versão sem nome, como no `generate_pack`): 429 falas.
 - **Falas hoje em voz alta (TTS)**: 1444; o resto só aparece no balão ou na tela. Hoje o banco de opinião (Sarah e os 11 tutores) é só texto (#259); só Lia e Phael falam em voz alta.
-- **Sarah** (própria): 307 falas, 16.114 caracteres; com as 37 falas comuns a todos os tutores: **344 falas, 17.807 caracteres**.
+- **Sarah** (própria): 308 falas, 16.242 caracteres; com as 37 falas comuns a todos os tutores: **345 falas, 17.935 caracteres**.
 - Fragmentos que entram dentro de outras falas (razões, nomes de peça, ideias de abertura): 106 trechos, 5.340 caracteres, fora da conta acima.
-- Frequência estimada: alta 51, baixa 1822, média 1136.
+- Frequência estimada: alta 52, baixa 1822, média 1136.
 
 ## Por tutor
 
 | Tutor | Falas | Caracteres | Dinâmicas | Chars dinâmicas | Fixas | Base | Chars base | Sob demanda | Chars sob demanda |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | comuns (todos os tutores) | 37 | 1693 | 11 | 473 | 26 | 0 | 0 | 26 | 1220 |
-| Sarah | 307 | 16114 | 24 | 1832 | 283 | 179 | 11378 | 104 | 2904 |
-| Raffi | 136 | 8574 | 19 | 1394 | 117 | 112 | 6974 | 5 | 206 |
+| Sarah | 308 | 16242 | 24 | 1832 | 284 | 180 | 11506 | 104 | 2904 |
+| Raffi | 136 | 10332 | 19 | 1562 | 117 | 112 | 8564 | 5 | 206 |
 | Carol | 130 | 8997 | 18 | 1451 | 112 | 112 | 7546 | 0 | 0 |
 | Roberto | 131 | 6472 | 17 | 1076 | 114 | 114 | 5396 | 0 | 0 |
 | Lygia | 102 | 7233 | 19 | 1479 | 83 | 83 | 5754 | 0 | 0 |
-| Vitor | 102 | 6579 | 18 | 1291 | 84 | 84 | 5288 | 0 | 0 |
+| Vitor | 102 | 6580 | 18 | 1291 | 84 | 84 | 5289 | 0 | 0 |
 | Kamila | 102 | 6957 | 18 | 1407 | 84 | 84 | 5550 | 0 | 0 |
 | Laura | 105 | 6825 | 18 | 1388 | 87 | 87 | 5437 | 0 | 0 |
 | Thiele | 105 | 6536 | 20 | 1400 | 85 | 85 | 5136 | 0 | 0 |
@@ -30,7 +30,7 @@ Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `6f5946f8`. **N
 | Fabiano | 115 | 6106 | 18 | 1133 | 97 | 97 | 4973 | 0 | 0 |
 | Phael (coach) | 709 | 52477 | 350 | 25573 | 359 | 208 | 14460 | 151 | 12444 |
 | Lia (coach) | 708 | 40553 | 360 | 21283 | 348 | 195 | 9489 | 153 | 9781 |
-| **Total** | **3009** | **189705** | **950** | **64257** | **2059** | **1620** | **98893** | **439** | **26555** |
+| **Total** | **3010** | **191592** | **950** | **64425** | **2060** | **1621** | **100612** | **439** | **26555** |
 
 ## Proposta de pacotes
 
@@ -41,26 +41,26 @@ Regras (aplicadas por tutor, em `assign_packs`):
 Os bancos dos tutores (exceto Lia e Phael) são pequenos (~100 falas): quase tudo vira base; o corte só separa o que quase nunca toca.
 3. **Sob demanda**: o resto das fixas, baixado na primeira vez que a fala é pedida (cai para texto sem rede).
 
-**Sarah**: base = 179 falas / 11378 caracteres; sob demanda = 104 falas / 2904 caracteres; dinâmicas = 24 falas / 1832 caracteres. Somando as comuns: base 179 falas / 11378 caracteres; sob demanda 130 / 4124.
+**Sarah**: base = 180 falas / 11506 caracteres; sob demanda = 104 falas / 2904 caracteres; dinâmicas = 24 falas / 1832 caracteres. Somando as comuns: base 180 falas / 11506 caracteres; sob demanda 130 / 4124.
 
 Por origem (todos os tutores):
 
 | Origem | Falas | Caracteres |
 |---|---:|---:|
 | `badge` | 3 | 133 |
-| `bank:CORRECT_ACK` | 51 | 1845 |
-| `bank:CORRECT_AGAIN` | 104 | 6098 |
-| `bank:CORRECT_FIRST` | 162 | 10350 |
+| `bank:CORRECT_ACK` | 51 | 1916 |
+| `bank:CORRECT_AGAIN` | 104 | 6203 |
+| `bank:CORRECT_FIRST` | 162 | 10523 |
 | `bank:EXPLAIN_CONCEPT` | 262 | 20651 |
 | `bank:EXPLAIN_WHY` | 70 | 3781 |
 | `bank:GAME_OVER` | 36 | 2276 |
-| `bank:HANGING` | 111 | 8252 |
+| `bank:HANGING` | 111 | 8265 |
 | `bank:IMPROVEMENT` | 36 | 2266 |
 | `bank:INTRODUCE_KNOWLEDGE` | 168 | 11846 |
 | `bank:KNOWLEDGE_MASTERED` | 168 | 10647 |
 | `bank:MISSED` | 24 | 1623 |
 | `bank:NAME_OPENING` | 14 | 916 |
-| `bank:OPINION` | 914 | 57497 |
+| `bank:OPINION` | 914 | 58787 |
 | `bank:OPPONENT_INTENT` | 228 | 13422 |
 | `bank:OPPONENT_SLIP` | 28 | 1684 |
 | `bank:PHASE_TIP` | 30 | 2095 |
@@ -78,10 +78,10 @@ Por origem (todos os tutores):
 | `bank:TEACH` | 30 | 2222 |
 | `bank:TIER_UP` | 8 | 409 |
 | `bank:WARN` | 28 | 1843 |
-| `challenge` | 33 | 2527 |
+| `challenge` | 33 | 2609 |
 | `elo` | 1 | 48 |
-| `first-steps` | 38 | 2194 |
-| `intro` | 24 | 2782 |
+| `first-steps` | 39 | 2322 |
+| `intro` | 24 | 2807 |
 | `kotlin` | 29 | 1395 |
 | `lesson-hint` | 3 | 114 |
 | `lesson-prompt` | 10 | 319 |
@@ -94,8 +94,8 @@ Por origem (todos os tutores):
 O ElevenLabs cobra por caractere gerado. Como ordem de grandeza, 1 caractere ≈ 1 crédito nos modelos padrão (**confirmar no plano e no modelo do eleven_v4**; as tags de expressão também contam). Pelos números acima:
 
 - Amostra de 10 falas da Sarah: depende da escolha das 10 (etapa 2); cada fala custa seus caracteres, em média ~64.
-- Pacote base da Sarah: ~11378 caracteres (≈ 11378 créditos, com as comuns).
-- Sarah inteira pré-gerável (base + sob demanda): ~15502 caracteres.
+- Pacote base da Sarah: ~11506 caracteres (≈ 11506 créditos, com as comuns).
+- Sarah inteira pré-gerável (base + sob demanda): ~15630 caracteres.
 - Os 11 tutores restantes + Lia + Phael pré-gerável: ver tabela (colunas Base e Sob demanda).
 
 ## Onde o TTS é chamado hoje

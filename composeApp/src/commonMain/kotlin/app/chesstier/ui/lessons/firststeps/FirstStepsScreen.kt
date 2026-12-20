@@ -348,8 +348,8 @@ private fun IntroStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) =
     },
 ) {
     Title(stringResource(Res.string.fs_intro_title))
-    // AC-TUT-12: uma fala só (ensina do zero, quem já sabe pode pular), sem se apresentar de novo. Ainda sem clipe gravado: só texto, nunca TTS (docs/voz/lote6-pendentes.md).
-    TutorSays(stringResource(Res.string.fs_intro_zero_text), speak = false)
+    // AC-TUT-12: uma fala só (ensina do zero, quem já sabe pode pular), sem se apresentar de novo. AC-VOZ-19: fala com o clipe PASSOS.intro_zero.1 (nunca TTS, AC-VOZ-17).
+    TutorSays(stringResource(Res.string.fs_intro_zero_text))
     Card(strong = true) {
         SectionLabel(stringResource(Res.string.fs_intro_see))
         listOf(Res.string.fs_intro_1, Res.string.fs_intro_2, Res.string.fs_intro_3, Res.string.fs_intro_4).forEachIndexed { i, item ->

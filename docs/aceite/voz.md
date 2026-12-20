@@ -191,4 +191,4 @@
 - **Prova:** vídeo (iPad, abrir Primeiros passos) e log `ChessTier/Voice` com `motor=pack ids=PASSOS.intro_zero.1`.
 - **Roteiro:** unit (`SarahVoiceCoverageTest`, `LessonVoiceRealManifestTest`) e maestro
 - **Issue/PR:** #949
-- **Status conhecido:** bloqueado: a fala não tem MP3 (`docs/voz/lote6-pendentes.md`); gerar e publicar exige `ELEVENLABS_API_KEY` e as chaves do R2 (`docs/voz/lote5-gerar-e-publicar.md`), que a sessão do Claude não tem. Sem o clipe, ligar `speak = true` só deixaria a fala em texto.
+- **Status conhecido:** código pronto no PR do #949 (catálogo `PASSOS.intro_zero.1`, `speak = true`, `SPOKEN_STRINGS`, testes). Falta o Gestor gerar e publicar o MP3 no host (`docs/voz/lote6-gerar-e-publicar.md`, 135 caracteres) e levar o manifest para a fixture; até lá os gates de voz ficam vermelhos de propósito.

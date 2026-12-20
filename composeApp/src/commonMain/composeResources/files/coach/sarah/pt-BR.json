@@ -3056,6 +3056,12 @@
    "expressao": "welcoming"
   },
   {
+   "id": "PASSOS.intro_zero.1",
+   "texto": "Aqui eu te ensino xadrez do zero, um passo de cada vez. Se você já sabe jogar, é só pular: faça um teste rápido e comece o jogo.",
+   "tag": "warm",
+   "expressao": "welcoming"
+  },
+  {
    "id": "PASSOS.tabuleiro.1",
    "texto": "Ele tem sessenta e quatro casas, em oito colunas e oito fileiras. Cada casa tem um nome.",
    "tag": "warm",

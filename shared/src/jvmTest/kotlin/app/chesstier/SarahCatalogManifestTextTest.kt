@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
  */
 class SarahCatalogManifestTextTest {
     private val catalog = Json.parseToJsonElement(File("../composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json").readText()).jsonObject
-    private val manifest = Json.parseToJsonElement(this::class.java.getResource("/fixtures/sarah-manifest-1.json")!!.readText()).jsonObject
+    private val manifest = Json.parseToJsonElement(this::class.java.getResource("/fixtures/sarah-manifest-2.json")!!.readText()).jsonObject
 
     private fun catalogTexts(): Map<String, String> =
         listOf("eventos", "bordoes", "licoes", "falas").flatMap { (catalog[it] as? JsonArray).orEmpty() }
