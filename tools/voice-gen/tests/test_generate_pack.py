@@ -693,9 +693,10 @@ class EventsTest(unittest.TestCase):
         in_catalog = sum(len(catalog.get(sec, [])) for sec in ("eventos", "licoes", "falas", "nomes"))
         plan = gp.build_events_plan(pairs, "sarah", 1)
         self.assertEqual(len(plan.utterances), in_catalog + 1 + len(gp.BORDAO_GROUPS) * 4)  # + saudação + 3 grupos x 4 bordões, sem duplicata
-        # AC-TUT-12: a abertura do tutorial do zero é só texto; nem a apresentação aposentada nem a fala nova sem clipe entram no catálogo
+        # AC-TUT-12: a apresentação aposentada não volta; AC-VOZ-19 (#949): a abertura do tutorial do zero (PASSOS.intro_zero.1) está no catálogo, para gerar o MP3
         ids = {p[0] for p in pairs}
-        self.assertFalse({"PASSOS.intro.1", "PASSOS.intro_zero.1"} & ids)
+        self.assertNotIn("PASSOS.intro.1", ids)
+        self.assertIn("PASSOS.intro_zero.1", ids)
         self.assertEqual(plan.duplicates, 0)
         lessons = [u for u in plan.utterances if u.line_id.startswith("LICAO.")]
         self.assertEqual(len(lessons), 53)

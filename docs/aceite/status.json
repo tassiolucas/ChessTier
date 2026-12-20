@@ -1287,7 +1287,7 @@
     "issue": "#949",
     "roteiro": "unit (SarahVoiceCoverageTest, LessonVoiceRealManifestTest) e maestro",
     "status": "pendente",
-    "ultima_evidencia": "bloqueado: falta gerar e publicar o MP3 (chaves ElevenLabs e R2)."
+    "ultima_evidencia": "2026-12-20: MP3 PASSOS.intro_zero.1 gerado e publicado no R2 (sarah/2, 758 falas), manifest na fixture; falta o Tássio ouvir no aparelho."
   },
   "AC-AUL-45": {
     "issue": "#963",

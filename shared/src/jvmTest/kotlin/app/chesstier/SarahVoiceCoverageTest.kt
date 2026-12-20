@@ -13,6 +13,7 @@ import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -70,6 +71,15 @@ class SarahVoiceCoverageTest {
                 ALLOWED_SAY.none { it in t }
         }.map { (i, l) -> "TrainingFacade.kt:${i + 1}: ${l.trim()}" }
         assertTrue(offenders.isEmpty(), "falas sem id do catálogo (use sayFixed ou passe ids):\n" + offenders.joinToString("\n"))
+    }
+
+    /** AC-VOZ-19 (#949): a abertura de Primeiros passos não pode voltar a `speak = false` (fala muda); sem TTS, o clipe é o do catálogo. */
+    @Test fun `AC-VOZ-19 a abertura de Primeiros passos fala`() {
+        val tela = File("../composeApp/src/commonMain/kotlin/app/chesstier/ui/lessons/firststeps/FirstStepsScreen.kt").readText()
+        val chamada = Regex("""TutorSays\(\s*stringResource\(Res\.string\.fs_intro_zero_text\)([^\n]*)\)""").find(tela)
+        assertNotNull(chamada, "FirstStepsScreen deixou de mostrar fs_intro_zero_text pelo TutorSays")
+        assertFalse("speak = false" in chamada.groupValues[1], "fs_intro_zero_text com speak = false: a primeira fala fica muda (AC-VOZ-19)")
+        assertEquals("PASSOS.intro_zero.1", SPOKEN_STRINGS["fs_intro_zero_text"])
     }
 
     @Test fun everySpokenStringIsTheCatalogTextOfAnId() {
@@ -157,10 +167,11 @@ class SarahVoiceCoverageTest {
         val SAY_CALL = Regex("""(?<![A-Za-z.])say\(""")
         // say( que o teste aceita (inclui as falas do gancho de QA SEQUENCE/SEVERE_MISTAKE, #753/AC-VOZ-13: o clipe vem de clipById e leva o id do catálogo): a abertura da lição (texto do catálogo de lições, achado pelo texto), a definição, o eco de sayFixed (já com o id) e as falas de texto de outro coach/lição.
         val ALLOWED_SAY = listOf("line?.ids.orEmpty())", "line?.ids.orEmpty(), follow = follow, keep = keepsTurn(spec), alert = isSevereMistake(spec)) {", "say(clip.text", "say(routine.text, true, listOf(routine.id))", "say(severe.text, true, listOf(severe.id), keep = true, alert = true)", "say(fallback", "say(review, ids = reviewIds)", "say(message.text)", "say(text, aloud = false)", "say(it, aloud = false)", "say(text, owner = SARAH_ID)")
-        val SPOKEN_NAME = Regex("""(_speech|^fs_setup_hint_|^fs_speech_|^intro_greeting_sarah$|^fs_capture_(wrong|right)$|^lesson_puzzle_(opponent_move|prompt|goal_(mate|win_material|promote|best_move)|hint_(piece|path|theme))$)""")
+        val SPOKEN_NAME = Regex("""(_speech|^fs_setup_hint_|^fs_speech_|^intro_greeting_sarah$|^fs_intro_zero_text$|^fs_capture_(wrong|right)$|^lesson_puzzle_(opponent_move|prompt|goal_(mate|win_material|promote|best_move)|hint_(piece|path|theme))$)""")
         /** Strings que a Sarah fala (nome do recurso → id da fala no catálogo); o texto das duas tem de ser igual. */
         val SPOKEN_STRINGS: Map<String, String> = mapOf(
             "intro_greeting_sarah" to "MAPA.intro.1",
+            "fs_intro_zero_text" to "PASSOS.intro_zero.1", // AC-VOZ-19
             "fs_board_speech" to "PASSOS.tabuleiro.1",
             "fs_values_speech" to "PASSOS.valores.1",
             "fs_done_speech" to "PASSOS.fim.1",

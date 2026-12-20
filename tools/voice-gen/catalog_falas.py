@@ -201,7 +201,7 @@ def string_lines(strings):
     # Sarah: tutorial "Primeiros passos" (fala dela, Composable `Sarah(...)`), 1x por jogador novo.
     for key in sorted(strings):
         if re.match(r"fs_.*speech", key) or key in ("fs_capture_wrong", "fs_capture_right") or re.match(r"fs_setup_hint_", key) \
-                or re.match(r"fs_capture_hint_\d_body", key) or key in ("fs_test_wrong_speech",):
+                or re.match(r"fs_capture_hint_\d_body", key) or key in ("fs_test_wrong_speech", "fs_intro_zero_text"):  # fs_intro_zero_text: AC-VOZ-19 (PASSOS.intro_zero.1)
             add(key, "sarah", "sarah", "Lições: Primeiros passos", key.replace("fs_", "").replace("_", " "), frequency="alta", group="first-steps")
     # Sarah: treino e lições (frases curtas de enunciado).
     for key in sorted(strings):

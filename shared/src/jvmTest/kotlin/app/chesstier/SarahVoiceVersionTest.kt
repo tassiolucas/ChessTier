@@ -81,8 +81,10 @@ class SarahVoiceVersionTest {
         val new = lines(v2)
         // Lote 5 (#637, AC-VOZ-07/08): a v2 = as 659 da v1 + as 98 falas de nome de abertura NOME.040-NOME.137.
         val added = new.values.map { text(it, "id") }.toSet() - old.keys
-        assertEquals((40..137).map { "NOME.%03d".format(it) }.toSet(), added, "a v2 só pode acrescentar à v1 as 98 falas NOME.040-NOME.137")
-        assertEquals(old.size + 98, new.size, "a v2 tem de ter as falas da v1 mais as 98 dos nomes de abertura")
+        // Lote 6 (#949, AC-VOZ-19): a abertura de Primeiros passos (PASSOS.intro_zero.1) entra na v2 quando o MP3 é publicado (opcional aqui: a fixture a ganha na hora).
+        val lote6 = setOf("PASSOS.intro_zero.1")
+        assertEquals((40..137).map { "NOME.%03d".format(it) }.toSet(), added - lote6, "a v2 só pode acrescentar à v1 as 98 falas NOME.040-NOME.137 e as do lote 6 $lote6")
+        assertEquals(old.size + 98 + (added intersect lote6).size, new.size, "a v2 tem de ter as falas da v1 mais as 98 dos nomes de abertura (e as do lote 6)")
         for ((hash, entry) in new) {
             val id = text(entry, "id")
             old[id]?.let { assertEquals(text(it, "text"), text(entry, "text"), "$id: texto mudou entre v1 e v2") }

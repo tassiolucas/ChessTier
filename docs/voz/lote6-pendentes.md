@@ -1,7 +1,8 @@
-# Voz da Sarah — pendentes do lote 6 (sem áudio gerado)
+# Voz da Sarah — pendentes do lote 6
 
-| id sugerido | texto | onde fala | observação |
+| id | texto | onde fala | estado |
 |---|---|---|---|
-| PASSOS.intro_zero.1 | Aqui eu te ensino xadrez do zero, um passo de cada vez. Se você já sabe jogar, é só pular: faça um teste rápido e comece o jogo. | abertura de Primeiros passos ("Vamos do zero."), AC-TUT-12 | **fala nova a gravar** (voz B, 128 caracteres). Substitui `PASSOS.intro.1` ("Oi, eu sou a Sarah! Você não precisa saber nada de xadrez…"), aposentada em `LessonVoiceRealManifestTest.retiredIds`: a Sarah só se apresenta no banner do submapa (`MAPA.intro.1`). Texto em `strings.xml` (`fs_intro_zero_text`); a tela mostra só o texto (`SarahSays(..., speak = false)`). Com o MP3: entra em `pt-BR.json` com esse id, `speak` volta a `true` e a chave de `SarahVoiceCoverageTest.SPOKEN_STRINGS` é criada |
+| PASSOS.intro_zero.1 | Aqui eu te ensino xadrez do zero, um passo de cada vez. Se você já sabe jogar, é só pular: faça um teste rápido e comece o jogo. | abertura de Primeiros passos ("Vamos do zero."), AC-TUT-12, AC-VOZ-19 (#949) | catálogo, `speak = true` e `SPOKEN_STRINGS` prontos no PR do #949 (128 caracteres, voz da Sarah). **Falta gerar e publicar o MP3** e levar o manifest para a fixture: `docs/voz/lote6-gerar-e-publicar.md` |
 
-Até o MP3 entrar, a fala fica só em texto (a Sarah nunca cai no TTS, #643).
+`PASSOS.intro.1` ("Oi, eu sou a Sarah! …") segue aposentada (`LessonVoiceRealManifestTest.retiredIds`): a Sarah só se apresenta no banner do submapa (`MAPA.intro.1`).
+Sem o clipe a fala fica só em texto (a Sarah nunca cai no TTS, AC-VOZ-17).
