@@ -2,7 +2,7 @@
   "schema": 1,
   "coachId": "sarah",
   "voiceVersion": 2,
-  "generatedAt": "2026-12-04T05:53:49Z",
+  "generatedAt": "2026-12-20T04:32:31Z",
   "lines": {
     "1e638d41d0c44d7a2c7491bbe3118439fdf98ad71f0abc7f52c00ccd8bd9feee": {
       "id": "ALERTA.mate1.1",
@@ -11358,6 +11358,21 @@
       "alignment": "97090b87752e302c810b83fe3021b876ad98203d74f668e81f48ee550d7ba3fa.json",
       "model": "eleven_v4",
       "createdAt": "2026-12-04T05:53:49Z"
+    },
+    "315af0754b7d51460289b03bccaddcfddba710d273be8f363eee5d586ff01e08": {
+      "id": "PASSOS.intro_zero.1",
+      "text": "Aqui eu te ensino xadrez do zero, um passo de cada vez. Se você já sabe jogar, é só pular: faça um teste rápido e comece o jogo.",
+      "intent": "PASSOS",
+      "key": "PASSOS.intro_zero.1",
+      "kind": "no_slot",
+      "pack": "base",
+      "tag": "warm",
+      "chars": 135,
+      "durationMs": 7968,
+      "bytes": 95948,
+      "alignment": "315af0754b7d51460289b03bccaddcfddba710d273be8f363eee5d586ff01e08.json",
+      "model": "eleven_v4",
+      "createdAt": "2026-12-20T04:32:31Z"
     }
   },
   "packs": {
@@ -11458,6 +11473,7 @@
       "2f7394304f91f68ab6fd7fb034c5f6524ec43fbf1eca008ba659a714856d4718",
       "300994c35c731fcdc2654dd1d2191b23401a38656fe3cbda95c14f3e77039ae2",
       "307335df58ee30439707c8f96ae600caa008c6fd887539583aac7feea59c9ab4",
+      "315af0754b7d51460289b03bccaddcfddba710d273be8f363eee5d586ff01e08",
       "315c21878cb74d02c46f92590895b4eea0a105f2943282a0456418adae3323c7",
       "32c0e58998ba9aff84074bd0252e30f6e20d4e7692a9c6fe73a35c9a5ccd7df9",
       "3385f100953800e02ebf2485ba9419242bda715457744812a62e3eea321d0005",
