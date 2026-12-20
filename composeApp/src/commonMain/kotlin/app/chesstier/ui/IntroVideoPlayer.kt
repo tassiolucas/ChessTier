@@ -91,8 +91,8 @@ fun IntroVideoPlayer(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { playback = playback.tap() },
         contentAlignment = Alignment.Center,
     ) {
-        // The film is only in the R2 pack: nothing plays until the verified file exists.
-        if (source is IntroVideoSource.LocalFile) NativeIntroVideo(
+        // The film is only in the R2 pack: it streams from its url at once (AC-VID-09) or plays the cached file.
+        if (source !is IntroVideoSource.Pending) NativeIntroVideo(
             source = source,
             volume = volume,
             paused = playback.paused,

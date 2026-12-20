@@ -84,3 +84,15 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #238
 - **Status conhecido:** fechada s/ PR.
+
+### AC-VID-09: o vídeo da Sarah começa em poucos segundos no iPad, sem esperar o pacote inteiro
+- **Pedido:** "No iOS está demorando absurdamente, mesmo no wifi" (2026-12-19, TestFlight 111, tela "Preparando o vídeo…", print 4.jpg)
+- **Critério:**
+  - Sem o arquivo no cache, o vídeo toca por streaming da URL do R2 (Range) assim que o manifest responde, sem esperar baixar e verificar o pacote inteiro.
+  - O pacote continua baixando e sendo verificado em segundo plano; da vez seguinte o vídeo toca do arquivo local. O vídeo em exibição não é trocado no meio.
+  - Com o arquivo em cache, toca dele e não baixa de novo. Sem rede, aparece o erro com "Pular".
+  - Vale no iOS e no Android (código comum).
+- **Prova:** log `ChessTier/Video` com o tempo até o 1º quadro (streaming) e vídeo no iPad.
+- **Roteiro:** unit `IntroVideoStreamingTest` (`AC-VID-09`); iPad (só o aparelho prova o tempo)
+- **Issue/PR:** #947
+- **Status conhecido:** em PR. Relacionado ao AC-VID-03 (espera clara) e ao AC-VID-04 (download com o pacote).

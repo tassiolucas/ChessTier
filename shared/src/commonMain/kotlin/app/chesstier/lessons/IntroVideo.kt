@@ -84,6 +84,8 @@ fun introVideoVolume(voiceMuted: Boolean): Float = if (voiceMuted) 0f else 1f
 sealed interface IntroVideoSource {
     data object Pending : IntroVideoSource
     data class LocalFile(val path: String) : IntroVideoSource
+    /** The film streamed from the R2 pack (https, Range): it starts before the pack finishes downloading (AC-VID-09). */
+    data class Remote(val url: String) : IntroVideoSource
 }
 
 /** Where the stack goes when the film ends: null means back to the screen below (a replay from the presentation). */
