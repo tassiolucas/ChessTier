@@ -53,4 +53,4 @@ data class LessonProgress(val completed: Int = 0, val positionsSolved: Int = 0, 
 }
 
 /** A lesson finished right now: which one, and the Elo it gave (null when the tank was already full). */
-data class LessonCompletion(val tutorId: String, val number: Int, val elo: app.chesstier.journey.EloChange?)
+data class LessonCompletion(val tutorId: String, val number: Int, val elo: app.chesstier.journey.EloChange?, val stars: Int = 0)

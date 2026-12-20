@@ -987,6 +987,7 @@ class TrainingFacade(
         if (isTrailStopLocked(stop, trail)) return false
         // An unfinished game (restored at launch, left with Back) must not block the lesson: same as startGame, it is replaced.
         discardUnfinishedGame()
+        redoStop = null
         val started = startFromPack(trail, stop, kind)
         if (started) trailPuzzle = trail to stop
         if (started) app.chesstier.speech.VoiceTrace.stage(app.chesstier.speech.VoiceTrace.POSICAO)
@@ -1025,7 +1026,8 @@ class TrainingFacade(
         val done = progress.getLessonProgress(trail.tutorId).completed >= stop.number
         if (!done && !_devMode.value) return false
         discardUnfinishedGame()
-        if (restart) stopPicker.reset("${trail.tutorId}-${stop.number}")
+        if (restart) { stopPicker.reset("${trail.tutorId}-${stop.number}"); starRun = app.chesstier.stars.StarRun(); redoSolved = 0 }
+        redoStop = trail to stop
         val started = startFromPack(trail, stop, kind)
         // Set after the session opens: endPuzzle (which the screen calls between positions) clears it again.
         if (started) practiceOnly = true
@@ -1141,6 +1143,47 @@ class TrainingFacade(
 
     private val _lessonCompletion = MutableStateFlow<LessonCompletion?>(null)
 
+    private val _stars = MutableStateFlow(app.chesstier.stars.StarBook())
+
+    /** Best stars of every lesson (AC-AUL-45); saved next to the lesson progress. */
+    val stars: StateFlow<app.chesstier.stars.StarBook> = _stars
+
+    /** Help and mistakes of the lesson being played, summed over its positions; null-reset at the first position. */
+    private var starRun = app.chesstier.stars.StarRun()
+    private var redoStop: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
+    private var redoSolved = 0
+
+    private suspend fun recordStars(tutorId: String, number: Int, stars: Int) {
+        val next = _stars.value.record(tutorId, number, stars)
+        if (next === _stars.value) return
+        _stars.value = next
+        runCatching { progress.saveStars(next) }.onFailure { logError("Falha ao salvar as estrelas", it) }
+    }
+
+    private val _combo = MutableStateFlow(app.chesstier.stars.Combo())
+
+    /** Right answers in a row (AC-TRE-26); breaks on a mistake, [resetCombo] when the screen is left. */
+    val combo: StateFlow<app.chesstier.stars.Combo> = _combo
+
+    fun resetCombo() { _combo.value = app.chesstier.stars.Combo() }
+
+    /** A brilliant move just played (AC-TRE-27): [seq] changes with every one so the screen can flash it. */
+    data class BrilliantEvent(val seq: Int, val square: String)
+
+    private val _brilliant = MutableStateFlow<BrilliantEvent?>(null)
+    val brilliant: StateFlow<BrilliantEvent?> = _brilliant
+
+    private fun noteAnswer(correct: Boolean) {
+        _combo.value = if (correct) _combo.value.hit() else _combo.value.miss()
+    }
+
+    private fun noteBrilliant(session: app.chesstier.puzzle.PuzzleSession, move: app.chesstier.chess.Move) {
+        val shines = app.chesstier.stars.Brilliant.isBrilliant(
+            session.puzzle.rating, _puzzleTraining.value.rating.rating.toInt(), firstTry = session.mistakes == 0, hintsOnMove = session.hintsUsed,
+        )
+        if (shines) _brilliant.value = BrilliantEvent((_brilliant.value?.seq ?: 0) + 1, move.to)
+    }
+
     /** The lesson just finished by solving its last position (#531); shown by the completion screen until dismissed. */
     val lessonCompletion: StateFlow<LessonCompletion?> = _lessonCompletion
 
@@ -1148,18 +1191,32 @@ class TrainingFacade(
         _lessonCompletion.value = null
     }
 
+    /** A redo of a done lesson changes nothing but the best stars (AC-AUL-45): they rise when the replay was better. */
+    private suspend fun settleRedoStars(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>, session: app.chesstier.puzzle.PuzzleSession) {
+        val (trail, stop) = open
+        starRun = starRun.afterPosition(session.hintsUsed, session.mistakes)
+        redoSolved++
+        if (redoSolved >= ((stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.positions ?: Int.MAX_VALUE)) {
+            recordStars(trail.tutorId, stop.number, starRun.stars)
+            redoSolved = 0; starRun = app.chesstier.stars.StarRun()
+        }
+    }
+
     /** Counts the solved position only while the open stop is still the current one: a replay of a done stop changes nothing. */
-    private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>) {
+    private suspend fun settleTrailPuzzle(open: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>, session: app.chesstier.puzzle.PuzzleSession) {
         if (_devMode.value) return
         val (trail, stop) = open
         if (!canEnterTutor(trail.tutorId)) return
         val real = progress.getLessonProgress(trail.tutorId)
         if (real.currentStop(trail) != stop) return
         val next = real.solvePosition(trail) ?: return
+        if (real.positionsSolved == 0) starRun = app.chesstier.stars.StarRun()
+        starRun = starRun.afterPosition(session.hintsUsed, session.mistakes)
         // Published before the progress so the screen never sees a finished stop without its completion (#531).
         if (next.completed > real.completed) {
             val elo = applyElo(celebrate = false) { app.chesstier.journey.EloRules.afterLesson(it, true, _journey.value) }
-            _lessonCompletion.value = LessonCompletion(trail.tutorId, stop.number, elo)
+            recordStars(trail.tutorId, stop.number, starRun.stars)
+            _lessonCompletion.value = LessonCompletion(trail.tutorId, stop.number, elo, starRun.stars)
         }
         progress.saveLessonProgress(trail.tutorId, next)
         setTrail(trail.tutorId, next)
@@ -1187,8 +1244,11 @@ class TrainingFacade(
         val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
         val fenBefore = session.fen()
         val expected = session.expectedMove()
+        val first = session.playerMoves == 0
         val attempt = session.attempt(move)
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
+        if (correct != null) noteAnswer(true) else if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong) noteAnswer(false)
+        if (correct != null && first) noteBrilliant(session, move)
         if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) reportPuzzleMistake(fenBefore, expected.uci(), session)
         reviewEntryId?.let { settleReview(it, attempt) }
         if (correct?.reply != null) pauseBeforePuzzleReply()
@@ -1196,7 +1256,8 @@ class TrainingFacade(
         publishPuzzle(session, reply = correct?.reply, hint = if (correct == null) _puzzleRun.value?.hint else null)
         if (correct?.solved == true) {
             if (!practiceOnly) recordPuzzleResult(session, solved = true)
-            trailPuzzle?.let { settleTrailPuzzle(it) }
+            trailPuzzle?.let { settleTrailPuzzle(it, session) }
+            redoStop?.takeIf { practiceOnly }?.let { settleRedoStars(it, session) }
         }
         return attempt
     }
@@ -1327,7 +1388,9 @@ class TrainingFacade(
         val move = app.chesstier.chess.Move.fromUci(uci) ?: return app.chesstier.puzzle.PuzzleAttempt.Illegal
         val fenBefore = session.fen()
         val expected = session.expectedMove()
+        val first = session.playerMoves == 0
         val attempt = practice.attempt(move)
+        if (attempt is app.chesstier.puzzle.PuzzleAttempt.Correct) { noteAnswer(true); if (first) noteBrilliant(session, move) } else if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong) noteAnswer(false)
         if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) {
             val theme = app.chesstier.mistakes.TacticalThemes.ofMistake(session.puzzle, fenBefore, expected.uci()) // AC-TRE-16: never the lesson title
             reportMistake(app.chesstier.mistakes.MistakeOrigin.LESSON, fenBefore, expected.uci(), lessonRunner?.lesson?.title.orEmpty(), theme)
@@ -2517,6 +2580,7 @@ class TrainingFacade(
         setJourney(progress.getJourney())
         app.chesstier.lessons.TutorLessons.all.filter { it.lessons.isNotEmpty() }.forEach { setTrail(it.tutorId, progress.getLessonProgress(it.tutorId)) }
         _lessonPositions.value = progress.getLessonPositions()
+        _stars.value = progress.getStars()
         _puzzleTraining.value = progress.getPuzzleTraining()
         puzzleBankLoader?.start()
         // Players from before #438 already know their coach: no introduction for them.
