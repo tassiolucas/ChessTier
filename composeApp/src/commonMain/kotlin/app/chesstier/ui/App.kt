@@ -314,6 +314,7 @@ fun ChessTierApp(
                                         onOpenStop = { stop -> openStop(tutor, progress, stop) },
                                         onBack = goBack,
                                         onOpenBoss = { progress.intro(tutor)?.let { stack = stack.push(it) } },
+                                        stars = facade.stars.collectAsState().value,
                                     )
                                 }
                             }
@@ -329,6 +330,7 @@ fun ChessTierApp(
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
                                     onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                     startAt = (launchAction as? app.chesstier.navigation.LaunchAction.ScrollLessons)?.end, // debug `scroll=`
+                                    stars = facade.stars.collectAsState().value,
                                 )
                             }
                             is Destination.PlayLesson -> {

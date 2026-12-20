@@ -334,6 +334,17 @@
     <string name="lesson_kind_done">%1$s · FEITA</string>
     <string name="lesson_play">Jogar</string>
     <string name="lesson_done_mark">✓</string>
+    <string name="stars_a11y">%1$d de %2$d estrelas</string>
+    <string name="stars_none_a11y">Sem estrelas ainda</string>
+    <string name="stars_floor_total">★ %1$d/%2$d</string>
+    <string name="stars_floor_total_a11y">%1$d de %2$d estrelas neste andar</string>
+    <string name="stars_earned_title">Suas estrelas</string>
+    <string name="stars_hint_1">Concluiu a lição.</string>
+    <string name="stars_hint_2">Sem usar dica.</string>
+    <string name="stars_hint_3">Sem dica e sem erro.</string>
+    <string name="stars_improved">Nova melhor marca!</string>
+    <string name="combo_a11y">Combo de %1$d acertos seguidos</string>
+    <string name="brilliant_move">Lance brilhante!</string>
     <string name="lesson_note">Todas as lições são com %1$s. Depois delas vem o desafio, e vencer libera o próximo tutor.</string>
     <string name="lesson_legend">Cada treinador tem 15 lições: 8 quebra-cabeças, 4 partidas do meio do jogo e 3 desde o início, e fecha com o desafio dele. Os Primeiros passos são o tutorial e não entram na conta. Nível: ●○○ fácil · ●●○ médio · ●●● difícil.</string>
     <string name="lesson_first_steps_title">Primeiros passos</string>

@@ -1210,5 +1210,23 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "PR da #943: PreviousCrashScreenTest (antes/depois) e PreviousCrashTest; falta o Tássio abrir no iPad."
+  },
+  "AC-AUL-45": {
+    "issue": "#963",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-TRE-26": {
+    "issue": "#963",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-TRE-27": {
+    "issue": "#963",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
   }
 }

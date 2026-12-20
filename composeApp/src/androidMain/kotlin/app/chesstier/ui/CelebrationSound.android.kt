@@ -23,7 +23,7 @@ private class AndroidSoundPlayer(private val context: Context) : SoundPlayer {
     override fun play(bytes: ByteArray) {
         stop()
         try {
-            val file = File(context.cacheDir, "celebration.ogg").also { if (!it.exists() || it.length() != bytes.size.toLong()) it.writeBytes(bytes) }
+            val file = File(context.cacheDir, "sfx-${bytes.contentHashCode()}.snd").also { if (!it.exists() || it.length() != bytes.size.toLong()) it.writeBytes(bytes) }
             val player = MediaPlayer()
             player.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             player.setDataSource(file.path)
