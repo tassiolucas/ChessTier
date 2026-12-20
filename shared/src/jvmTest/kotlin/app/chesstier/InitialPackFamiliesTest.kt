@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 class InitialPackFamiliesTest {
     private val families = File("../composeApp/voice-seed-families.txt").readLines()
         .map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toSet()
-    private val manifest = Json.parseToJsonElement(this::class.java.getResource("/fixtures/sarah-manifest-1.json")!!.readText())
+    private val manifest = Json.parseToJsonElement(this::class.java.getResource("/fixtures/sarah-manifest-2.json")!!.readText())
         .jsonObject.getValue("lines").jsonObject.values.map { it.jsonObject }
     private val catalog = Json.parseToJsonElement(File("../composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json").readText()).jsonObject
 
