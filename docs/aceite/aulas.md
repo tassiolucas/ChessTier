@@ -216,7 +216,7 @@
   - O Elo começa em 0 e sobe estudando e jogando.
   - O teto é a faixa do tutor até vencer o desafio.
   - O medidor e a insígnia aparecem.
-  - Não há streak diária.
+  - ~~Não há streak diária.~~ (substituído em 2026-12-19: há ofensiva de dias seguidos, ver AC-TRE-21 e AC-TRE-22)
 - **Prova:** unit e print do medidor.
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #367 (PR #372, #378, #415, #418, #441), #412 (PR #416, #417), #448 (fechada)

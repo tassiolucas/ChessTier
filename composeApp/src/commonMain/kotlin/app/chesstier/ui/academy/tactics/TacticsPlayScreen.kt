@@ -122,7 +122,7 @@ fun TacticsPlayScreen(
     val token = rememberSaveable(mode) { "$mode#${Random.nextLong()}" }
     val entry = sessions.enter(token) { onProgress ->
         when {
-            mode == "daily" -> listOfNotNull(pools.daily(pinnedDay ?: (currentTimeMillis() / MS_PER_DAY), onProgress))
+            mode == "daily" -> listOfNotNull(pools.daily(pinnedDay ?: facade.engagement.today(), onProgress)) // #951: o dia do aparelho, o mesmo do Treino de hoje
             mode == "cycle" -> pools.cycle(onProgress)
             else -> pools.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:"), onProgress)
         }
@@ -226,6 +226,7 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
         val after = remember { if (already != null) before else before.record(CycleRun(run.cycleNumber, seconds, clean, positions.size)) }
         LaunchedEffect(Unit) {
             persist()
+            if (mode == "daily") facade.engagement.stepDone(app.chesstier.engagement.StepKind.PUZZLE) // AC-TRE-19: terminar o Puzzle do dia fecha o passo
             if (mode == "cycle" && after != before) facade.tacticsStore.save(facade.tacticsStore.load().copy(woodpecker = after))
         }
         val cycleMessage = if (mode == "cycle") {

@@ -172,6 +172,8 @@ class TrainingFacade(
     /** Where [lessonPacks] runs: parsing a pack replays every row's moves, so it never runs on the caller (Main, #568). */
     private val packDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default,
     private val time: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
+    /** Fuso do aparelho para a virada do dia da ofensiva (AC-TRE-20); testes injetam um fixo. */
+    utcOffset: app.chesstier.engagement.UtcOffset = app.chesstier.engagement.DeviceUtcOffset,
     /** Time of the game clock (GameLoop); the print gate freezes it so the clock in the print is always the same (#682). */
     private val gameTime: app.chesstier.platform.TimeSource = app.chesstier.platform.SystemTimeSource,
     /** Time of the coach's facial reactions (they fade back to neutral by wall clock); frozen by the print gate so the face never depends on runner speed (#682). */
@@ -240,6 +242,9 @@ class TrainingFacade(
     val notationProgress = app.chesstier.academy.notation.NotationProgressStore(boardStore)
     val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
 
+    /** Treino de hoje, meta do dia e ofensiva (#951), no mesmo armazenamento local do progresso. */
+    val engagement = app.chesstier.engagement.EngagementTracker(boardStore, time, utcOffset)
+
     private val mistakeStore = app.chesstier.mistakes.MistakeStore(boardStore)
     private val _mistakes = MutableStateFlow(mistakeStore.load())
 
@@ -247,6 +252,33 @@ class TrainingFacade(
     val mistakes: StateFlow<app.chesstier.mistakes.MistakeLog> = _mistakes
 
     private fun today(): Long = time.nowMs().floorDiv(86_400_000L)
+
+    /**
+     * A lição ou o desafio do andar atual fecha o passo do Treino de hoje (AC-TRE-19). [tutorId] precisa ser o tutor do andar atual
+     * (null = qualquer, para o desafio) e o passo do dia precisa ser do tipo [refPrefix], para uma lição de outro andar não contar.
+     */
+    private fun floorStepDone(tutorId: String?, refPrefix: String) {
+        val step = engagement.workout.value?.steps?.firstOrNull { it.kind == app.chesstier.engagement.StepKind.FLOOR && !it.done } ?: return
+        if (!step.ref.startsWith(refPrefix)) return
+        if (tutorId != null && tutorId != app.chesstier.lessons.TutorLessons.forFloor(_journey.value.currentFloor).tutorId) return
+        engagement.stepDone(app.chesstier.engagement.StepKind.FLOOR)
+    }
+
+    /**
+     * O que entra no Treino de hoje que o domínio sabe montar (AC-TRE-19): o erro mais urgente devido e a lição (ou o desafio, com as
+     * 15 paradas feitas) do andar atual. O puzzle do dia a tela acrescenta, porque o banco de puzzles vive na UI.
+     */
+    fun todayPlan(puzzleId: String?): app.chesstier.engagement.WorkoutPlan {
+        val tutor = app.chesstier.lessons.TutorLessons.forFloor(_journey.value.currentFloor)
+        val floor = _journey.value.currentFloor
+        val trail = _lessons.value.of(tutor.tutorId)
+        val floorRef = when {
+            tutor.lessons.isEmpty() -> null
+            trail.examUnlocked(tutor) -> "challenge:$floor"
+            else -> "lesson:$floor:${trail.completed + 1}"
+        }
+        return app.chesstier.engagement.WorkoutPlan(_mistakes.value.due(today()).firstOrNull()?.id, puzzleId, floorRef)
+    }
 
     /**
      * Files a position the player got wrong, from any origin (lesson, puzzle, opening, tactics, game). Anything that is not a
@@ -1130,7 +1162,10 @@ class TrainingFacade(
         val log = _mistakes.value
         val entry = log.find(id) ?: return
         when {
-            attempt is app.chesstier.puzzle.PuzzleAttempt.Correct && attempt.solved -> saveMistakes(log.recordCorrect(id, today()))
+            attempt is app.chesstier.puzzle.PuzzleAttempt.Correct && attempt.solved -> {
+                saveMistakes(log.recordCorrect(id, today()))
+                engagement.stepDone(app.chesstier.engagement.StepKind.REVIEW) // AC-TRE-19: um erro acertado fecha o passo da revisão
+            }
             attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && !reviewMissed -> app.chesstier.mistakes.MistakeCandidate.of(entry.origin, entry.fen, entry.bestUci, entry.source, entry.theme)
                 ?.let { reviewMissed = true; saveMistakes(log.recordMiss(it, today())) }
             else -> Unit
@@ -1164,6 +1199,7 @@ class TrainingFacade(
         }
         progress.saveLessonProgress(trail.tutorId, next)
         setTrail(trail.tutorId, next)
+        if (next.completed > real.completed) floorStepDone(trail.tutorId, "lesson:")
     }
 
     /**
@@ -1832,7 +1868,7 @@ class TrainingFacade(
         if (!canEnterTutor(trail.tutorId)) return
         val current = progress.getLessonProgress(trail.tutorId)
         if (current.currentStop(trail) != stop) return
-        current.completeStop(trail)?.let { progress.saveLessonProgress(trail.tutorId, it); setTrail(trail.tutorId, it) }
+        current.completeStop(trail)?.let { progress.saveLessonProgress(trail.tutorId, it); setTrail(trail.tutorId, it); floorStepDone(trail.tutorId, "lesson:") }
     }
 
     /** Tutor presentation video (#283): watched once, then the card goes straight to the lessons. */
@@ -1879,6 +1915,7 @@ class TrainingFacade(
         val next = progress.getLessonProgress(SARAH_ID).completeFirstSteps() ?: return
         progress.saveLessonProgress(SARAH_ID, next)
         setTrail(SARAH_ID, next)
+        floorStepDone(SARAH_ID, "lesson:")
     }
 
     suspend fun trailProgress(): app.chesstier.lessons.LessonProgress = progress.getLessonProgress(SARAH_ID)
@@ -2969,6 +3006,7 @@ class TrainingFacade(
                 trailMatch = null
                 freeMatch = null
                 endedChallengeFloor = settledFloor // the tutor's board stays until the player leaves the match (AC-TAB-09)
+                if (settledFloor != null) floorStepDone(null, "challenge:") // AC-TRE-19: jogar o desafio do andar fecha o passo
                 challengeFloor = null
                 proofOpponentId = null
                 _gameActive.value = false

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
+import app.chesstier.engagement.TodayCardState
 import app.chesstier.home.BadgeSlot
 import app.chesstier.home.HomeUiState
 import app.chesstier.home.LastGame
@@ -107,6 +108,8 @@ class HomeHubActions(
     val onContinueLesson: () -> Unit = {},
     val onOpenAcademy: () -> Unit = {},
     val onStartFreePlay: () -> Unit = {},
+    /** Abre o Treino de hoje (#951, AC-TRE-19). */
+    val onToday: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -117,6 +120,13 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val trail by facade.trail.collectAsState()
     val games by facade.recentGames.collectAsState()
     val mistakes by facade.mistakes.collectAsState()
+    // #951: Treino de hoje e ofensiva. A virada do dia é lida de novo sempre que o app volta ao primeiro plano (AC-TRE-20).
+    val workout by facade.engagement.workout.collectAsState()
+    val streak by facade.engagement.streak.collectAsState()
+    val foreground = app.chesstier.ui.rememberAppInForeground()
+    var dayKey by remember { mutableStateOf(facade.engagement.today()) }
+    LaunchedEffect(foreground) { if (foreground) { facade.engagement.refresh(); dayKey = facade.engagement.today() } }
+    val todayCard = remember(workout, streak, dayKey) { TodayCardState.of(workout, streak, dayKey) }
     // Saveable: the tab's saved state restores it with the scroll, so the page keeps its height when returning to Início.
     var lessonsEntered by rememberSaveable { mutableStateOf(false) }
     // The intro video is marked seen when the person first enters the lessons (#283); re-read whenever Início is shown again.
@@ -152,6 +162,7 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
                     ReviewAvailability.UNAVAILABLE -> { cleanNotice = false; unavailableNotice = true }
                 }
             },
+            onToday = actions.onToday,
         )
     }
     val onRetry: () -> Unit = {
@@ -164,16 +175,18 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry)
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Header(state, actions.onMenu)
+        // AC-TRE-19: o Treino de hoje fica no topo, acima dos demais blocos da Início.
+        if (today != null) TodayCard(today, todayNextRef, actions.onToday)
         EloTank(state.meter)
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)

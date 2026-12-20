@@ -905,6 +905,30 @@
     "status": "pendente",
     "ultima_evidencia": "entregue no PR do #771 (TacticsPlayTest, goldens tactics-theme); orientação do tabuleiro corrigida."
   },
+  "AC-TRE-19": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
+  "AC-TRE-20": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
+  "AC-TRE-21": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
+  "AC-TRE-22": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
   "AC-TUT-01": {
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
     "roteiro": "unit e maestro",
