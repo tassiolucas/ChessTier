@@ -224,7 +224,10 @@ private fun BoardColumnScope.Session(facade: TrainingFacade, mode: String, run: 
         val before = remember { facade.tacticsStore.load().woodpecker }
         val already = before.runs.firstOrNull { it.number == run.cycleNumber }
         val after = remember { if (already != null) before else before.record(CycleRun(run.cycleNumber, seconds, clean, positions.size)) }
+        // AC-TRE-24: cada puzzle resolvido limpo paga XP, uma vez só por rodada (a tela pode ser recriada).
+        var xpPaid by androidx.compose.runtime.saveable.rememberSaveable(run.cycleNumber, mode) { androidx.compose.runtime.mutableStateOf(false) }
         LaunchedEffect(Unit) {
+            if (!xpPaid) { xpPaid = true; facade.onPuzzlesSolved(clean) }
             persist()
             if (mode == "daily") facade.engagement.stepDone(app.chesstier.engagement.StepKind.PUZZLE) // AC-TRE-19: terminar o Puzzle do dia fecha o passo
             if (mode == "cycle" && after != before) facade.tacticsStore.save(facade.tacticsStore.load().copy(woodpecker = after))

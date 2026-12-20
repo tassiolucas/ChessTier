@@ -616,6 +616,11 @@ fun ChessTierApp(
             if (celebrating != null) {
                 app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
             }
+            // AC-TRE-25: "+N XP" nas celebrações e a subida de nível; o "+N XP" cede lugar à celebração do nível.
+            val xpGain by facade.xp.gain.collectAsState()
+            val levelUp by facade.xp.levelUp.collectAsState()
+            xpGain?.takeIf { levelUp == null }?.let { app.chesstier.ui.home.XpGainToast(it, onDone = facade.xp::dismissGain) }
+            levelUp?.let { app.chesstier.ui.home.LevelUpCelebration(it, onContinue = facade.xp::dismissLevelUp) }
         }
       }
       }

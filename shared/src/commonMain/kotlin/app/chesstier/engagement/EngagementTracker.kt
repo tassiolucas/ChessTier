@@ -16,6 +16,8 @@ class EngagementTracker(
     private val store: KeyValueStore,
     private val time: TimeSource = SystemTimeSource,
     private val offset: UtcOffset = DeviceUtcOffset,
+    /** Chamado uma vez por dia, ao cumprir a meta, com a ofensiva já somada (o XP da conclusão entra por aqui, AC-TRE-24). */
+    private val onGoalMet: (Streak) -> Unit = {},
 ) {
     private val _streak = MutableStateFlow(loadStreak())
     private val _workout = MutableStateFlow(loadWorkout())
@@ -49,7 +51,11 @@ class EngagementTracker(
         val next = current.done(kind)
         if (next == current) return
         saveWorkout(next)
-        if (next.completed) saveStreak(_streak.value.recordGoalMet(next.day))
+        if (next.completed) {
+            val before = _streak.value
+            saveStreak(before.recordGoalMet(next.day))
+            if (_streak.value != before) onGoalMet(_streak.value)
+        }
     }
 
     private fun saveStreak(s: Streak) {

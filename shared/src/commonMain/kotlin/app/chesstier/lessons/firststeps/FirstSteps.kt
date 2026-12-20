@@ -211,6 +211,14 @@ data class FirstStepsFlow(
     ).joinToString("|")
 
     companion object {
+        /** Estrelas pegas no desafio entre [from] e [to] (AC-TRE-24); a demonstração e o reinício não contam. */
+        fun starsCollected(from: FirstStepsFlow, to: FirstStepsFlow): Int {
+            if (from.stage != FirstStepsStage.CHALLENGE || to.stage != FirstStepsStage.CHALLENGE) return 0
+            val before = from.run?.remaining?.size ?: return 0
+            val after = to.run?.remaining?.size ?: return 0
+            return (before - after).coerceAtLeast(0)
+        }
+
         /** Reads [saved]; null when it is not a state this version wrote, so the lesson starts over instead of crashing. */
         fun restore(saved: String): FirstStepsFlow? = runCatching {
             val p = saved.split('|')

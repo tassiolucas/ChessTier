@@ -929,6 +929,24 @@
     "status": "pendente",
     "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
   },
+  "AC-TRE-23": {
+    "issue": "#961",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "XpLedgerTest e AccountLevelTest ac_tre_23: vermelho sem a implementação, verde com ela; falta ver no aparelho."
+  },
+  "AC-TRE-24": {
+    "issue": "#961",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "XpFacadeTest, XpLedgerTest e FirstStepsStarsXpTest: com os ganchos desligados 7 de 8 falham; falta ver no aparelho."
+  },
+  "AC-TRE-25": {
+    "issue": "#961",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "XpLevelScreenshotTest: sem a barra de XP na Início o teste falha; prints em docs/screenshots/961-xp-nivel; falta ver no aparelho."
+  },
   "AC-TUT-01": {
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
     "roteiro": "unit e maestro",
