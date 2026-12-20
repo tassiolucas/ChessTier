@@ -100,6 +100,13 @@ class DropMemo { var move: Pair<String, String>? = null }
 /** Test hook (#589): called with each slide a board starts, so a test can prove the move glides from its origin to its destination. */
 internal val LocalSlideProbe = androidx.compose.runtime.compositionLocalOf<((String, String, Char) -> Unit)?> { null }
 
+/**
+ * Test hook (AC-TRE-03): called on each frame the board draws a sliding piece, with the piece, its origin, its destination and the
+ * progress `t` (0 = on the origin, 1 = on the destination) the piece is drawn at. A test that steps the test clock frame by frame
+ * reads the intermediate positions from it, with no real time involved.
+ */
+internal val LocalSlideFrameProbe = androidx.compose.runtime.compositionLocalOf<((Char, String, String, Float) -> Unit)?> { null }
+
 private const val LIFT_SCALE = 0.42f
 private const val LIFT_UP = 0.62f
 private const val HINT_SQUARE_ALPHA = 0.5f
@@ -169,6 +176,7 @@ fun ChessBoardView(
     val returnPos = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val slideMs = LocalSlideMs.current
     val slideProbe = LocalSlideProbe.current
+    val slideFrameProbe = LocalSlideFrameProbe.current
     val slideProgress = remember { Animatable(1f) }
     val previousGrid = remember { Ref<List<List<Char?>>?>(enterFrom?.let(::parseGrid)) }
     val memo = remember { dropMemo ?: DropMemo() } // the memo of the first composition lasts: swapping it would lose a drop in flight
@@ -527,6 +535,7 @@ fun ChessBoardView(
                 val a = center(s.from)
                 val b = center(s.to)
                 drawPiece(pieceSet, s.piece, Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), cell)
+                slideFrameProbe?.invoke(s.piece, s.from, s.to, t)
             }
 
             drawMarksOver(marks, cell, feedbackGood, markInk, markBadge, textMeasurer, markCorner)
