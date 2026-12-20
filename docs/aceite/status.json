@@ -1288,5 +1288,23 @@
     "roteiro": "unit (SarahVoiceCoverageTest, LessonVoiceRealManifestTest) e maestro",
     "status": "pendente",
     "ultima_evidencia": "bloqueado: falta gerar e publicar o MP3 (chaves ElevenLabs e R2)."
+  },
+  "AC-AUL-45": {
+    "issue": "#963",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-TRE-26": {
+    "issue": "#963",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-TRE-27": {
+    "issue": "#963",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
   }
 }

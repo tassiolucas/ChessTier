@@ -33,6 +33,9 @@ import app.chesstier.resources.*
 import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.LessonLevel
 import app.chesstier.lessons.LessonState
+import app.chesstier.stars.StarBook
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.LessonProgress
 import app.chesstier.lessons.Lesson
@@ -88,6 +91,8 @@ fun LessonRow(
     mark: String? = null,
     showLevel: Boolean = true,
     highlightLabel: String? = null,
+    /** Best stars of this lesson (AC-AUL-45); shown on done lessons only, 0 = none yet, null = this row has none (Primeiros passos). */
+    stars: Int? = null,
 ) {
     val colors = ChessTier.colors
     val locked = state == LessonRowState.Locked
@@ -123,6 +128,7 @@ fun LessonRow(
             if (state == LessonRowState.Current) {
                 ChessButton(playLabel, ButtonKind.Primary, onClick)
             }
+            if (state == LessonRowState.Done && stars != null) StarsRow(stars, size = 16.sp)
             if (showLevel) Text(level.dots(), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
         }
     }
@@ -142,7 +148,7 @@ internal fun SegmentBar(done: Int, modifier: Modifier = Modifier, count: Int = T
 }
 
 @Composable
-private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: () -> Unit) {
+private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: () -> Unit, stars: StarBook = StarBook()) {
     val colors = ChessTier.colors
     val current = (progress.completed + 1).coerceAtMost(TutorLessons.STOPS)
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -160,6 +166,11 @@ private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: 
             color = colors.support,
         )
         SegmentBar(progress.completed)
+        if (progress.completed > 0) {
+            val total = stars.total(trail.tutorId); val max = StarBook.maxFor(trail.lessons.size)
+            val a11y = stringResource(Res.string.stars_floor_total_a11y, total, max)
+            Text(stringResource(Res.string.stars_floor_total, total, max), Modifier.semantics { contentDescription = a11y }, style = ChessTier.type.plate.copy(fontSize = 14.sp), color = colors.accent)
+        }
     }
 }
 
@@ -198,6 +209,8 @@ fun LessonsContent(
     notice: String? = null,
     /** Debug `lessons/trail?scroll=top|bottom` (QA): opens the list at that end, with no auto-scroll to the next lesson and nothing for a script to swipe. */
     startAt: app.chesstier.qa.DebugListScroll? = null,
+    /** Best stars per lesson and the floor total (AC-AUL-45). */
+    stars: StarBook = StarBook(),
 ) {
     val colors = ChessTier.colors
     val play = stringResource(Res.string.lesson_play)
@@ -223,7 +236,7 @@ fun LessonsContent(
         LaunchedEffect(Unit) { snapshotFlow { scroll.maxValue }.collect { if (it > 0) scroll.scrollTo(it) } }
     }
     Column(Modifier.fillMaxWidth().onGloballyPositioned { listTop = it.positionInRoot().y }.verticalScroll(scroll)) {
-        LessonHeader(trail, progress, onBack)
+        LessonHeader(trail, progress, onBack, stars)
         Column(Modifier.padding(start = 16.dp, end = 21.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tutor = Roster.byId(trail.tutorId)
             if (notice != null) Text(notice, Modifier.fillMaxWidth().then(cardSurface(unlocked = true)).padding(12.dp), style = ChessTier.type.speech.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = colors.ink)
@@ -241,6 +254,7 @@ fun LessonsContent(
                     onClick = { onOpenStop(stop) },
                     kindLabel = lessonKindLabel(stop, state == LessonRowState.Done),
                     highlightLabel = if (stop.number == next) stringResource(Res.string.lesson_next_badge) else null,
+                    stars = stars.of(trail.tutorId, stop.number),
                     modifier = if (stop.number == next) Modifier.onGloballyPositioned { nextTop = it.positionInRoot().y } else Modifier,
                 )
             }

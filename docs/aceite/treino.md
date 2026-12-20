@@ -237,3 +237,19 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #961
 - **Status conhecido:** pedido novo.
+
+### AC-TRE-26: combo de acertos seguidos com som que sobe, vibração e indicador
+- **Pedido:** "Combo de acertos seguidos dentro de lição/treino/puzzle: x2, x3… com indicador discreto, som que sobe de tom e vibração curta (háptico nos dois sistemas) a cada acerto, e quebra com erro." (Tássio, 2026-12-19, engajamento fase 1, #963)
+- **Critério:** cada lance certo numa lição de puzzles, no treino da Academia ou no puzzle soma ao combo; o indicador "xN" aparece a partir de x2, discreto, ao lado do título; cada acerto toca um tom mais agudo que o anterior (escala maior, teto na oitava) e uma vibração curta (háptico do Compose, Android e iOS); um erro zera o combo (o melhor fica guardado). O som obedece ao mudo do app e ao app em primeiro plano; Reduzir movimento tira o pulo do indicador. O combo vale só dentro da tela: sair dela zera.
+- **Prova:** unit (sobe e quebra, tom sobe e tem teto, WAV válido), teste de tela do indicador e print; a vibração e o som só o aparelho prova.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #963
+- **Status conhecido:** pedido novo. Ligado à lição de puzzles (tela da lição) e ao fluxo do treino da Academia (estado `combo` do `TrainingFlow` pronto; indicador na tela do treino ainda não). Vibração vem de `LocalHapticFeedback` (sem `expect/actual` próprio); vale conferir no aparelho que o toque é perceptível.
+
+### AC-TRE-27: lance brilhante
+- **Pedido:** "Lance brilhante (o melhor lance quando era difícil) com destaque curto." (Tássio, 2026-12-19, engajamento fase 1, #963)
+- **Critério:** o primeiro lance de um puzzle, jogado certo de primeira e sem dica, quando a posição vale pelo menos 150 pontos a mais que o rating de treino da pessoa, mostra "Lance brilhante!" por 1,8 s. Posição sem rating, lance depois de erro ou dica, ou posição fácil não brilham.
+- **Prova:** unit (regra e facade) e log; o destaque na tela só o aparelho prova.
+- **Roteiro:** unit
+- **Issue/PR:** #963
+- **Status conhecido:** pedido novo. Definição de "difícil" escolhida por mim (margem de 150 sobre o rating de treino): confirmar com o Tássio.

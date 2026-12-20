@@ -1,0 +1,23 @@
+== mutação: dica não limita a 1 estrela
+LessonStarsFacadeTest[jvm] > redoRaisesTheBestButNeverLowersIt()[jvm] FAILED
+LessonStarsFacadeTest[jvm] > aHintMakesItOneStar()[jvm] FAILED
+StarRuleTest[jvm] > clockMissedKeepsThreeAwayButNotTwo()[jvm] FAILED
+StarRuleTest[jvm] > anyHintCapsAtOneStarEvenWithoutMistakes()[jvm] FAILED
+StarRuleTest[jvm] > finishingIsOneStar()[jvm] FAILED
+StarRuleTest[jvm] > runSumsHelpAndMistakesAcrossPositions()[jvm] FAILED
+13 tests completed, 6 failed
+== mutação: refazer pior diminui a melhor estrela
+LessonStarsFacadeTest[jvm] > redoRaisesTheBestButNeverLowersIt()[jvm] FAILED
+StarBookTest[jvm] > lowerOrEqualReplayReturnsTheSameBook()[jvm] FAILED
+StarBookTest[jvm] > replayKeepsTheBestNeverLowers()[jvm] FAILED
+16 tests completed, 3 failed
+== mutação: erro não quebra o combo
+LessonStarsFacadeTest[jvm] > comboClimbsAndBreaksOnAMistake()[jvm] FAILED
+ComboTest[jvm] > mistakeBreaksItAndKeepsTheBest()[jvm] FAILED
+TrainingFlowTest[jvm] > comboClimbsWithRightMovesAndBreaksOnAMistake()[jvm] FAILED
+25 tests completed, 3 failed
+== mutação: brilhante sem margem de dificuldade
+LessonStarsFacadeTest[jvm] > brilliantOnlyOnAHardPositionAtTheFirstTry()[jvm] FAILED
+BrilliantTest[jvm] > easyPositionIsNot()[jvm] FAILED
+BrilliantTest[jvm] > marginIsInclusive()[jvm] FAILED
+12 tests completed, 3 failed

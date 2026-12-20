@@ -151,6 +151,10 @@ class TrainingFlow(
      * The student moved [from]→[to]. Returns the engine's answer so the screen can react (haptics, sound).
      * A pawn reaching the last rank with no [promotion] becomes a queen, as in the other Academy screens (#557).
      */
+    /** Right answers in a row in this training (AC-TRE-26). */
+    var combo: app.chesstier.stars.Combo = app.chesstier.stars.Combo()
+        private set
+
     fun play(from: String, to: String, promotion: Char? = null): TrainingAnswer {
         if (!acceptsMoves) return TrainingAnswer.NotNow
         actions += "p$from$to${promotion ?: ""}"
@@ -161,8 +165,9 @@ class TrainingFlow(
         val expected = session.lineMove
         return session.play(Move(from, to, promotion)).also { answer ->
             when (answer) {
-                is TrainingAnswer.Right -> { clear(); collectSettles() }
+                is TrainingAnswer.Right -> { combo = combo.hit(); clear(); collectSettles() }
                 is TrainingAnswer.Wrong -> {
+                    combo = combo.miss()
                     mistake = answer
                     if (!replaying) expected?.let { onMistake(before, it.uci()) }
                     if (onCard && expected != null) cardBack = backOf(before, expected.from to expected.to)

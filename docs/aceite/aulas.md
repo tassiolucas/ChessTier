@@ -420,3 +420,11 @@
 - **Issue/PR:** #956
 - **Status conhecido:** corrigido no PR do #956; o áudio novo espera a lista revisada pelo Tássio.
 
+
+### AC-AUL-45: estrelas por lição (1 a 3), melhor marca guardada e total do andar
+- **Pedido:** "Cada lição/quebra-cabeça termina com 1 a 3 estrelas: 1 = concluiu, 2 = sem dica, 3 = sem dica e sem erro (e no tempo, onde houver relógio). Mostre as estrelas na conclusão (animação uma a uma com som), no mapa/lista de lições (por lição) e o total do andar; refazer uma lição pode melhorar as estrelas (guarda a melhor)." (Tássio, 2026-12-19, engajamento fase 1, #963)
+- **Critério:** ao terminar a última posição de uma lição de puzzles, as estrelas são 1 (concluiu), 2 (nenhuma dica usada em nenhuma posição) ou 3 (sem dica e sem erro; onde houver relógio, também dentro do tempo). Dicas e erros somam sobre todas as posições da lição. A conclusão mostra as estrelas acendendo uma a uma, cada uma com um tom mais agudo (mudo do app e app em segundo plano silenciam; Reduzir movimento mostra as estrelas finais de uma vez). A lista de lições mostra as estrelas de cada lição concluída e "★ n/m" do andar. Refazer a lição (as 10 posições) guarda a melhor marca e nunca a diminui. Fica salvo localmente junto do progresso ("lesson-stars.v1"), sem servidor; JSON inválido começa vazio e entradas fora de 1..3 são descartadas.
+- **Prova:** print (conclusão com estrelas, lista com estrelas por lição e total, retrato, paisagem e fonte 1,3), unit (regra, melhor marca, persistência, linha do tempo) e teste de tela da animação uma a uma e do Reduzir movimento.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #963
+- **Status conhecido:** pedido novo. Entregue só para lições de quebra-cabeças (as partidas da trilha e a Academia ainda não dão estrelas: sem relógio e sem dica definidos). Lições concluídas antes deste item aparecem com 0 estrelas até serem refeitas. O relógio entra na regra (`withinTime`) mas nenhuma lição tem relógio hoje.

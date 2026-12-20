@@ -47,6 +47,8 @@ fun LessonCompleteScreen(
     summary: String? = null,
     /** Fechamento da tutora (#623): fala e balão sob o título; null = sem tutora (conclusão da Academia). */
     tutorLine: String? = null,
+    /** 1..3 stars earned on this run (AC-AUL-45); 0 = none to show (Academia). */
+    stars: Int = 0,
 ) {
     val colors = ChessTier.colors
     val kind = CelebrationKind.LESSON
@@ -67,6 +69,13 @@ fun LessonCompleteScreen(
                 )
                 BodyText(summary ?: stringResource(Res.string.lesson_complete_summary, lessonName), size = 15, color = colors.support)
             }
+            if (stars > 0) {
+                val shown = rememberStarReveal(stars)
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    StarsRow(shown, size = 40.sp)
+                    BodyText(stringResource(starHintRes(stars)), size = 14, color = colors.support)
+                }
+            }
             if (tutorLine != null) TutorSays(tutorLine, mood = Expression.CELEBRATING)
             if (elo != null && elo.delta > 0) {
                 val bar = EloBar.of(elo.before, elo.after)
@@ -85,3 +94,5 @@ fun LessonCompleteScreen(
         }
     }
 }
+
+private fun starHintRes(stars: Int) = when (stars) { 3 -> Res.string.stars_hint_3; 2 -> Res.string.stars_hint_2; else -> Res.string.stars_hint_1 }

@@ -82,6 +82,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     // Opened already done = review (#512); finished while here = the completion screen (#531).
     val openedDone = remember { progress.completed >= stop.number }
     val completion by facade.lessonCompletion.collectAsState()
+    val combo by facade.combo.collectAsState()
+    val brilliant by facade.brilliant.collectAsState()
     /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
     var redoIndex by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved, retry) {
@@ -100,7 +102,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         }
         mounted = true
     }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { facade.resetCombo(); scope.launch { facade.endPuzzle() } } }
 
     if (finished && !openedDone && redoIndex == null) {
         LessonCompleteScreen(
@@ -110,6 +112,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 ?.let { stringResource(Res.string.lesson_complete_next_unlocked, it) } ?: stringResource(Res.string.lesson_complete_all_done),
             onContinue = { facade.dismissLessonCompletion(); onBack() },
             tutorLine = lines.pick(stop.number, LessonMoment.CLOSE),
+            stars = completion?.takeIf { it.number == stop.number && it.tutorId == trail.tutorId }?.stars ?: 0,
         )
         return
     }
@@ -121,6 +124,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         // Title and "Posição N de M" share one line, so Sarah can sit right under it (#647).
         @Composable fun TitleLine(counter: String? = null) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stop.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
+            ComboBadge(combo)
+            BrilliantBanner(brilliant?.seq)
             if (counter != null) Text(counter, Modifier.padding(start = 8.dp), color = ChessTier.colors.support)
         }
         if (finished && redoIndex == null) {
