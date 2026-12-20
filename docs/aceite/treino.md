@@ -161,3 +161,96 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #771
 - **Status conhecido:** pedido novo. Exceção declarada ao AC-ACA-04 (Academia sem personagem): esta tela passa a ter a Sarah por pedido do Dono. O desafio diário e o ciclo mantêm o layout antigo.
+
+### AC-TRE-19: Treino de hoje na Início, em sessão de passos
+- **Pedido:** "um cartão grande 'Treino de hoje' [...] que abre uma sessão de 5–10 min montada para a pessoa: 1 revisão de erro antigo, o Puzzle do dia e 1 lição ou desafio do andar atual; progresso da sessão em passos (1/3, 2/3, 3/3) e tela de conclusão com celebração" (Tássio, 2026-12-19, estratégia de engajamento, fase 1)
+- **Critério:**
+  - A Início mostra, no topo, acima dos demais blocos, o cartão "Treino de hoje" com o passo atual ("Passo 1 de 3") e o botão para continuar.
+  - A sessão tem até 3 passos, nesta ordem: revisão de um erro devido (MistakeLog), Puzzle do dia e lição (ou desafio, se aberto) do andar atual. Sem erro devido, a sessão tem 2 passos e diz "n de 2".
+  - Cada passo concluído marca o passo; a sessão do dia é a mesma ao reabrir o app no mesmo dia.
+  - Ao fechar o último passo, a tela de conclusão celebra (Celebration existente); com Reduzir movimento mostra o quadro final de uma vez; com o app mudo, sem som.
+- **Prova:** print (cartão e passos, retrato, paisagem e fonte 1,3; conclusão) e unit (montagem e progresso da sessão).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-20: fechar o Treino de hoje cumpre a meta do dia
+- **Pedido:** "Fechar o Treino de hoje cumpre a meta do dia" (Tássio, 2026-12-19)
+- **Critério:** a meta do dia é cumprida quando todos os passos do Treino de hoje estão feitos, e só então; o cartão da Início passa a "Treino de hoje concluído". Fechar duas vezes no mesmo dia conta uma vez só. A virada do dia é pelo fuso do aparelho (meia-noite local), com relógio injetável nos testes.
+- **Prova:** unit (virada de dia, fuso, idempotência) e print do cartão concluído.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-21: ofensiva de dias seguidos
+- **Pedido:** "Ofensiva de dias seguidos: chama + número na Início" (Tássio, 2026-12-19). Substitui a decisão de 2026-11-18 ("não engaja", AC-AUL-25 e #448).
+- **Critério:** cada dia com a meta cumprida soma 1 à ofensiva; passar um dia sem cumprir (sem congelar) zera a ofensiva; a Início mostra a chama e o número. O dado fica no aparelho, junto do progresso. O recorde é guardado.
+- **Prova:** unit (soma, perda, mesmo dia, relógio voltando) e print (chama + número).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-22: marcos da ofensiva e congelar
+- **Pedido:** "marcos em 3, 7, 30 e 100 dias com celebração, 'congelar' ganho a cada 7 dias seguidos (máx. 2 guardados) que perdoa 1 dia perdido" (Tássio, 2026-12-19)
+- **Critério:**
+  - Chegar a 3, 7, 30 e 100 dias celebra o marco na tela de conclusão.
+  - A cada 7 dias seguidos (7, 14, 21...) a pessoa ganha 1 congelar; guarda no máximo 2.
+  - Um congelar perdoa 1 dia perdido: se faltou 1 dia e há congelar, a ofensiva continua e 1 congelar é gasto; faltaram n dias, gastam-se n congelares, e sem o bastante a ofensiva zera sem gastar nenhum.
+  - A Início mostra quantos congelares estão guardados.
+- **Prova:** unit (marcos, ganho, teto de 2, consumo, falta maior que o estoque) e print.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #951
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-23: XP sem teto e nível de conta
+- **Pedido:** "XP sem teto e nível de conta (o Elo continua em tanque por andar e para de recompensar quando enche)... Curva de nível crescente (ex.: nível n pede 100+40·n XP; documente)" (Tássio, 2026-12-19, engajamento fase 1)
+- **Critério:**
+  - A conta começa no nível 1 com 0 XP. Passar do nível n para o n+1 pede 100 + 40·n XP (140, 180, 220...); o XP total acumulado é 20·(n−1)·(n+5) para estar no nível n.
+  - O XP não tem teto: continua somando com o Elo cheio e depois do último andar.
+  - O XP é guardado no armazenamento local do progresso (chave `engagement_xp`) e sobrevive a fechar o app; valor corrompido ou negativo vira 0.
+  - O Elo segue como estava (tanque por andar, sem ganho quando enche).
+  - Subir de nível deixa um gancho de recompensa por nível (`LevelReward`, vazio nesta fase; o baú é da fase 2).
+- **Prova:** unit (curva, limites de nível, persistência, sem teto).
+- **Roteiro:** unit
+- **Issue/PR:** #961
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-24: fontes de XP por ação
+- **Pedido:** "XP por ação: lance certo em lição/treino, lição vencida, estrela, Treino de hoje concluído, puzzle, partida no Jogo livre (vitória vale mais), ofensiva mantida" (Tássio, 2026-12-19)
+- **Critério:**
+  - Cada ação rende XP fixo: lance certo em lição ou treino 2, estrela 5, puzzle resolvido 15, lição vencida 30, Treino de hoje concluído 50, ofensiva mantida (meta do dia que estende a ofensiva) 10, partida no Jogo livre: vitória 40, empate 20, derrota 10.
+  - Lance errado não rende XP. Dev Mode não rende XP.
+  - Cada ação rende uma vez só por ocorrência (o mesmo passo não paga duas vezes).
+  - Refazer lição já concluída não paga lance certo nem puzzle: só rende XP quando MELHORA as estrelas (5 por estrela a mais, a diferença), uma vez por ocorrência (QA #967: anti-farm).
+- **Prova:** unit (tabela de valores e cada gancho: lição, treino, puzzle, estrela, Treino de hoje, partida livre).
+- **Roteiro:** unit
+- **Issue/PR:** #961
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-25: nível e XP na Início e celebrações
+- **Pedido:** "Mostre na Início o nível e a barra de XP ao lado do Elo, e '+N XP' animado nas celebrações. Subir de nível tem celebração." Respeitar Reduzir movimento e o mudo (Tássio, 2026-12-19)
+- **Critério:**
+  - A Início mostra "Nível N" e a barra de XP (XP do nível / XP pedido) ao lado do Elo.
+  - Ao ganhar XP numa celebração aparece "+N XP" animado (contando até N); com Reduzir movimento aparece o valor final de uma vez.
+  - Subir de nível mostra uma celebração com o novo nível; o som respeita o mudo do app e o segundo plano.
+  - Texto sem corte em retrato, paisagem e fonte 1,3.
+- **Prova:** print (Início, "+N XP", subida de nível; retrato, paisagem e fonte 1,3).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #961
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-26: combo de acertos seguidos com som que sobe, vibração e indicador
+- **Pedido:** "Combo de acertos seguidos dentro de lição/treino/puzzle: x2, x3… com indicador discreto, som que sobe de tom e vibração curta (háptico nos dois sistemas) a cada acerto, e quebra com erro." (Tássio, 2026-12-19, engajamento fase 1, #963)
+- **Critério:** cada lance certo numa lição de puzzles, no treino da Academia ou no puzzle soma ao combo; o indicador "xN" aparece a partir de x2, discreto, em sobreposição no canto do tabuleiro (nunca disputa espaço com o título nem move o layout; o mesmo vale para "Lance brilhante!"); cada acerto toca um tom mais agudo que o anterior (escala maior, teto na oitava) e uma vibração curta (háptico do Compose, Android e iOS); um erro zera o combo (o melhor fica guardado). O som obedece ao mudo do app e ao app em primeiro plano; Reduzir movimento tira o pulo do indicador. O combo vale só dentro da tela: sair dela zera.
+- **Prova:** unit (sobe e quebra, tom sobe e tem teto, WAV válido), teste de tela do indicador e print; a vibração e o som só o aparelho prova.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #963
+- **Status conhecido:** pedido novo. Ligado à lição de puzzles (tela da lição) e ao fluxo do treino da Academia (estado `combo` do `TrainingFlow` pronto; indicador na tela do treino ainda não). Vibração vem de `LocalHapticFeedback` (sem `expect/actual` próprio); vale conferir no aparelho que o toque é perceptível.
+
+### AC-TRE-27: lance brilhante
+- **Pedido:** "Lance brilhante (o melhor lance quando era difícil) com destaque curto." (Tássio, 2026-12-19, engajamento fase 1, #963)
+- **Critério:** o primeiro lance de um puzzle, jogado certo de primeira e sem dica, quando a posição vale pelo menos 150 pontos a mais que o rating de treino da pessoa, mostra "Lance brilhante!" por 1,8 s. Posição sem rating, lance depois de erro ou dica, ou posição fácil não brilham.
+- **Prova:** unit (regra e facade) e log; o destaque na tela só o aparelho prova.
+- **Roteiro:** unit
+- **Issue/PR:** #963
+- **Status conhecido:** pedido novo. Definição de "difícil" escolhida por mim (margem de 150 sobre o rating de treino): confirmar com o Tássio.

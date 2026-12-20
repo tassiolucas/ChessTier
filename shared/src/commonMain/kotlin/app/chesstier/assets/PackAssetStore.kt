@@ -19,9 +19,17 @@ class PackAssetStore(
 
     override fun cachedPath(path: String): String? = disk.finalPath(path)
 
+    /** Streaming needs only the manifest, so it never takes [lock]: it must not wait for the download it runs beside. */
+    override suspend fun remoteUrl(path: String): String? {
+        val manifest = manifest() ?: return null
+        return if (manifest.packs.values.any { p -> p.files.any { it.path == path } }) manifest.base + path else null
+    }
+
+    private suspend fun manifest(): AssetManifest? =
+        known ?: source.manifest()?.let(AssetManifest::parse)?.also { known = it }
+
     override suspend fun ensurePack(tutorId: String): PackResult = lock.withLock {
-        val manifest = known ?: source.manifest()?.let(AssetManifest::parse) ?: return PackResult.Failed("manifest unavailable")
-        known = manifest
+        val manifest = manifest() ?: return PackResult.Failed("manifest unavailable")
         val pack = manifest.packs[tutorId] ?: return PackResult.Failed("no pack for $tutorId")
         val missing = pack.files.filter { disk.finalPath(it.path) == null }
         if (missing.isEmpty()) return PackResult.Ready

@@ -25,6 +25,16 @@ private fun TrainingFlow.rest() { while (settling != null) settled() }
 private fun TrainingFlow.clean() = LINE.forEach { (f, t) -> assertIs<TrainingAnswer.Right>(play(f, t)); rest() }
 
 class TrainingFlowTest {
+    /** AC-TRE-26 (#963): combo do treino sobe a cada lance certo e quebra no erro. */
+    @Test fun comboClimbsWithRightMovesAndBreaksOnAMistake() {
+        val f = flow().also { it.start() }
+        assertEquals(0, f.combo.streak)
+        f.play("e2", "e4"); f.rest(); f.play("g1", "f3"); f.rest()
+        assertEquals("x2", f.combo.label)
+        assertIs<TrainingAnswer.Wrong>(f.play("a2", "a3"))
+        assertEquals(0, f.combo.streak); assertEquals(2, f.combo.best)
+    }
+
     @Test fun introCountsTheStudentMovesAndTagsTheLine() {
         val v = assertIs<TrainingView.Intro>(flow().view())
         assertEquals(3, v.moves); assertEquals(listOf("centro", "preparação"), v.tags); assertEquals("Centro rápido.", v.why)

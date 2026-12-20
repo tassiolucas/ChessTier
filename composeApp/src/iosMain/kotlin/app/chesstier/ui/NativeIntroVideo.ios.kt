@@ -26,6 +26,8 @@ import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.setActive
 import platform.AVFoundation.AVPlayerItemStatusFailed
+import platform.AVFoundation.automaticallyWaitsToMinimizeStalling
+import kotlin.time.TimeSource
 import platform.AVFoundation.pause
 import platform.AVFoundation.status
 import platform.AVFoundation.error
@@ -57,8 +59,10 @@ private const val PREFERRED_TIMESCALE = 600
 private const val TAG = "ChessTier/iOS"
 
 private fun IntroVideoSource.toUrl(): NSURL? {
+    // The R2 film is faststart and answers Range: AVPlayer shows the first frame after the first bytes (AC-VID-09).
+    if (this is IntroVideoSource.Remote) return NSURL.URLWithString(url)
     val path = when (this) {
-        IntroVideoSource.Pending -> null
+        IntroVideoSource.Pending, is IntroVideoSource.Remote -> null
         is IntroVideoSource.LocalFile -> path
     }
     if (path == null) return null
@@ -102,10 +106,14 @@ actual fun NativeIntroVideo(
     }
     val item = remember(url) { AVPlayerItem(uRL = url) }
     val player = remember(item) {
-        println("[$TAG] vídeo: abrindo ${url.path}")
+        println("[$TAG] vídeo: abrindo ${url.absoluteString}")
         activatePlaybackSession()
-        AVPlayer(playerItem = item)
+        AVPlayer(playerItem = item).apply {
+            // Short clip (6,9 MB): start on the first frames instead of waiting for a "likely to keep up" buffer.
+            if (source is IntroVideoSource.Remote) automaticallyWaitsToMinimizeStalling = false
+        }
     }
+    val opened = remember(player) { TimeSource.Monotonic.markNow() }
     DisposableEffect(player) {
         val token = NSNotificationCenter.defaultCenter.addObserverForName(
             name = AVPlayerItemDidPlayToEndTimeNotification,
@@ -121,6 +129,7 @@ actual fun NativeIntroVideo(
     LaunchedEffect(seek) { seek?.let { player.seekToTime(CMTimeMakeWithSeconds(it.positionMs / MS_PER_SECOND, PREFERRED_TIMESCALE)) } }
     LaunchedEffect(player) {
         var failureReported = false
+        var firstFrameLogged = false
         while (true) {
             // Arquivo que o AVPlayer não decodifica (webm/VP9, mp4 corrompido): sem isto ficava carregando para sempre.
             if (!failureReported && item.status == AVPlayerItemStatusFailed) {
@@ -130,7 +139,10 @@ actual fun NativeIntroVideo(
             }
             val duration = player.currentItem?.duration?.let { CMTimeGetSeconds(it) }?.takeIf { it.isFinite() } ?: 0.0 // NaN until loaded
             val position = CMTimeGetSeconds(player.currentTime()).takeIf { it.isFinite() } ?: 0.0
-            if (position > 0.0) firstFrame.value()
+            if (position > 0.0) {
+                if (!firstFrameLogged) { firstFrameLogged = true; println("[ChessTier/Video] 1o quadro em ${opened.elapsedNow().inWholeMilliseconds} ms (${if (source is IntroVideoSource.Remote) "streaming" else "arquivo"})") }
+                firstFrame.value()
+            }
             progress.value((position * MS_PER_SECOND).toLong(), (duration * MS_PER_SECOND).toLong())
             delay(PROGRESS_POLL_MS)
         }

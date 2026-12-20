@@ -185,6 +185,16 @@ internal object GateScreens {
             GateScreen("mistake-review", "com-posicao", link("free-play/review"), board = true, taps = listOf("Revisar tudo (3)")) { it.seedThemedMistakes() },
         )
 
+        // AC-TRE-19/20 (#951): o Treino de hoje, em sessão e já concluído (conclusão sem animação, o quadro final).
+        add(
+            GateScreen("today-workout", "sessao", link("today")) {
+                it.seedThemedMistakes(); it.engagement.startWorkout(it.todayPlan("gate"))
+            },
+            GateScreen("today-workout", "concluido", link("today")) {
+                it.engagement.startWorkout(app.chesstier.engagement.WorkoutPlan(null, "gate", null)); it.engagement.stepDone(app.chesstier.engagement.StepKind.PUZZLE)
+            },
+        )
+
         add(
             GateScreen("lessons-map", "vazio", link("lessons")),
             GateScreen("lessons-map", "com-progresso", link("lessons"), lessonsDone = 3, journey = PROGRESS_JOURNEY),

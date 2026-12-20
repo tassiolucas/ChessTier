@@ -173,8 +173,6 @@ class SarahVoiceCoverageTest {
             "intro_greeting_sarah" to "MAPA.intro.1",
             "fs_intro_zero_text" to "PASSOS.intro_zero.1", // AC-VOZ-19
             "fs_board_speech" to "PASSOS.tabuleiro.1",
-            "fs_challenge_hint_speech" to "PASSOS.desafio_dica.1",
-            "fs_challenge_done_speech" to "PASSOS.desafio_fim.1",
             "fs_values_speech" to "PASSOS.valores.1",
             "fs_done_speech" to "PASSOS.fim.1",
             "fs_test_wrong_speech" to "PASSOS.teste_errou.1",
@@ -206,17 +204,11 @@ class SarahVoiceCoverageTest {
             "fs_setup_hint_king" to "PASSOS.dica_rei.1",
             "fs_setup_hint_side" to "PASSOS.dica_lado.1",
             "fs_speech_rook" to "PASSOS.anda_torre.1",
-            "fs_challenge_speech_rook" to "PASSOS.desafio_torre.1",
             "fs_speech_bishop" to "PASSOS.anda_bispo.1",
-            "fs_challenge_speech_bishop" to "PASSOS.desafio_bispo.1",
             "fs_speech_queen" to "PASSOS.anda_dama.1",
-            "fs_challenge_speech_queen" to "PASSOS.desafio_dama.1",
             "fs_speech_knight" to "PASSOS.anda_cavalo.1",
-            "fs_challenge_speech_knight" to "PASSOS.desafio_cavalo.1",
             "fs_speech_king" to "PASSOS.anda_rei.1",
-            "fs_challenge_speech_king" to "PASSOS.desafio_rei.1",
             "fs_speech_pawn" to "PASSOS.anda_peao.1",
-            "fs_challenge_speech_pawn" to "PASSOS.desafio_peao.1",
         )
     }
 }

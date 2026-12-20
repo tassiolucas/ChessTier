@@ -183,6 +183,17 @@
 - **Issue/PR:** #889
 - **Status conhecido:** corrigido no PR do #889; falta o QA no emulador. Antes, só a Sarah era "sem TTS"; os demais tutores (e a opinião da Sarah sem clipe) caíam no `delegate.speak` do `PackSpeechEngine`. O código morto foi removido (`AndroidSpeechEngine`, `IosSpeechEngine`, `BackgroundVoicePicker`). Os tutores dos andares 2 a 12 não têm pacote no R2 ainda: ficam só em texto até gravarem.
 
+### AC-VOZ-18: a voz acompanha o balão e para ao avançar (Primeiros passos)
+- **Pedido:** "O áudio tá ficando atrasado! Precisa sincronizar e parar quando ir ao próximo!" (Tássio, iPad, TestFlight 111, 2026-12-19, print 8.jpg, "A posição inicial", passo 2; #950)
+- **Critério:**
+  1. A voz da Sarah começa junto com o texto do balão, sem atraso acumulado entre falas.
+  2. Ao tocar Continuar/Próximo (qualquer troca de passo) ou sair da tela, a fala atual PARA na hora; a fala do passo novo não espera a anterior acabar.
+  3. Vale no Android e no iOS (código comum: `FirstStepsContent` corta pela fila; `AndroidAudioPlayer`/`IosAudioPlayer.stop` param o áudio).
+- **Prova:** vídeo (iPad, avançando rápido pelos passos 1 a 4) e log `ChessTier/Voice` com `corte` a cada toque.
+- **Roteiro:** unit (`FirstStepsCutsSpeechOnAdvanceTest`, `SpeechQueueAdvanceCutTest`)
+- **Issue/PR:** #950
+- **Status conhecido:** causa: nenhum botão de Primeiros passos chamava `LessonVoice.cut`; a fala nova entrava `follow` atrás da que tocava. Corrigido no PR do #950; falta o vídeo no iPad.
+
 ### AC-VOZ-19: a primeira fala de Primeiros passos toca ("Vamos do zero.")
 - **Pedido:** "Essa primeira fala está muda, sem áudio" (Tássio, iPad, TestFlight 111, 2026-12-19, print 5.jpg, abertura de Primeiros passos; #949)
 - **Critério:**

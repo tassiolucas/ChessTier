@@ -479,6 +479,12 @@
     "status": "pendente",
     "ultima_evidencia": "entregue no PR do #771: chip removido da partida; falta o Tássio ver no aparelho."
   },
+  "AC-JOG-15": {
+    "issue": "branch fix/jogo-livre-trava-fim",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "lance do motor após o fim por tempo reabria a partida; corrigido em GameLoop.engineReply; falta o Tássio ver no aparelho."
+  },
   "AC-LAY-01": {
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",
@@ -899,6 +905,48 @@
     "status": "pendente",
     "ultima_evidencia": "entregue no PR do #771 (TacticsPlayTest, goldens tactics-theme); orientação do tabuleiro corrigida."
   },
+  "AC-TRE-19": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
+  "AC-TRE-20": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
+  "AC-TRE-21": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
+  "AC-TRE-22": {
+    "issue": "#951",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "pedido novo (2026-12-19), em desenvolvimento."
+  },
+  "AC-TRE-23": {
+    "issue": "#961",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "XpLedgerTest e AccountLevelTest ac_tre_23: vermelho sem a implementação, verde com ela; falta ver no aparelho."
+  },
+  "AC-TRE-24": {
+    "issue": "#961",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "XpFacadeTest, XpLedgerTest e FirstStepsStarsXpTest: com os ganchos desligados 7 de 8 falham; falta ver no aparelho."
+  },
+  "AC-TRE-25": {
+    "issue": "#961",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "XpLevelScreenshotTest: sem a barra de XP na Início o teste falha; prints em docs/screenshots/961-xp-nivel; falta ver no aparelho."
+  },
   "AC-TUT-01": {
     "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
     "roteiro": "unit e maestro",
@@ -1024,6 +1072,12 @@
     "roteiro": "desktop-print",
     "status": "desconhecido",
     "ultima_evidencia": "fechada s/ PR."
+  },
+  "AC-VID-09": {
+    "issue": "#947",
+    "roteiro": "unit (IntroVideoStreamingTest); iPad",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: streaming do R2 enquanto o pacote baixa. Falta o tempo até o 1º quadro no iPad (log ChessTier/Video)."
   },
   "AC-VOZ-01": {
     "issue": "#562 (épico), #612 (PR #615, #617), #643 (PR #646), #640",
@@ -1187,6 +1241,18 @@
     "status": "pendente",
     "ultima_evidencia": "PR do #933: remove a imagem grande repetida; FirstStepsFinishNoRepeatedPhotoTest ac_aul_42_*; falta o QA no emulador."
   },
+  "AC-AUL-43": {
+    "issue": "#955",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #955: 12 posições refeitas; PieceLinesPositionsPurposeTest ac_aul_43_*; falta conferir no aparelho."
+  },
+  "AC-AUL-44": {
+    "issue": "#956",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #956: falas por peça nos desafios; ChallengeSpeechPerPieceTest ac_aul_44_*; áudio novo à espera da lista revisada."
+  },
   "AC-REL-13": {
     "issue": "#927",
     "roteiro": "unit",
@@ -1199,10 +1265,46 @@
     "status": "pendente",
     "ultima_evidencia": "PR: captura de crash, vídeo com AVPlayerLayer como layer da view e testes; falta o Tássio abrir o app no iPhone."
   },
+  "AC-LAY-17": {
+    "issue": "#942",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #942: 3 botões no Início (HomePlayButtonsTest); falta conferir no iPad."
+  },
+  "AC-REL-15": {
+    "issue": "#943",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR da #943: PreviousCrashScreenTest (antes/depois) e PreviousCrashTest; falta o Tássio abrir no iPad."
+  },
+  "AC-VOZ-18": {
+    "issue": "#950",
+    "roteiro": "unit (FirstStepsCutsSpeechOnAdvanceTest, SpeechQueueAdvanceCutTest)",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR do #950; falta o vídeo no iPad."
+  },
   "AC-VOZ-19": {
     "issue": "#949",
     "roteiro": "unit (SarahVoiceCoverageTest, LessonVoiceRealManifestTest) e maestro",
     "status": "pendente",
-    "ultima_evidencia": "PR do #949: catálogo, speak = true e testes prontos; falta gerar e publicar o MP3 (Gestor no host, docs/voz/lote6-gerar-e-publicar.md) e o manifest na fixture."
+    "ultima_evidencia": "2026-12-20: MP3 PASSOS.intro_zero.1 gerado e publicado no R2 (sarah/2, 758 falas), manifest na fixture; falta o Tássio ouvir no aparelho."
+  },
+  "AC-AUL-45": {
+    "issue": "#963",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-TRE-26": {
+    "issue": "#963",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-TRE-27": {
+    "issue": "#963",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
   }
 }

@@ -38,16 +38,42 @@
    "dev": "home",
    "passos": [],
    "expect": [
-    "Início"
+    "Início",
+    "Iniciar Lições",
+    "Ir para a Academia",
+    "Iniciar Jogo Livre"
    ],
    "estados": [
     "primeira abertura",
-    "com progresso"
+    "com progresso",
+    "nível e XP ao lado do Elo"
    ],
    "ref": [
-    "docs/design/548-licoes/home-hub-day.png"
+     "docs/design/548-licoes/home-hub-day.png",
+     "docs/design/942-inicio-botoes/depois-retrato.png",
+     "docs/screenshots/961-xp-nivel/inicio-depois-360x800-dia.png"
+    ],
+    "origem": "#548, #942, #961",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "today-workout",
+   "nome": "Treino de hoje (sessão em passos e conclusão)",
+   "aba": "Início",
+   "dev": "today",
+   "passos": [],
+   "expect": [
+    "Treino de hoje"
    ],
-   "origem": "#548",
+   "estados": [
+    "sessão (passos)",
+    "concluído"
+   ],
+   "ref": [
+    "docs/screenshots/951-treino-de-hoje/sessao-passo-2-360x800-dia.png"
+   ],
+   "origem": "#951",
    "fluxo": false,
    "manual": false
   },

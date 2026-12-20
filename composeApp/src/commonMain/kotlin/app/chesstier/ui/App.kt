@@ -287,7 +287,15 @@ fun ChessTierApp(
                                 HomeHubActions(
                                     onMenu = { homeMenuOpen = true },
                                     onOpenLessons = openTutorCard,
+                                    // AC-LAY-17: "Continuar: Lição N da Sarah" opens the next stop; "Primeiros passos" and her video come first when due.
+                                    onContinueLesson = {
+                                        val trail = facade.trail.value
+                                        TutorLessons.SARAH.lessons.getOrNull(trail.completed)?.let { openStop(TutorLessons.SARAH, trail, it) } ?: openTutorCard()
+                                    },
+                                    onOpenAcademy = { stack = stack.selectTab(Destination.Academy) },
+                                    onStartFreePlay = { stack = stack.selectTab(Destination.FreePlay) },
                                     onTrainings = { stack = stack.push(Destination.LessonReview) },
+                                    onToday = { stack = stack.push(Destination.TodayWorkout) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
@@ -314,6 +322,7 @@ fun ChessTierApp(
                                         onOpenStop = { stop -> openStop(tutor, progress, stop) },
                                         onBack = goBack,
                                         onOpenBoss = { progress.intro(tutor)?.let { stack = stack.push(it) } },
+                                        stars = facade.stars.collectAsState().value,
                                     )
                                 }
                             }
@@ -329,6 +338,7 @@ fun ChessTierApp(
                                     // Only the boss, and only once every stop is done (bossIntro is null before that).
                                     onOpenBoss = { trailProgress.intro(TutorLessons.SARAH)?.let { stack = stack.push(it) } },
                                     startAt = (launchAction as? app.chesstier.navigation.LaunchAction.ScrollLessons)?.end, // debug `scroll=`
+                                    stars = facade.stars.collectAsState().value,
                                 )
                             }
                             is Destination.PlayLesson -> {
@@ -354,6 +364,22 @@ fun ChessTierApp(
                                     goBack()
                                 },
                             )
+                            Destination.TodayWorkout -> FullScreenFrame(onBack = goBack) {
+                                app.chesstier.ui.home.TodayWorkoutScreen(
+                                    facade,
+                                    onOpenStep = { kind ->
+                                        when (kind) {
+                                            app.chesstier.engagement.StepKind.REVIEW -> stack = stack.push(Destination.TodayReview)
+                                            app.chesstier.engagement.StepKind.PUZZLE -> stack = stack.push(Destination.AcademyTacticsPlay("daily"))
+                                            app.chesstier.engagement.StepKind.FLOOR -> scope.launch {
+                                                stack = stack.push(facade.floorTutorEntry(TutorLessons.forFloor(journey.currentFloor).tutorId))
+                                            }
+                                        }
+                                    },
+                                    onHome = goBack,
+                                )
+                            }
+                            Destination.TodayReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) }, startReviewing = true, onSessionStep = goBack)
                             Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) })
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
@@ -512,8 +538,7 @@ fun ChessTierApp(
                                 // Launched on the app scope so leaving the screen does not cancel the download.
                                 LaunchedEffect(destination.tutorId) {
                                     scope.launch {
-                                        val path = facade.introVideoPath(destination.tutorId)
-                                        if (path != null) source = app.chesstier.lessons.IntroVideoSource.LocalFile(path) else downloadFailed = true
+                                        if (!facade.prepareIntroVideo(destination.tutorId) { source = it }) downloadFailed = true
                                     }
                                 }
                                 val voiceMuted by facade.voiceMuted.collectAsState()
@@ -593,6 +618,11 @@ fun ChessTierApp(
             if (celebrating != null) {
                 app.chesstier.ui.home.EloCelebration(celebrating, onContinue = facade::dismissEloChange)
             }
+            // AC-TRE-25: "+N XP" nas celebrações e a subida de nível; o "+N XP" cede lugar à celebração do nível.
+            val xpGain by facade.xp.gain.collectAsState()
+            val levelUp by facade.xp.levelUp.collectAsState()
+            xpGain?.takeIf { levelUp == null }?.let { app.chesstier.ui.home.XpGainToast(it, onDone = facade.xp::dismissGain) }
+            levelUp?.let { app.chesstier.ui.home.LevelUpCelebration(it, onContinue = facade.xp::dismissLevelUp) }
         }
       }
       }

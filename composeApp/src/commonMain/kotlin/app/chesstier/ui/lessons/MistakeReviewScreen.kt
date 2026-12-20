@@ -71,7 +71,7 @@ internal fun themeRowTag(theme: String) = "mistake-theme:${MistakeThemes.keyOf(t
  * positions, and when they run out the screen comes back to the list. Without any mistake it explains the feature (#569).
  */
 @Composable
-fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit, startReviewing: Boolean = false) =
+fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit, startReviewing: Boolean = false, onSessionStep: (() -> Unit)? = null) =
     ProvideLessonVoice(facade) {
         val log by facade.mistakes.collectAsState()
         // false = on the list; true = reviewing [theme] (null = every theme). Saved so a rotation keeps the place.
@@ -82,7 +82,7 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
         // The screen (not the body being left) closes the open position: the body's own cleanup can be cancelled with it (AC-TRE-16).
         val toList = { reviewing = false; scope.launch { facade.endPuzzle() }; Unit }
         PlatformBackHandler(enabled = reviewing) { toList() }
-        if (reviewing) MistakeReviewBody(facade, theme, onBack = toList, onPlay, onListDone = toList)
+        if (reviewing) MistakeReviewBody(facade, theme, onBack = if (onSessionStep != null) onBack else toList, onPlay, onListDone = if (onSessionStep != null) onBack else toList, onSessionStep = onSessionStep)
         else MistakeThemesScreen(facade, log, onBack, onPlay) { picked -> theme = picked; reviewing = true }
     }
 
@@ -133,7 +133,7 @@ fun MistakeThemeList(groups: List<ThemeGroup>, onPick: (String?) -> Unit, modifi
 }
 
 @Composable
-private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: () -> Unit, onPlay: () -> Unit, onListDone: () -> Unit) {
+private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: () -> Unit, onPlay: () -> Unit, onListDone: () -> Unit, onSessionStep: (() -> Unit)? = null) {
     val lines = LocalLessonLines.current
     var attempts by remember { mutableStateOf(0) }
     val run by facade.puzzleRun.collectAsState()
@@ -207,7 +207,10 @@ private fun MistakeReviewBody(facade: TrainingFacade, theme: String?, onBack: ()
             else -> Bubble(stringResource(Res.string.lesson_puzzle_prompt), Expression.NEUTRAL, true)
         }
         TutorSays(message, mood = mood, speak = aloud, replay = attempts, detail = detail)
-        if (phase == SolvePhase.READY) {
+        if (phase == SolvePhase.READY && onSessionStep != null) {
+            // #951 (AC-TRE-19): dentro do Treino de hoje o passo é UMA posição; ao acertar, volta para a sessão.
+            DsButton(stringResource(Res.string.today_review_continue), { scope.launch { facade.endPuzzle(); onSessionStep() } }, Modifier.fillMaxWidth().testTag("today-review-continue"), primary = true)
+        } else if (phase == SolvePhase.READY) {
             DsButton(
                 stringResource(Res.string.lesson_puzzle_next),
                 { facade.cutSpeech("proxima-posicao"); scope.launch { val seen = facade.reviewedMistake()?.id; facade.endPuzzle(); wrong = false; solvedTo = null; if (!facade.startMistakeReview(skip = seen, theme = theme)) onListDone() } },

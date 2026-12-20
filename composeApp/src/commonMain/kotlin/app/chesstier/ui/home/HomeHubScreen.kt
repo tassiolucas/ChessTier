@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
+import app.chesstier.engagement.TodayCardState
 import app.chesstier.home.BadgeSlot
 import app.chesstier.home.HomeUiState
 import app.chesstier.home.LastGame
@@ -55,6 +57,11 @@ import app.chesstier.resources.home_chapter_plate
 import app.chesstier.resources.home_greeting_anonymous
 import app.chesstier.resources.home_greeting_named
 import app.chesstier.resources.home_menu
+import app.chesstier.resources.home_play_academy
+import app.chesstier.resources.home_play_free
+import app.chesstier.resources.home_play_lessons_continue
+import app.chesstier.resources.home_play_lessons_done
+import app.chesstier.resources.home_play_lessons_start
 import app.chesstier.resources.home_outcome_draw
 import app.chesstier.resources.home_outcome_loss
 import app.chesstier.resources.home_outcome_win
@@ -97,6 +104,12 @@ class HomeHubActions(
     val onOpenLessons: () -> Unit,
     val onTrainings: () -> Unit,
     val onReviewGames: () -> Unit,
+    /** AC-LAY-17: the big "start playing" buttons; [onContinueLesson] opens the next lesson of Sarah's trail. */
+    val onContinueLesson: () -> Unit = {},
+    val onOpenAcademy: () -> Unit = {},
+    val onStartFreePlay: () -> Unit = {},
+    /** Abre o Treino de hoje (#951, AC-TRE-19). */
+    val onToday: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -107,6 +120,14 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val trail by facade.trail.collectAsState()
     val games by facade.recentGames.collectAsState()
     val mistakes by facade.mistakes.collectAsState()
+    // #951: Treino de hoje e ofensiva. A virada do dia é lida de novo sempre que o app volta ao primeiro plano (AC-TRE-20).
+    val workout by facade.engagement.workout.collectAsState()
+    val streak by facade.engagement.streak.collectAsState()
+    val xpLevel by facade.xp.progress.collectAsState()
+    val foreground = app.chesstier.ui.rememberAppInForeground()
+    var dayKey by remember { mutableStateOf(facade.engagement.today()) }
+    LaunchedEffect(foreground) { if (foreground) { facade.engagement.refresh(); dayKey = facade.engagement.today() } }
+    val todayCard = remember(workout, streak, dayKey) { TodayCardState.of(workout, streak, dayKey) }
     // Saveable: the tab's saved state restores it with the scroll, so the page keeps its height when returning to Início.
     var lessonsEntered by rememberSaveable { mutableStateOf(false) }
     // The intro video is marked seen when the person first enters the lessons (#283); re-read whenever Início is shown again.
@@ -133,7 +154,8 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val checked = remember(actions, facade, games) {
         HomeHubActions(
             actions.onMenu, actions.onOpenLessons, actions.onTrainings,
-            {
+            onContinueLesson = actions.onContinueLesson, onOpenAcademy = actions.onOpenAcademy, onStartFreePlay = actions.onStartFreePlay,
+            onReviewGames = {
                 val last = games.firstOrNull()
                 when (facade.reviewAvailability(last)) {
                     ReviewAvailability.MOMENTS -> actions.onReviewGames()
@@ -141,6 +163,7 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
                     ReviewAvailability.UNAVAILABLE -> { cleanNotice = false; unavailableNotice = true }
                 }
             },
+            onToday = actions.onToday,
         )
     }
     val onRetry: () -> Unit = {
@@ -153,19 +176,26 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry)
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Header(state, actions.onMenu)
-        EloTank(state.meter)
+        // AC-TRE-19: o Treino de hoje fica no topo, acima dos demais blocos da Início.
+        if (today != null) TodayCard(today, todayNextRef, actions.onToday)
+        // AC-TRE-25: o nível e a barra de XP ficam ao lado do Elo.
+        if (level == null) EloTank(state.meter) else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            EloTank(state.meter, Modifier.weight(1f))
+            XpBar(level, Modifier.weight(1f))
+        }
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
+        PlayButtons(state, actions)
         if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
     }
 }
@@ -269,6 +299,26 @@ private fun BadgesStrip(state: HomeUiState) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             state.badges.forEach { slot -> Badge(badgeState(slot, night), size = 28.dp) }
         }
+    }
+}
+
+/**
+ * AC-LAY-17 (#942): three big buttons to start playing. The main one (highlighted) goes on with Sarah's lessons:
+ * "Iniciar Lições" on a new profile, "Continuar: Lição N da Sarah" afterwards, and the lesson list once all 15 are done.
+ */
+@Composable
+private fun PlayButtons(state: HomeUiState, actions: HomeHubActions) {
+    val finished = state.trailDone >= TutorLessons.STOPS
+    val lessonsLabel = when {
+        finished -> stringResource(Res.string.home_play_lessons_done)
+        state.showTutorCard -> stringResource(Res.string.home_play_lessons_continue, state.trailStop)
+        else -> stringResource(Res.string.home_play_lessons_start)
+    }
+    val big = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        DsButton(lessonsLabel, if (finished) actions.onOpenLessons else actions.onContinueLesson, big.testTag("home-play-lessons"), primary = true)
+        DsButton(stringResource(Res.string.home_play_academy), actions.onOpenAcademy, big.testTag("home-play-academy"))
+        DsButton(stringResource(Res.string.home_play_free), actions.onStartFreePlay, big.testTag("home-play-free"))
     }
 }
 

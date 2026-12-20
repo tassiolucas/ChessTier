@@ -147,3 +147,11 @@
 - **Issue/PR:** PR desta entrega
 - **Status conhecido:** em andamento. A causa exata do fechamento ainda não foi confirmada sem o log do aparelho; o relatório de crash existe para isso.
 
+
+### AC-REL-15: a tela "O app fechou na última vez" mostra o texto no iPad (modo escuro)
+- **Pedido:** "Essa tela de início está mostrando nada ao abrir no iOS" (Tássio, iPad, TestFlight build 111, 2026-12-19, print 3.jpg: tela toda preta, sem texto, "Copiar" apagado, só "Continuar")
+- **Critério:** na abertura seguinte a um crash, a tela mostra o título, o texto do relatório (rolável) e os botões Copiar e Continuar legíveis, também com a janela preta do iOS em modo escuro (cores próprias, sem depender de tema). Arquivo de crash vazio, só com espaços, BOM ou NUL não mostra tela. Android e iOS (código comum em `commonMain`).
+- **Prova:** print antes/depois (`docs/qa/prints-ios-crash-tela`) e o Tássio no iPad.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #943
+- **Status conhecido:** causa do preto: `Text` sem `Surface`/`MaterialTheme` usa conteúdo preto sobre a janela preta. Corrigido com cores fixas. O motivo do crash gravado ainda não é conhecido (o texto estava invisível); ver o PR.

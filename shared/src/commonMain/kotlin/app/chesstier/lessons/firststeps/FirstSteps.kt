@@ -51,6 +51,8 @@ data class FirstStepsFlow(
     val testIndex: Int = 0,
     /** The challenge "Dica" is showing. */
     val challengeHint: Boolean = false,
+    /** Taps (or drops) in the challenge on squares the piece cannot reach since the last good move, hint or restart: the teacher answers each. */
+    val challengeMisses: Int = 0,
 ) {
     val piece: FirstPiece get() = FirstPiece.entries[pieceIndex]
 
@@ -142,16 +144,23 @@ data class FirstStepsFlow(
     fun tapSquare(square: String): FirstStepsFlow {
         if (stage != FirstStepsStage.PIECE && stage != FirstStepsStage.CHALLENGE) return this
         val moved = run?.moveTo(square) ?: return this
-        return copy(run = moved, challengeHint = false)
+        return copy(run = moved, challengeHint = false, challengeMisses = 0)
+    }
+
+    /** The player tried [square] in the challenge: when the piece cannot reach it, that is a miss ([challengeMisses]). */
+    fun missSquare(square: String): FirstStepsFlow {
+        val r = run ?: return this
+        if (stage != FirstStepsStage.CHALLENGE || r.done || square in r.reach) return this
+        return copy(challengeHint = false, challengeMisses = challengeMisses + 1)
     }
 
     /** The star the challenge hint points at: one the piece reaches now, else the first one left. */
     val hintStar: String? get() = run?.let { r -> r.remaining.sorted().let { left -> left.firstOrNull { r.moveTo(it)?.let { _ -> true } == true } ?: left.firstOrNull() } }
 
-    fun showChallengeHint(): FirstStepsFlow = if (stage == FirstStepsStage.CHALLENGE && run?.done == false) copy(challengeHint = true) else this
+    fun showChallengeHint(): FirstStepsFlow = if (stage == FirstStepsStage.CHALLENGE && run?.done == false) copy(challengeHint = true, challengeMisses = 0) else this
 
     /** "Recomeçar" of the challenge. */
-    fun restartChallenge(): FirstStepsFlow = if (stage == FirstStepsStage.CHALLENGE) copy(run = StarRun.challenge(piece), challengeHint = false) else this
+    fun restartChallenge(): FirstStepsFlow = if (stage == FirstStepsStage.CHALLENGE) copy(run = StarRun.challenge(piece), challengeHint = false, challengeMisses = 0) else this
 
     /** Tap on a value card: two cards are compared; a third tap starts a new pair. */
     fun compare(piece: FirstPiece): FirstStepsFlow {
@@ -202,6 +211,14 @@ data class FirstStepsFlow(
     ).joinToString("|")
 
     companion object {
+        /** Estrelas pegas no desafio entre [from] e [to] (AC-TRE-24); a demonstração e o reinício não contam. */
+        fun starsCollected(from: FirstStepsFlow, to: FirstStepsFlow): Int {
+            if (from.stage != FirstStepsStage.CHALLENGE || to.stage != FirstStepsStage.CHALLENGE) return 0
+            val before = from.run?.remaining?.size ?: return 0
+            val after = to.run?.remaining?.size ?: return 0
+            return (before - after).coerceAtLeast(0)
+        }
+
         /** Reads [saved]; null when it is not a state this version wrote, so the lesson starts over instead of crashing. */
         fun restore(saved: String): FirstStepsFlow? = runCatching {
             val p = saved.split('|')
