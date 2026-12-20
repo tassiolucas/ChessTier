@@ -218,4 +218,11 @@ class LaunchTargetTest {
         assertNull(LaunchTarget.action("lesson-match/3", fen = "startpos")) // quebra-cabeça continua recusado
         assertNull(LaunchTarget.action("lesson-match/11", fen = "startpos2"))
     }
+
+    @Test fun `AC-TRE-19 today opens the Treino de hoje over the Início and restores from its key`() {
+        assertEquals(listOf("home", "today-workout"), LaunchTarget.resolve("today")?.toKeys())
+        assertEquals(null, LaunchTarget.resolve("today/x"))
+        assertEquals(Destination.TodayWorkout, Destination.fromKey("today-workout"))
+        assertEquals(Destination.TodayReview, Destination.fromKey("today-review"))
+    }
 }

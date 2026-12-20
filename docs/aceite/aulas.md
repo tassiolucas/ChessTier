@@ -216,7 +216,7 @@
   - O Elo começa em 0 e sobe estudando e jogando.
   - O teto é a faixa do tutor até vencer o desafio.
   - O medidor e a insígnia aparecem.
-  - Não há streak diária.
+  - ~~Não há streak diária.~~ (substituído em 2026-12-19: há ofensiva de dias seguidos, ver AC-TRE-21 e AC-TRE-22)
 - **Prova:** unit e print do medidor.
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #367 (PR #372, #378, #415, #418, #441), #412 (PR #416, #417), #448 (fechada)
@@ -394,3 +394,37 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #933
 - **Status conhecido:** corrigido no PR do #933; falta o QA no emulador e conferir no iPhone.
+
+### AC-AUL-43: as 12 posições de "Como andam torre, bispo e dama" têm objetivo claro e nenhuma peça sem função
+- **Pedido:** Tássio, 19/12/2026 (iPad, build 111, Posição 3 de 12: torre f2, reis c4/f4, dama b5, peão c7): "Não achei esse exercício interessante. Por que o peão?" Pedido de revisão: as 12 posições, cada uma com objetivo claro e sem peça sem função; trocar as fracas.
+- **Critério:**
+  - São 12 posições, 4 para cada uma de torre, bispo e dama.
+  - O objetivo de cada uma é pegar a peça de maior valor que a peça da lição alcança (o alvo vale 3 ou mais, nunca peão), é a única melhor captura e a peça não é perdida logo depois.
+  - Toda peça que não é rei tem função: é o alvo, uma captura alternativa, uma peça que bloqueia o caminho ou uma isca (vale mais que o alvo mas está fora das linhas da peça).
+  - Vale para Android e iOS (dado comum, `floor-01-built.tsv`).
+- **Prova:** unit (`PieceLinesPositionsPurposeTest`, nomes `ac_aul_43_*`) e print antes/depois das posições.
+- **Roteiro:** unit
+- **Issue/PR:** #955
+- **Status conhecido:** corrigido no PR do #955; falta conferir no aparelho.
+
+### AC-AUL-44: nos desafios de Primeiros passos a Sarah tem falas próprias para cada peça
+- **Pedido:** Tássio, 19/12/2026 (iPad, build 111, "Desafio do bispo"): "Essa parte é sempre repetitiva porque ela repete as mesmas frases para peças diferentes". Pedido de revisão: falas próprias para cada peça/desafio (torre, bispo, dama, cavalo, rei, peão), com variações para acerto e erro, sem repetir a mesma frase entre peças, na voz da Sarah.
+- **Critério:**
+  - Cada uma das 6 peças tem fala própria de abertura, de dica, de acerto (2 variantes) e de erro (2 variantes).
+  - Nenhuma frase se repete entre peças, nem trocando só o nome da peça.
+  - Tocar numa casa que a peça não alcança faz a Sarah dar a fala de erro daquela peça; terminar o desafio dá a de acerto.
+  - As falas seguem o guia de tom (`docs/coach/sarah-guia-de-tom.md`). Falas novas ficam só em texto (strings, fora do catálogo de voz) até o Tássio revisar a lista (`docs/voz/pendentes-desafios-por-peca.md`); sem geração de áudio.
+  - Vale para Android e iOS (código comum).
+- **Prova:** unit (`ChallengeSpeechPerPieceTest` e `FirstStepsTest`, nomes `ac_aul_44_*`) e print antes/depois do desafio.
+- **Roteiro:** unit
+- **Issue/PR:** #956
+- **Status conhecido:** corrigido no PR do #956; o áudio novo espera a lista revisada pelo Tássio.
+
+
+### AC-AUL-45: estrelas por lição (1 a 3), melhor marca guardada e total do andar
+- **Pedido:** "Cada lição/quebra-cabeça termina com 1 a 3 estrelas: 1 = concluiu, 2 = sem dica, 3 = sem dica e sem erro (e no tempo, onde houver relógio). Mostre as estrelas na conclusão (animação uma a uma com som), no mapa/lista de lições (por lição) e o total do andar; refazer uma lição pode melhorar as estrelas (guarda a melhor)." (Tássio, 2026-12-19, engajamento fase 1, #963)
+- **Critério:** ao terminar a última posição de uma lição de puzzles, as estrelas são 1 (concluiu), 2 (nenhuma dica usada em nenhuma posição) ou 3 (sem dica e sem erro; onde houver relógio, também dentro do tempo). Dicas e erros somam sobre todas as posições da lição. A conclusão mostra as estrelas acendendo uma a uma, cada uma com um tom mais agudo (mudo do app e app em segundo plano silenciam; Reduzir movimento mostra as estrelas finais de uma vez). A lista de lições mostra as estrelas de cada lição concluída e "★ n/m" do andar. Refazer a lição (as 10 posições) guarda a melhor marca e nunca a diminui. Fica salvo localmente junto do progresso ("lesson-stars.v1"), sem servidor; JSON inválido começa vazio e entradas fora de 1..3 são descartadas.
+- **Prova:** print (conclusão com estrelas, lista com estrelas por lição e total, retrato, paisagem e fonte 1,3), unit (regra, melhor marca, persistência, linha do tempo) e teste de tela da animação uma a uma e do Reduzir movimento.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #963
+- **Status conhecido:** pedido novo. Entregue só para lições de quebra-cabeças (as partidas da trilha e a Academia ainda não dão estrelas: sem relógio e sem dica definidos). Lições concluídas antes deste item aparecem com 0 estrelas até serem refeitas. O relógio entra na regra (`withinTime`) mas nenhuma lição tem relógio hoje.

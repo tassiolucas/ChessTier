@@ -226,4 +226,18 @@ class FirstStepsTest {
         assertEquals("e4f6", p.best)
         assertEquals(mapOf("f6" to 9, "g5" to 3, "d6" to 1), p.values)
     }
+
+    /** AC-AUL-44 (#956): a try at a square the piece cannot reach is an error the teacher answers; a good move or a hint clears it. */
+    @Test fun ac_aul_44_challengeMissCountsSquaresThePieceCannotReachAndIsClearedByAGoodMoveOrAHint() {
+        val rook = FirstStepsFlow(stage = FirstStepsStage.CHALLENGE, run = StarRun.challenge(FirstPiece.ROOK))
+        assertEquals(0, rook.challengeMisses)
+        val once = rook.missSquare("b7")
+        val twice = once.missSquare("c8")
+        assertEquals(listOf(1, 2), listOf(once.challengeMisses, twice.challengeMisses))
+        assertEquals(rook.run, twice.run, "a miss does not move the piece")
+        assertEquals(0, twice.showChallengeHint().challengeMisses)
+        assertEquals(0, twice.tapSquare("a2").challengeMisses)
+        assertEquals(0, twice.restartChallenge().challengeMisses)
+        assertEquals(0, rook.missSquare("a2").challengeMisses, "a square the piece reaches is not a miss")
+    }
 }

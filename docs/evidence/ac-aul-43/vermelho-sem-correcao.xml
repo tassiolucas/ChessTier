@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.chesstier.lessons.PieceLinesPositionsPurposeTest" tests="3" skipped="0" failures="2" errors="0" timestamp="2026-12-19T22:43:28" hostname="chesstier-devbox-2" time="1.715">
+  <properties/>
+  <testcase name="ac_aul_43_there_are_twelve_positions_four_per_piece()[jvm]" classname="app.chesstier.lessons.PieceLinesPositionsPurposeTest" time="1.154"/>
+  <testcase name="ac_aul_43_no_piece_without_a_job()[jvm]" classname="app.chesstier.lessons.PieceLinesPositionsPurposeTest" time="0.461">
+    <failure message="org.opentest4j.AssertionFailedError: lin-r-1: p on c7 has no job; lin-r-2: P on c4 has no job; lin-r-3: P on a7 has no job; lin-r-3: p on e4 has no job; lin-r-3: P on f7 has no job; lin-r-4: P on a2 has no job; lin-r-4: p on g4 has no job; lin-b-1: P on f7 has no job; lin-b-2: P on a4 has no job; lin-b-3: p on b6 has no job; lin-b-3: P on f6 has no job; lin-b-3: P on g2 has no job; lin-b-4: P on f3 has no job; lin-b-4: P on h7 has no job; lin-q-2: P on e3 has no job; lin-q-2: p on f7 has no job; lin-q-3: P on a3 has no job; lin-q-3: P on a4 has no job; lin-q-4: p on a5 has no job; lin-q-4: P on f3 has no job" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: lin-r-1: p on c7 has no job; lin-r-2: P on c4 has no job; lin-r-3: P on a7 has no job; lin-r-3: p on e4 has no job; lin-r-3: P on f7 has no job; lin-r-4: P on a2 has no job; lin-r-4: p on g4 has no job; lin-b-1: P on f7 has no job; lin-b-2: P on a4 has no job; lin-b-3: p on b6 has no job; lin-b-3: P on f6 has no job; lin-b-3: P on g2 has no job; lin-b-4: P on f3 has no job; lin-b-4: P on h7 has no job; lin-q-2: P on e3 has no job; lin-q-2: p on f7 has no job; lin-q-3: P on a3 has no job; lin-q-3: P on a4 has no job; lin-q-4: p on a5 has no job; lin-q-4: P on f3 has no job
+	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
+	at app//app.chesstier.lessons.PieceLinesPositionsPurposeTest.ac_aul_43_no_piece_without_a_job(PieceLinesPositionsPurposeTest.kt:90)
+	at java.base@21.0.13/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.13/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.13/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="ac_aul_43_the_goal_is_the_best_piece_the_lesson_piece_can_take_and_it_stays_safe()[jvm]" classname="app.chesstier.lessons.PieceLinesPositionsPurposeTest" time="0.056">
+    <failure message="org.opentest4j.AssertionFailedError: lin-r-1: the target is a pawn, not worth the lesson; lin-r-2: the target is a pawn, not worth the lesson; lin-b-2: the target is a pawn, not worth the lesson; lin-b-3: the target is a pawn, not worth the lesson; lin-q-1: the target is a pawn, not worth the lesson; lin-q-2: the target is a pawn, not worth the lesson; lin-q-4: the target is a pawn, not worth the lesson" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: lin-r-1: the target is a pawn, not worth the lesson; lin-r-2: the target is a pawn, not worth the lesson; lin-b-2: the target is a pawn, not worth the lesson; lin-b-3: the target is a pawn, not worth the lesson; lin-q-1: the target is a pawn, not worth the lesson; lin-q-2: the target is a pawn, not worth the lesson; lin-q-4: the target is a pawn, not worth the lesson
+	at app//org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at app//org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at app//kotlin.test.junit5.JUnit5Asserter.fail(JUnitSupport.kt:56)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:694)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.Asserter.assertTrue(Assertions.kt:704)
+	at app//kotlin.test.junit5.JUnit5Asserter.assertTrue(JUnitSupport.kt:30)
+	at app//kotlin.test.AssertionsKt__AssertionsKt.assertTrue(Assertions.kt:44)
+	at app//kotlin.test.AssertionsKt.assertTrue(Unknown Source)
+	at app//app.chesstier.lessons.PieceLinesPositionsPurposeTest.ac_aul_43_the_goal_is_the_best_piece_the_lesson_piece_can_take_and_it_stays_safe(PieceLinesPositionsPurposeTest.kt:73)
+	at java.base@21.0.13/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.13/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.13/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

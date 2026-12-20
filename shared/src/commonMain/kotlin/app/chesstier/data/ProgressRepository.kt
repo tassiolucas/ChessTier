@@ -39,6 +39,10 @@ interface ProgressRepository {
     suspend fun savePuzzleTraining(training: app.chesstier.puzzle.PuzzleTraining) {}
 
     /** Progresso da trilha do bairro (#233); dado salvo antigo não tem e volta no início. */
+    /** Best stars per lesson (AC-AUL-45), saved next to the lesson progress. */
+    suspend fun getStars(): app.chesstier.stars.StarBook = app.chesstier.stars.StarBook()
+    suspend fun saveStars(book: app.chesstier.stars.StarBook) {}
+
     suspend fun getLessonProgress(tutorId: String): app.chesstier.lessons.LessonProgress = app.chesstier.lessons.LessonProgress()
     suspend fun saveLessonProgress(tutorId: String, progress: app.chesstier.lessons.LessonProgress) {}
 
@@ -172,6 +176,15 @@ class LocalProgressRepository(
         store.putString(KEY_LESSONS_PROGRESS, app.chesstier.lessons.LessonsProgress.encode(lessons))
     }
 
+    private var stars: app.chesstier.stars.StarBook = app.chesstier.stars.StarBook.restore(store.getString(KEY_STARS))
+
+    override suspend fun getStars(): app.chesstier.stars.StarBook = mutex.withLock { stars }
+
+    override suspend fun saveStars(book: app.chesstier.stars.StarBook) = mutex.withLock {
+        stars = book
+        store.putString(KEY_STARS, app.chesstier.stars.StarBook.encode(book))
+    }
+
     private var seenVideos: Set<String> = app.chesstier.lessons.SeenIntroVideos.restore(store.getString(KEY_INTRO_VIDEOS))
 
     override suspend fun introVideoSeen(tutorId: String): Boolean = mutex.withLock { tutorId in seenVideos }
@@ -273,6 +286,7 @@ class LocalProgressRepository(
         const val KEY_LESSONS = "lessons.v1"
         const val KEY_TRAIL = "trail.v1"
         const val KEY_LESSONS_PROGRESS = "tutor-lessons.v1"
+        const val KEY_STARS = "lesson-stars.v1"
         const val KEY_INTRO_VIDEOS = "intro-videos.v1"
         const val KEY_LAST_OPENING = "last-opening.v1"
         const val KEY_GREETED = "greeted-tutors.v1"

@@ -82,6 +82,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     // Opened already done = review (#512); finished while here = the completion screen (#531).
     val openedDone = remember { progress.completed >= stop.number }
     val completion by facade.lessonCompletion.collectAsState()
+    val combo by facade.combo.collectAsState()
+    val brilliant by facade.brilliant.collectAsState()
     /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
     var redoIndex by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved, retry) {
@@ -100,7 +102,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         }
         mounted = true
     }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { scope.launch { facade.endPuzzle() } } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { facade.resetCombo(); scope.launch { facade.endPuzzle() } } }
 
     if (finished && !openedDone && redoIndex == null) {
         LessonCompleteScreen(
@@ -110,6 +112,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 ?.let { stringResource(Res.string.lesson_complete_next_unlocked, it) } ?: stringResource(Res.string.lesson_complete_all_done),
             onContinue = { facade.dismissLessonCompletion(); onBack() },
             tutorLine = lines.pick(stop.number, LessonMoment.CLOSE),
+            stars = completion?.takeIf { it.number == stop.number && it.tutorId == trail.tutorId }?.stars ?: 0,
         )
         return
     }
@@ -237,6 +240,11 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             modifier = Modifier.fillMaxWidth().testTag(PUZZLE_BOARD_TAG),
             solvedSquare = solvedTo.takeIf { current.solved },
         )
+        // AC-TRE-26/27: indicadores em sobreposição no canto do tabuleiro; não disputam espaço com o título nem movem o layout.
+        Row(Modifier.align(Alignment.TopEnd).testTag(PUZZLE_INDICATORS_TAG), verticalAlignment = Alignment.CenterVertically) {
+            ComboBadge(combo)
+            BrilliantBanner(brilliant?.seq)
+        }
         promotion.pending?.let { request ->
             PromotionPicker(
                 request,
@@ -276,6 +284,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
  * The touch path of a puzzle board: picks the player's pieces, offers the legal targets and hands the chosen move over as UCI.
  * A pawn reaching the last rank goes to [onPromotion] so the player picks the piece (a puzzle's answer can be a knight).
  */
+internal const val PUZZLE_INDICATORS_TAG = "lesson-puzzle-indicators"
+
 internal fun puzzleBoardInteraction(
     game: ChessGame, white: Boolean, canMove: Boolean,
     onPromotion: (from: String, to: String, choices: List<Char>) -> Unit,

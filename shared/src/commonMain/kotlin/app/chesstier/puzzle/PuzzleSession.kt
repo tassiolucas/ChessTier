@@ -34,6 +34,9 @@ sealed interface PuzzleHint {
  */
 class PuzzleSession private constructor(val puzzle: Puzzle, private val script: List<Move>, private val game: ChessGame) {
     private var ply = 0
+    /** Right moves the player has made so far (the scripted replies are not counted). */
+    var playerMoves: Int = 0
+        private set
     private var hintLevel = 0
     var mistakes: Int = 0
         private set
@@ -64,6 +67,7 @@ class PuzzleSession private constructor(val puzzle: Puzzle, private val script: 
             return PuzzleAttempt.Wrong
         }
         game.applyMove(move)
+        playerMoves++
         hintLevel = 0
         ply++
         val solved = ply >= script.size || after.isCheckmate()
