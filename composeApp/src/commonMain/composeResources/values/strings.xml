@@ -79,6 +79,11 @@
     <string name="home_trainings_title">Treino livre</string>
     <string name="home_trainings_subtitle">Revise os seus erros até acertar de vez</string>
     <string name="home_stop_progress">Lição %1$d de %2$d</string>
+    <string name="home_play_lessons_start">Iniciar Lições</string>
+    <string name="home_play_lessons_continue">Continuar: Lição %1$d da Sarah</string>
+    <string name="home_play_lessons_done">Lições da Sarah</string>
+    <string name="home_play_academy">Ir para a Academia</string>
+    <string name="home_play_free">Iniciar Jogo Livre</string>
     <string name="home_hidden_name">???</string>
     <string name="home_hidden_portrait">?</string>
     <string name="home_review_title">Revisar partidas</string>

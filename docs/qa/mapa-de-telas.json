@@ -38,16 +38,20 @@
    "dev": "home",
    "passos": [],
    "expect": [
-    "Início"
+    "Início",
+    "Iniciar Lições",
+    "Ir para a Academia",
+    "Iniciar Jogo Livre"
    ],
    "estados": [
     "primeira abertura",
     "com progresso"
    ],
    "ref": [
-    "docs/design/548-licoes/home-hub-day.png"
+    "docs/design/548-licoes/home-hub-day.png",
+    "docs/design/942-inicio-botoes/depois-retrato.png"
    ],
-   "origem": "#548",
+   "origem": "#548, #942",
    "fluxo": false,
    "manual": false
   },

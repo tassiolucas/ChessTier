@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -55,6 +56,11 @@ import app.chesstier.resources.home_chapter_plate
 import app.chesstier.resources.home_greeting_anonymous
 import app.chesstier.resources.home_greeting_named
 import app.chesstier.resources.home_menu
+import app.chesstier.resources.home_play_academy
+import app.chesstier.resources.home_play_free
+import app.chesstier.resources.home_play_lessons_continue
+import app.chesstier.resources.home_play_lessons_done
+import app.chesstier.resources.home_play_lessons_start
 import app.chesstier.resources.home_outcome_draw
 import app.chesstier.resources.home_outcome_loss
 import app.chesstier.resources.home_outcome_win
@@ -97,6 +103,10 @@ class HomeHubActions(
     val onOpenLessons: () -> Unit,
     val onTrainings: () -> Unit,
     val onReviewGames: () -> Unit,
+    /** AC-LAY-17: the big "start playing" buttons; [onContinueLesson] opens the next lesson of Sarah's trail. */
+    val onContinueLesson: () -> Unit = {},
+    val onOpenAcademy: () -> Unit = {},
+    val onStartFreePlay: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -133,7 +143,8 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     val checked = remember(actions, facade, games) {
         HomeHubActions(
             actions.onMenu, actions.onOpenLessons, actions.onTrainings,
-            {
+            onContinueLesson = actions.onContinueLesson, onOpenAcademy = actions.onOpenAcademy, onStartFreePlay = actions.onStartFreePlay,
+            onReviewGames = {
                 val last = games.firstOrNull()
                 when (facade.reviewAvailability(last)) {
                     ReviewAvailability.MOMENTS -> actions.onReviewGames()
@@ -166,6 +177,7 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         EloTank(state.meter)
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
+        PlayButtons(state, actions)
         if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
     }
 }
@@ -269,6 +281,26 @@ private fun BadgesStrip(state: HomeUiState) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             state.badges.forEach { slot -> Badge(badgeState(slot, night), size = 28.dp) }
         }
+    }
+}
+
+/**
+ * AC-LAY-17 (#942): three big buttons to start playing. The main one (highlighted) goes on with Sarah's lessons:
+ * "Iniciar Lições" on a new profile, "Continuar: Lição N da Sarah" afterwards, and the lesson list once all 15 are done.
+ */
+@Composable
+private fun PlayButtons(state: HomeUiState, actions: HomeHubActions) {
+    val finished = state.trailDone >= TutorLessons.STOPS
+    val lessonsLabel = when {
+        finished -> stringResource(Res.string.home_play_lessons_done)
+        state.showTutorCard -> stringResource(Res.string.home_play_lessons_continue, state.trailStop)
+        else -> stringResource(Res.string.home_play_lessons_start)
+    }
+    val big = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        DsButton(lessonsLabel, if (finished) actions.onOpenLessons else actions.onContinueLesson, big.testTag("home-play-lessons"), primary = true)
+        DsButton(stringResource(Res.string.home_play_academy), actions.onOpenAcademy, big.testTag("home-play-academy"))
+        DsButton(stringResource(Res.string.home_play_free), actions.onStartFreePlay, big.testTag("home-play-free"))
     }
 }
 

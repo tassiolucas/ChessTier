@@ -127,6 +127,9 @@ exit 0
 """
 UI_XML = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node text="Início" content-desc="" bounds="[0,2200][270,2400]" />
+<node text="Iniciar Lições" content-desc="" bounds="[40,900][1040,1040]" />
+<node text="Ir para a Academia" content-desc="" bounds="[40,1080][1040,1220]" />
+<node text="Iniciar Jogo Livre" content-desc="" bounds="[40,1260][1040,1400]" />
 <node text="Colecionáveis" content-desc="" bounds="[800,2200][1080,2400]" /></hierarchy>"""
 UI_DIALOG = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0">
 <node text="ChessTier isn't responding" content-desc="" bounds="[100,900][980,1000]" />

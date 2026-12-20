@@ -287,6 +287,13 @@ fun ChessTierApp(
                                 HomeHubActions(
                                     onMenu = { homeMenuOpen = true },
                                     onOpenLessons = openTutorCard,
+                                    // AC-LAY-17: "Continuar: Lição N da Sarah" opens the next stop; "Primeiros passos" and her video come first when due.
+                                    onContinueLesson = {
+                                        val trail = facade.trail.value
+                                        TutorLessons.SARAH.lessons.getOrNull(trail.completed)?.let { openStop(TutorLessons.SARAH, trail, it) } ?: openTutorCard()
+                                    },
+                                    onOpenAcademy = { stack = stack.selectTab(Destination.Academy) },
+                                    onStartFreePlay = { stack = stack.selectTab(Destination.FreePlay) },
                                     onTrainings = { stack = stack.push(Destination.LessonReview) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
