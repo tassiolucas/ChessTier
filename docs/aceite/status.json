@@ -1222,11 +1222,17 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "PR da #943: PreviousCrashScreenTest (antes/depois) e PreviousCrashTest; falta o Tássio abrir no iPad."
-    },
+  },
   "AC-VOZ-18": {
     "issue": "#950",
     "roteiro": "unit (FirstStepsCutsSpeechOnAdvanceTest, SpeechQueueAdvanceCutTest)",
     "status": "pendente",
     "ultima_evidencia": "corrigido no PR do #950; falta o vídeo no iPad."
+  },
+  "AC-VOZ-19": {
+    "issue": "#949",
+    "roteiro": "unit (SarahVoiceCoverageTest, LessonVoiceRealManifestTest) e maestro",
+    "status": "pendente",
+    "ultima_evidencia": "bloqueado: falta gerar e publicar o MP3 (chaves ElevenLabs e R2)."
   }
 }

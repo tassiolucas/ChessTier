@@ -193,3 +193,13 @@
 - **Roteiro:** unit (`FirstStepsCutsSpeechOnAdvanceTest`, `SpeechQueueAdvanceCutTest`)
 - **Issue/PR:** #950
 - **Status conhecido:** causa: nenhum botão de Primeiros passos chamava `LessonVoice.cut`; a fala nova entrava `follow` atrás da que tocava. Corrigido no PR do #950; falta o vídeo no iPad.
+
+### AC-VOZ-19: a primeira fala de Primeiros passos toca ("Vamos do zero.")
+- **Pedido:** "Essa primeira fala está muda, sem áudio" (Tássio, iPad, TestFlight 111, 2026-12-19, print 5.jpg, abertura de Primeiros passos; #949)
+- **Critério:**
+  1. A fala `fs_intro_zero_text` ("Aqui eu te ensino xadrez do zero…") tem clipe no pacote da Sarah (id `PASSOS.intro_zero.1`, ElevenLabs, voz B) e toca junto com o texto do balão.
+  2. Sem TTS (AC-VOZ-17): o clipe vem do pacote do R2; `IntroStage` volta a `speak = true`; o id entra em `pt-BR.json` e em `SarahVoiceCoverageTest.SPOKEN_STRINGS`.
+- **Prova:** vídeo (iPad, abrir Primeiros passos) e log `ChessTier/Voice` com `motor=pack ids=PASSOS.intro_zero.1`.
+- **Roteiro:** unit (`SarahVoiceCoverageTest`, `LessonVoiceRealManifestTest`) e maestro
+- **Issue/PR:** #949
+- **Status conhecido:** bloqueado: a fala não tem MP3 (`docs/voz/lote6-pendentes.md`); gerar e publicar exige `ELEVENLABS_API_KEY` e as chaves do R2 (`docs/voz/lote5-gerar-e-publicar.md`), que a sessão do Claude não tem. Sem o clipe, ligar `speak = true` só deixaria a fala em texto.
