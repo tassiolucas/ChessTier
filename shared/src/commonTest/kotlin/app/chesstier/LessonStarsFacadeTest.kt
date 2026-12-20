@@ -107,6 +107,19 @@ class LessonStarsFacadeTest {
         assertEquals(3, f.stars.value.of("sarah", stop.number), "refazer pior não diminui")
     }
 
+    /** AC-TRE-24: refazer lição concluída só paga a melhora de estrelas (5 por estrela a mais), nunca lance certo (anti-farm). */
+    @Test fun `AC-TRE-24 redo pays only the star difference and no move xp`() = runTest {
+        val f = facade(); f.playAll(hintAt = 0)
+        assertEquals(1, f.stars.value.of("sarah", stop.number))
+        val before = f.xp.total.value
+        f.redoAll(hint = false) // 1 -> 3 estrelas: +2 estrelas = 10 XP, nenhum lance certo
+        assertEquals(before + 10L, f.xp.total.value)
+        f.redoAll(hint = false) // mesma nota: nada
+        assertEquals(before + 10L, f.xp.total.value, "refazer sem melhorar não paga (sem farm)")
+        f.redoAll(hint = true) // pior: nada
+        assertEquals(before + 10L, f.xp.total.value)
+    }
+
     @Test fun floorTotalSumsLessons() = runTest {
         val f = facade(); f.playAll()
         assertEquals(3, f.stars.value.total("sarah"))

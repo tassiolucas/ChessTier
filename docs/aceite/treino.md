@@ -221,6 +221,7 @@
   - Cada ação rende XP fixo: lance certo em lição ou treino 2, estrela 5, puzzle resolvido 15, lição vencida 30, Treino de hoje concluído 50, ofensiva mantida (meta do dia que estende a ofensiva) 10, partida no Jogo livre: vitória 40, empate 20, derrota 10.
   - Lance errado não rende XP. Dev Mode não rende XP.
   - Cada ação rende uma vez só por ocorrência (o mesmo passo não paga duas vezes).
+  - Refazer lição já concluída não paga lance certo nem puzzle: só rende XP quando MELHORA as estrelas (5 por estrela a mais, a diferença), uma vez por ocorrência (QA #967: anti-farm).
 - **Prova:** unit (tabela de valores e cada gancho: lição, treino, puzzle, estrela, Treino de hoje, partida livre).
 - **Roteiro:** unit
 - **Issue/PR:** #961
@@ -240,7 +241,7 @@
 
 ### AC-TRE-26: combo de acertos seguidos com som que sobe, vibração e indicador
 - **Pedido:** "Combo de acertos seguidos dentro de lição/treino/puzzle: x2, x3… com indicador discreto, som que sobe de tom e vibração curta (háptico nos dois sistemas) a cada acerto, e quebra com erro." (Tássio, 2026-12-19, engajamento fase 1, #963)
-- **Critério:** cada lance certo numa lição de puzzles, no treino da Academia ou no puzzle soma ao combo; o indicador "xN" aparece a partir de x2, discreto, ao lado do título; cada acerto toca um tom mais agudo que o anterior (escala maior, teto na oitava) e uma vibração curta (háptico do Compose, Android e iOS); um erro zera o combo (o melhor fica guardado). O som obedece ao mudo do app e ao app em primeiro plano; Reduzir movimento tira o pulo do indicador. O combo vale só dentro da tela: sair dela zera.
+- **Critério:** cada lance certo numa lição de puzzles, no treino da Academia ou no puzzle soma ao combo; o indicador "xN" aparece a partir de x2, discreto, em sobreposição no canto do tabuleiro (nunca disputa espaço com o título nem move o layout; o mesmo vale para "Lance brilhante!"); cada acerto toca um tom mais agudo que o anterior (escala maior, teto na oitava) e uma vibração curta (háptico do Compose, Android e iOS); um erro zera o combo (o melhor fica guardado). O som obedece ao mudo do app e ao app em primeiro plano; Reduzir movimento tira o pulo do indicador. O combo vale só dentro da tela: sair dela zera.
 - **Prova:** unit (sobe e quebra, tom sobe e tem teto, WAV válido), teste de tela do indicador e print; a vibração e o som só o aparelho prova.
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #963

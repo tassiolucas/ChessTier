@@ -1206,11 +1206,13 @@ class TrainingFacade(
     private var redoStop: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
     private var redoSolved = 0
 
-    private suspend fun recordStars(tutorId: String, number: Int, stars: Int) {
+    private suspend fun recordStars(tutorId: String, number: Int, stars: Int): Int {
+        val before = _stars.value.of(tutorId, number)
         val next = _stars.value.record(tutorId, number, stars)
-        if (next === _stars.value) return
+        if (next === _stars.value) return 0
         _stars.value = next
         runCatching { progress.saveStars(next) }.onFailure { logError("Falha ao salvar as estrelas", it) }
+        return (stars - before).coerceAtLeast(0)
     }
 
     private val _combo = MutableStateFlow(app.chesstier.stars.Combo())
@@ -1250,7 +1252,8 @@ class TrainingFacade(
         starRun = starRun.afterPosition(session.hintsUsed, session.mistakes)
         redoSolved++
         if (redoSolved >= ((stop.kind as? app.chesstier.lessons.LessonFormat.Puzzles)?.positions ?: Int.MAX_VALUE)) {
-            recordStars(trail.tutorId, stop.number, starRun.stars)
+            // AC-TRE-24: refazer paga só a diferença de estrelas ganhas, uma vez por ocorrência.
+            gainXp(app.chesstier.xp.XpSource.STAR, recordStars(trail.tutorId, stop.number, starRun.stars))
             redoSolved = 0; starRun = app.chesstier.stars.StarRun()
         }
     }
@@ -1302,7 +1305,8 @@ class TrainingFacade(
         val first = session.playerMoves == 0
         val attempt = session.attempt(move)
         val correct = attempt as? app.chesstier.puzzle.PuzzleAttempt.Correct
-        if (correct != null) gainXp(listOfNotNull(app.chesstier.xp.XpSource.CORRECT_MOVE, app.chesstier.xp.XpSource.PUZZLE.takeIf { correct.solved }))
+        // AC-TRE-24: refazer lição já concluída não paga lance nem puzzle; só a melhora de estrelas paga (settleRedoStars).
+        if (correct != null && (redoStop == null || !practiceOnly)) gainXp(listOfNotNull(app.chesstier.xp.XpSource.CORRECT_MOVE, app.chesstier.xp.XpSource.PUZZLE.takeIf { correct.solved }))
         if (correct != null) noteAnswer(true) else if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong) noteAnswer(false)
         if (correct != null && first) noteBrilliant(session, move)
         if (attempt == app.chesstier.puzzle.PuzzleAttempt.Wrong && expected != null) reportPuzzleMistake(fenBefore, expected.uci(), session)

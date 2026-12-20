@@ -124,8 +124,6 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         // Title and "Posição N de M" share one line, so Sarah can sit right under it (#647).
         @Composable fun TitleLine(counter: String? = null) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stop.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink))
-            ComboBadge(combo)
-            BrilliantBanner(brilliant?.seq)
             if (counter != null) Text(counter, Modifier.padding(start = 8.dp), color = ChessTier.colors.support)
         }
         if (finished && redoIndex == null) {
@@ -242,6 +240,11 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             modifier = Modifier.fillMaxWidth().testTag(PUZZLE_BOARD_TAG),
             solvedSquare = solvedTo.takeIf { current.solved },
         )
+        // AC-TRE-26/27: indicadores em sobreposição no canto do tabuleiro; não disputam espaço com o título nem movem o layout.
+        Row(Modifier.align(Alignment.TopEnd).testTag(PUZZLE_INDICATORS_TAG), verticalAlignment = Alignment.CenterVertically) {
+            ComboBadge(combo)
+            BrilliantBanner(brilliant?.seq)
+        }
         promotion.pending?.let { request ->
             PromotionPicker(
                 request,
@@ -281,6 +284,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
  * The touch path of a puzzle board: picks the player's pieces, offers the legal targets and hands the chosen move over as UCI.
  * A pawn reaching the last rank goes to [onPromotion] so the player picks the piece (a puzzle's answer can be a knight).
  */
+internal const val PUZZLE_INDICATORS_TAG = "lesson-puzzle-indicators"
+
 internal fun puzzleBoardInteraction(
     game: ChessGame, white: Boolean, canMove: Boolean,
     onPromotion: (from: String, to: String, choices: List<Char>) -> Unit,
