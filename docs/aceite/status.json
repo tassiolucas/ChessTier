@@ -1205,6 +1205,12 @@
     "status": "pendente",
     "ultima_evidencia": "PR do #955: 12 posições refeitas; PieceLinesPositionsPurposeTest ac_aul_43_*; falta conferir no aparelho."
   },
+  "AC-AUL-44": {
+    "issue": "#956",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "PR do #956: falas por peça nos desafios; ChallengeSpeechPerPieceTest ac_aul_44_*; áudio novo à espera da lista revisada."
+  },
   "AC-REL-13": {
     "issue": "#927",
     "roteiro": "unit",

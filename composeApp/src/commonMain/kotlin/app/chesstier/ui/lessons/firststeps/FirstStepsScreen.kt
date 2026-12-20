@@ -323,7 +323,7 @@ private fun Board(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit, onEmpt
                     canPick = { run != null && it == run.at },
                     targetsFrom = { from -> if (run != null && from == run.at) run.reach else emptySet() },
                     onMove = { _, to -> onFlow(flow.tapSquare(to)) },
-                )
+                ).also { it.onMiss = { to -> onFlow(flow.missSquare(to)) } }
             }
         }
         else -> null
@@ -577,13 +577,56 @@ private fun FirstPiece.challengeTitleRes(): StringResource = when (this) {
     FirstPiece.PAWN -> Res.string.fs_challenge_title_pawn
 }
 
-private fun FirstPiece.challengeSpeechRes(): StringResource = when (this) {
-    FirstPiece.ROOK -> Res.string.fs_challenge_speech_rook
-    FirstPiece.BISHOP -> Res.string.fs_challenge_speech_bishop
-    FirstPiece.QUEEN -> Res.string.fs_challenge_speech_queen
-    FirstPiece.KNIGHT -> Res.string.fs_challenge_speech_knight
-    FirstPiece.KING -> Res.string.fs_challenge_speech_king
-    FirstPiece.PAWN -> Res.string.fs_challenge_speech_pawn
+/** Sarah's own lines for each piece's challenge (AC-AUL-44): opening, hint, done and miss, never shared between pieces. */
+private fun FirstPiece.challengeOpenRes(): StringResource = when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_open_rook
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_open_bishop
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_open_queen
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_open_knight
+    FirstPiece.KING -> Res.string.fs_challenge_line_open_king
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_open_pawn
+}
+
+private fun FirstPiece.challengeHintRes(): StringResource = when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_hint_rook
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_hint_bishop
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_hint_queen
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_hint_knight
+    FirstPiece.KING -> Res.string.fs_challenge_line_hint_king
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_hint_pawn
+}
+
+/** Two variants of "done", picked by the moves it took; two of "miss", alternating with each miss. */
+private fun FirstPiece.challengeDoneRes(variant: Int): StringResource = if (variant % 2 == 0) when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_done_rook_1
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_done_bishop_1
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_done_queen_1
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_done_knight_1
+    FirstPiece.KING -> Res.string.fs_challenge_line_done_king_1
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_done_pawn_1
+} else when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_done_rook_2
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_done_bishop_2
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_done_queen_2
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_done_knight_2
+    FirstPiece.KING -> Res.string.fs_challenge_line_done_king_2
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_done_pawn_2
+}
+
+private fun FirstPiece.challengeMissRes(variant: Int): StringResource = if (variant % 2 == 1) when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_miss_rook_1
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_miss_bishop_1
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_miss_queen_1
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_miss_knight_1
+    FirstPiece.KING -> Res.string.fs_challenge_line_miss_king_1
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_miss_pawn_1
+} else when (this) {
+    FirstPiece.ROOK -> Res.string.fs_challenge_line_miss_rook_2
+    FirstPiece.BISHOP -> Res.string.fs_challenge_line_miss_bishop_2
+    FirstPiece.QUEEN -> Res.string.fs_challenge_line_miss_queen_2
+    FirstPiece.KNIGHT -> Res.string.fs_challenge_line_miss_knight_2
+    FirstPiece.KING -> Res.string.fs_challenge_line_miss_king_2
+    FirstPiece.PAWN -> Res.string.fs_challenge_line_miss_pawn_2
 }
 
 /** A piece drawn with the player's chosen set (white). */
@@ -599,13 +642,15 @@ private fun PieceStage(flow: FirstStepsFlow, onFlow: (FirstStepsFlow) -> Unit) {
     val challenge = flow.stage == FirstStepsStage.CHALLENGE
     val speech = when {
         !challenge -> flow.piece.speechRes()
-        run.done -> Res.string.fs_challenge_done_speech
-        flow.challengeHint -> Res.string.fs_challenge_hint_speech
-        else -> flow.piece.challengeSpeechRes()
+        run.done -> flow.piece.challengeDoneRes(run.moves)
+        flow.challengeHint -> flow.piece.challengeHintRes()
+        flow.challengeMisses > 0 -> flow.piece.challengeMissRes(flow.challengeMisses)
+        else -> flow.piece.challengeOpenRes()
     }
     // every speech this screen can show (#519): the board is sized for the longest
-    val speeches = if (challenge) listOf(flow.piece.challengeSpeechRes(), Res.string.fs_challenge_done_speech, Res.string.fs_challenge_hint_speech)
-        else FirstPiece.entries.map { it.speechRes() }
+    val speeches = if (challenge) with(flow.piece) {
+        listOf(challengeOpenRes(), challengeHintRes(), challengeDoneRes(0), challengeDoneRes(1), challengeMissRes(1), challengeMissRes(2))
+    } else FirstPiece.entries.map { it.speechRes() }
     BoardFrame(
         footer = {
             if (!challenge) {
