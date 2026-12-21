@@ -141,3 +141,12 @@
 - **Roteiro:** unit e desktop
 - **Issue/PR:** branch `fix/jogo-livre-trava-fim`
 - **Status conhecido:** o mate sem tutor já passa nos testes (não reproduz sozinho); o caminho do relógio do motor zerando com ele pensando reproduziu e foi corrigido. Falta confirmar no aparelho.
+
+### AC-JOG-16: a revanche do Jogo livre continua Jogo livre
+- **Pedido:** achado do QA do #941 (2026-12-19, #945): na tela de fim do Jogo livre sem tutor, "Brancas"/"Pretas" abriam a partida da história com a Sarah (ANDAR 1, "Primeira partida", relógio 10:00), contra o AC-JOG-12.
+- **Critério:** os botões "Brancas" e "Pretas" da tela de fim (e "Nova partida" do menu, depois do fim) de uma partida livre abrem outra partida livre contra o mesmo adversário (motor ou tutor escolhido), com o mesmo Elo e relógio, na cor escolhida e da posição inicial. Continua sem tutor (AC-JOG-12) e sem dar Elo (AC-JOG-10). Depois de sair da tela de fim não há revanche a repetir.
+- **Prova:** unit (`FreeRematchTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #945
+- **Status conhecido:** corrigido no PR do #945; falta o vídeo no aparelho (Android e iOS).
+
