@@ -151,21 +151,21 @@ enum class FreePlayClock {
 /** Whether the tab holds a match on display; [leave] drops a finished one so the next visit opens the setup. */
 data class FreePlayTab(val matchOpen: Boolean = false, val forceSetup: Boolean = false) {
     /** AC-JOG-17: "Iniciar Jogo Livre" da Início abre a preparação de uma partida nova, mesmo com uma salva ou em curso. */
-    fun openNew(): FreePlayTab = this
+    fun openNew(): FreePlayTab = copy(forceSetup = true)
 
     /** AC-JOG-17: "Continuar partida" na preparação volta à partida salva ou em curso. */
-    fun resume(): FreePlayTab = copy(matchOpen = true)
+    fun resume(): FreePlayTab = FreePlayTab(matchOpen = true)
 
     /** What the tab shows now; [forceSetup] beats a running or saved game until the player picks one of the two. */
-    fun entry(gameActive: Boolean): FreePlayEntry = FreePlayEntry.of(gameActive, matchOpen)
+    fun entry(gameActive: Boolean): FreePlayEntry = if (forceSetup) FreePlayEntry.Setup else FreePlayEntry.of(gameActive, matchOpen)
 
-    fun start(): FreePlayTab = copy(matchOpen = true)
+    fun start(): FreePlayTab = FreePlayTab(matchOpen = true)
 
-    /** A game in progress stays; a finished or never-started one is released. */
-    fun leave(gameActive: Boolean): FreePlayTab = if (gameActive) this else copy(matchOpen = false)
+    /** A game in progress stays; a finished or never-started one is released. The "new game" request ends with the visit. */
+    fun leave(gameActive: Boolean): FreePlayTab = if (gameActive) copy(forceSetup = false) else FreePlayTab()
 
-    /** A saved unfinished game opens the tab on the match (cold start). */
-    fun withSavedGame(saved: Boolean): FreePlayTab = if (saved) copy(matchOpen = true) else this
+    /** A saved unfinished game opens the tab on the match (cold start), unless the player asked for a new one. */
+    fun withSavedGame(saved: Boolean): FreePlayTab = if (saved && !forceSetup) copy(matchOpen = true) else this
 }
 
 /** Colours offered in the free-match setup: the player picks one, no draw (#356). */
