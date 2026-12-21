@@ -55,3 +55,44 @@ class FreePlayTabTest {
         assertEquals(FreePlayTab(false), FreePlayTab().withSavedGame(false))
     }
 }
+
+/** AC-JOG-17 (#958): "Iniciar Jogo Livre" da Início abre a preparação de partida nova; Voltar nas abas volta à Início. */
+class StartFreePlayFromHomeTest {
+    @Test fun `AC-JOG-17 Iniciar com partida salva abre a preparacao, nao a partida`() {
+        val tab = FreePlayTab().openNew().withSavedGame(saved = true) // a aba, ao aparecer, olha a partida salva
+        assertEquals(FreePlayEntry.Setup, tab.entry(gameActive = false))
+    }
+
+    @Test fun `AC-JOG-17 Iniciar com partida em curso na memoria tambem abre a preparacao`() {
+        assertEquals(FreePlayEntry.Setup, FreePlayTab(matchOpen = true).openNew().entry(gameActive = true))
+    }
+
+    @Test fun `AC-JOG-17 Continuar partida volta a partida e Nova partida tambem a mostra`() {
+        assertEquals(FreePlayEntry.Match, FreePlayTab().openNew().resume().entry(gameActive = false))
+        assertEquals(FreePlayEntry.Match, FreePlayTab().openNew().start().entry(gameActive = true))
+    }
+
+    @Test fun `AC-JOG-17 a barra inferior continua retomando a partida salva`() {
+        assertEquals(FreePlayEntry.Match, FreePlayTab().withSavedGame(saved = true).entry(gameActive = false))
+    }
+
+    @Test fun `AC-JOG-17 sair da aba solta o pedido de preparacao`() {
+        assertEquals(FreePlayEntry.Match, FreePlayTab().openNew().leave(gameActive = true).entry(gameActive = true))
+    }
+
+    @Test fun `AC-JOG-17 Voltar na Academia ou no Jogo livre abertos pela Inicio volta a Inicio`() {
+        for (tab in listOf(Destination.Academy, Destination.FreePlay)) {
+            val back = BackStack().selectTab(tab).back()
+            assertEquals(Destination.Home, back.current, "Voltar em $tab")
+        }
+    }
+
+    @Test fun `AC-JOG-17 Voltar na Inicio nao e consumido, deixa o sistema sair`() {
+        assertEquals(false, BackStack().canGoBack)
+        assertEquals(BackStack(), BackStack().back())
+    }
+
+    @Test fun `AC-JOG-17 Voltar em aba fora da Inicio e consumido pelo app`() {
+        assertEquals(true, BackStack().selectTab(Destination.Academy).canGoBack)
+    }
+}

@@ -37,6 +37,9 @@ data class BackStack(
      */
     fun showFreeMatchOnTab(): BackStack = copy(tab = Destination.FreePlay, screens = emptyList())
 
+    /** AC-JOG-17: Voltar numa aba que não é a Início leva à Início, como a barra inferior; na Início ou com tela cheia, [pop]. */
+    fun back(): BackStack = pop()
+
     /** Pops the top full screen; at the root returns this unchanged (see [canGoBack]). */
     fun pop(): BackStack = if (screens.isEmpty()) this else copy(screens = screens.dropLast(1))
 
