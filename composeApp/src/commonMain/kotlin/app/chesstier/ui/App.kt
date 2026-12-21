@@ -371,8 +371,13 @@ fun ChessTierApp(
                                         when (kind) {
                                             app.chesstier.engagement.StepKind.REVIEW -> stack = stack.push(Destination.TodayReview)
                                             app.chesstier.engagement.StepKind.PUZZLE -> stack = stack.push(Destination.AcademyTacticsPlay("daily"))
+                                            // AC-TRE-28: a lição do andar abre direto (a apresentação do tutor e o desafio seguem pela entrada do tutor).
                                             app.chesstier.engagement.StepKind.FLOOR -> scope.launch {
-                                                stack = stack.push(facade.floorTutorEntry(TutorLessons.forFloor(journey.currentFloor).tutorId))
+                                                val tutor = TutorLessons.forFloor(journey.currentFloor)
+                                                val entry = facade.floorTutorEntry(tutor.tutorId)
+                                                val ref = facade.todayPlan(null).floorRef.orEmpty()
+                                                val stop = app.chesstier.engagement.floorStepLesson(ref, entry)?.let { n -> tutor.lessons.firstOrNull { it.number == n } }
+                                                if (stop != null) openStop(tutor, facade.tutorLessons.value.of(tutor.tutorId), stop) else stack = stack.push(entry)
                                             }
                                         }
                                     },

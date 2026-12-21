@@ -254,3 +254,11 @@
 - **Roteiro:** unit
 - **Issue/PR:** #963
 - **Status conhecido:** pedido novo. Definição de "difícil" escolhida por mim (margem de 150 sobre o rating de treino): confirmar com o Tássio.
+
+### AC-TRE-28: o passo "Lição do andar" do Treino de hoje abre a próxima lição direto
+- **Pedido:** QA do lote #967 (2026-12-20): "o passo 3 do Treino de hoje abre a apresentação do andar e a lista de lições, não a próxima lição; deve abrir direto a próxima lição" (#969). Detalha o passo 3 do AC-TRE-19.
+- **Critério:** com o tutor do andar já apresentado, tocar no passo abre a próxima lição (a mesma que o botão da lista abriria), sem passar pela lista; na primeira visita ao tutor segue o banner de apresentação (AC-TUT-12), e com as 15 lições feitas segue a entrada do tutor (desafio). Fechar a lição fecha o passo.
+- **Prova:** unit (`FloorStepTargetTest`); o fluxo no aparelho passa no qa-pr (Android e iOS).
+- **Roteiro:** unit e qa-pr
+- **Issue/PR:** #969
+- **Status conhecido:** corrigido no PR.
