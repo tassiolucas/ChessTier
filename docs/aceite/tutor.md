@@ -7,10 +7,9 @@
 - **Critério:** nas 3 partidas de ouro, o tutor comenta pelo menos um motivo tático, um plano de meio de jogo e a fase do jogo. Os comentários não repetem a mesma frase em 10 lances, e há pelo menos um chip "Ver aula" que leva à Academia.
 - **Prova:** unit (testes de ouro, #575) e um vídeo de uma partida.
 - **Roteiro:** unit e maestro
-- **Issue/PR:** #561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.
-- **Status conhecido:** parcial.
-  - Entregues: o diretor, a leitura de posição, o catálogo e o chip.
-  - Faltam: a tradução de abertura (#581) e as personalidades dos outros tutores (#583).
+- **Issue/PR:** #561 (épico, fechado em 2026-12-21): PR #567, #587, #591, #595, #600, #606, #615, #636, #660, #844–#873. #573, #576, #581, #583, #585 fechadas; #631 aberta.
+- **Status conhecido:** entregue (2026-12-21, faxina do board); falta o OK do Dono nas 3 partidas de ouro.
+  - Entregues: o diretor, a leitura de posição, o catálogo, o chip, a tradução de abertura (#581), as personalidades dos outros tutores (#583, ver AC-TUT-10) e o laboratório do comentarista (#585, PR #872).
   - #631: a frase do momento de ensino já é do catálogo da Sarah (`ENSINO.captura|ganho|mate|resposta.1-2`, com tag e expressão, 8 clipes no pacote `sarah/1`; nada novo para o lote 5). `SarahVoiceCoverageTest` agora trava que toda chave de `TeachingMoments.KEYS` exista no catálogo. O falso "peça de graça" numa troca de damas igual **não reproduziu**: `ExchangeBalanceEdgeCasesTest` (dama por dama com recaptura de peão, cavalo e bispo) fica como guarda. Se aparecer de novo, o QA anexa o PGN da partida.
 
 ### AC-TUT-02: opinião a cada 3 lances, com correção gradual
@@ -89,8 +88,8 @@
 - **Critério:** cada um dos outros 11 tutores tem catálogo e bordões próprios.
 - **Prova:** unit
 - **Roteiro:** unit
-- **Issue/PR:** #583 (aberta), #127 (aberta)
-- **Status conhecido:** não feito.
+- **Issue/PR:** #583 (fechada; PR #844–#866 uma persona por andar, #868 lote, #870, #871, #873), #127 (aberta)
+- **Status conhecido:** entregue (2026-12-21, faxina do board). As 12 personas (andares 2–12) estão na main desde 04–05/12 (PR #844–#873). Os testes `*PersonalidadeTest` e `CoachPersonasRegistroLoteTest` citam este id. Falta o OK do Dono no aparelho.
 
 ### AC-TUT-11: nos finais de rei e peão, a regra do quadrado vem antes do peão passado
 - **Pedido:** decisão do Tássio na Mesa de 30/11/2026 (issue #758): nos finais de rei e peão, o tutor fala a regra do quadrado primeiro e só depois, se ainda fizer sentido, o aviso do peão passado na 7ª. Antes só falava do peão.

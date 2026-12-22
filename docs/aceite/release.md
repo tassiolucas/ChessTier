@@ -91,8 +91,8 @@
   - O tamanho é informado no relatório da versão.
 - **Prova:** log (tamanho do AAB).
 - **Roteiro:** unit
-- **Issue/PR:** #509 (aberta; PR #514, #542; R8 no PR desta entrega), #311 (aberta); PR #540 (motor sob demanda, 112 → 82 MB) aguarda o OK dele
-- **Status conhecido:** parcial.
+- **Issue/PR:** #509 (aberta; PR #514, #540, #542; R8 no PR desta entrega), #311 (aberta)
+- **Status conhecido:** entregue em parte (2026-12-21, faxina do board). O PR #540 (motor sob demanda, APK 112 → 82 MB) está mesclado desde 2026-11-28 e não aguarda mais OK. #509 e #311 seguem abertas; falta confirmar o AAB no relatório da versão.
 
 ### AC-REL-11: download pesado só no Wi-Fi por padrão; o usuário escolhe Wi-Fi ou Wi-Fi e dados móveis
 - **Pedido:** "Pode colocar tudo que for pesado no CloudFlare e aí, caso o usuário permita, ele escolhe se vai ser no 5G ou no Wi-Fi." (2026-11-28, Mesa de aprovação)
