@@ -30,4 +30,12 @@ class TacticsRatingSeedTest {
         val played = TacticsState().ratingFor(600).afterPuzzle(700, solvedClean = false)
         assertEquals(played, TacticsState(rating = played).ratingFor(0))
     }
+
+    /** QA do #985: o nível do iniciante caiu de 400 para 225 depois de ver a solução; o piso 400 vale também depois do seed. */
+    @Test fun `AC-TRE-29 a beginner level never drops below the 400 floor`() {
+        var r = TacticsState().ratingFor(0)
+        repeat(10) { r = r.afterPuzzle(450, solvedClean = false) }
+        assertTrue(r.rating >= 400.0, "depois de 10 puzzles errados: ${r.rating}")
+        assertTrue(TacticsState().ratingFor(0).afterPuzzle(450, solvedClean = true).rating >= 400.0)
+    }
 }

@@ -29,8 +29,11 @@ data class Glicko2Rating(val rating: Double = 1500.0, val deviation: Double = IN
     }
 
     /** One puzzle: an opponent with the puzzle's rating and a small fixed deviation. */
-    fun afterPuzzle(puzzleRating: Int, solvedClean: Boolean): Glicko2Rating =
-        update(listOf(Glicko2Result(puzzleRating.toDouble(), PUZZLE_DEVIATION, if (solvedClean) 1.0 else 0.0)))
+    fun afterPuzzle(puzzleRating: Int, solvedClean: Boolean): Glicko2Rating {
+        val next = update(listOf(Glicko2Result(puzzleRating.toDouble(), PUZZLE_DEVIATION, if (solvedClean) 1.0 else 0.0)))
+        // AC-TRE-29 (QA do #985): o piso do banco de puzzles (400) vale também depois do seed; errar não leva o nível a 225.
+        return if (next.rating < MIN_SEED) next.copy(rating = MIN_SEED.toDouble()) else next
+    }
 
     private class Game(val mu: Double, phi: Double, val score: Double) {
         val weight = 1.0 / sqrt(1.0 + 3.0 * phi * phi / (PI * PI))
