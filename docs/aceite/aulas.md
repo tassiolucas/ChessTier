@@ -12,16 +12,16 @@
   - Não existe tela de passagem de história.
 - **Prova:** print do mapa e da lista.
 - **Roteiro:** desktop-print
-- **Issue/PR:** #276 (PR #277, #415, #549), #285 (épico aberto), #270 (fechada, recusado)
-- **Status conhecido:** entregue para a Sarah. Os andares 2–11 estão fechados e o andar 12 (#300) segue aberto.
+- **Issue/PR:** #276 (PR #277, #415, #549), #285 (épico, fechado em 2026-12-21), #270 (fechada, recusado)
+- **Status conhecido:** entregue para a Sarah. Os andares 2–12 estão fechados (#300 fechada, PR #334; 2026-12-21).
 
 ### AC-AUL-02: conteúdo das lições pela literatura e pelo Elo (do início aos finais)
 - **Pedido:** "Vamos estruturar certinho as aulas de acordo com o Elo Ratings os conteúdos do LiChess e de acordo com a literatura … inicio, abertura, meio de jogo e finais." (2026-11-15)
 - **Critério:** o currículo dos 12 tutores cobre as faixas de Elo e as 4 fases, com o banco de posições por tema e faixa.
 - **Prova:** unit (o banco carrega o tema e a faixa de cada lição).
 - **Roteiro:** unit
-- **Issue/PR:** #289, #290–#299 (fechadas), #300 (aberta)
-- **Status conhecido:** parcial. Falta o andar 12.
+- **Issue/PR:** #289, #290–#300 (fechadas)
+- **Status conhecido:** entregue (2026-12-21, faxina do board). O andar 12 (#300) saiu no PR #334 (aulas e prova dos andares 9–12), com #329, #333, #335 e o commit 27e106a8 (dívida de lições 8/4/3 para todos os tutores). Falta o OK do Dono.
 
 ### AC-AUL-03: mapa com uma frase-dica do lugar, sem citar o tema do tutor
 - **Pedido:** "pode ter uma frase ou palavras dicas envolvendo os lugares … mas não precisa citar o tema em si" (2026-11-15)

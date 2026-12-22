@@ -12,10 +12,10 @@
     "ultima_evidencia": "entregue (PR)."
   },
   "AC-ACA-03": {
-    "issue": "#442 (épico aberto; PR #450, #451, #453, #466), #443, #444, #445 (aberta), #446 (aberta), #456 (aberta)",
+    "issue": "#442 (épico aberto; PR #450, #451, #453, #466, #908), #443, #444, #445 (fechada), #446 (fechada), #456 (fechada)",
     "roteiro": "unit e maestro",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-09: TrainingPackRepository ligado ao app nas 3 trilhas (TrainingPackLibrary via fachada, Android: R2 por assets.json, sha256, cache, cache antigo, fallback embutido). Unit TrainingPackLibraryTest (7), vermelho/verde em docs/evidence/ac-aca-03. Falta QA no emulador (log do download no aparelho) e o roteiro maestro; #445/#446/#456 seguem abertas."
+    "ultima_evidencia": "2026-12-09: TrainingPackRepository ligado ao app nas 3 trilhas (TrainingPackLibrary via fachada, Android: R2 por assets.json, sha256, cache, cache antigo, fallback embutido). Unit TrainingPackLibraryTest (7), vermelho/verde em docs/evidence/ac-aca-03. Falta QA no emulador (log do download no aparelho) e o roteiro maestro; #445, #446 (ferramenta training-pack, PR #451, #908) e #456 já estão fechadas (2026-12-21)."
   },
   "AC-ACA-04": {
     "issue": "#447 e #456 (abertas)",
@@ -162,16 +162,16 @@
     "ultima_evidencia": "2026-12-21: unit BoardSlideTest verde; falta validação do Tássio no iPhone."
   },
   "AC-AUL-01": {
-    "issue": "#276 (PR #277, #415, #549), #285 (épico aberto), #270 (fechada, recusado)",
+    "issue": "#276 (PR #277, #415, #549), #285 (épico, fechado em 2026-12-21), #270 (fechada, recusado)",
     "roteiro": "desktop-print",
     "status": "pendente",
-    "ultima_evidencia": "entregue para a Sarah. Os andares 2–11 estão fechados e o andar 12 (#300) segue aberto."
+    "ultima_evidencia": "2026-12-21 (faxina do board): entregue para a Sarah. Os andares 2–12 estão fechados (#300 fechada, PR #334)."
   },
   "AC-AUL-02": {
-    "issue": "#289, #290–#299 (fechadas), #300 (aberta)",
+    "issue": "#289, #290–#300 (fechadas)",
     "roteiro": "unit",
-    "status": "vermelho",
-    "ultima_evidencia": "parcial. Falta o andar 12."
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21 (faxina do board): entregue. O andar 12 (#300) saiu no PR #334 (aulas e prova dos andares 9–12), com #329 (força do adversário por andar, Elo medido), #333, #335 e o commit 27e106a8 (dívida de lições 8/4/3 para todos os tutores, AllTutorsCompositionTest). #300 fechada. Falta o OK do Dono."
   },
   "AC-AUL-03": {
     "issue": "#287",
@@ -491,6 +491,12 @@
     "status": "pendente",
     "ultima_evidencia": "lance do motor após o fim por tempo reabria a partida; corrigido em GameLoop.engineReply; falta o Tássio ver no aparelho."
   },
+  "AC-JOG-16": {
+    "issue": "#945",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21: FreeRematchTest verde (vermelho sem a correção); falta o aparelho."
+  },
   "AC-LAY-01": {
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",
@@ -672,10 +678,10 @@
     "ultima_evidencia": "em andamento (este rascunho é o passo 1)."
   },
   "AC-REL-10": {
-    "issue": "#509 (aberta; PR #514, #542), #311 (aberta); PR #540 (motor sob demanda, 112 → 82 MB) aguarda o OK dele",
+    "issue": "#509 (aberta; PR #514, #540, #542), #311 (aberta)",
     "roteiro": "unit",
-    "status": "vermelho",
-    "ultima_evidencia": "parcial."
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21 (faxina do board): o PR #540 (redes NNUE/Maia sob demanda no R2, APK 112 → 82 MB) está mesclado na main desde 2026-11-28 (não aguarda mais OK). #509 e #311 seguem abertas; falta confirmar o AAB no relatório da versão."
   },
   "AC-REL-11": {
     "issue": "PR desta entrega (download pesado: Wi-Fi ou dados móveis)",
@@ -954,10 +960,10 @@
     "ultima_evidencia": "XpLevelScreenshotTest: sem a barra de XP na Início o teste falha; prints em docs/screenshots/961-xp-nivel; falta ver no aparelho."
   },
   "AC-TUT-01": {
-    "issue": "#561 (épico, aberto): PR #567, #587, #591, #595, #600, #606, #615, #636, #660. Abertas: #573, #576, #581, #583, #585, #631.",
+    "issue": "#561 (épico, fechado em 2026-12-21): PR #567, #587, #591, #595, #600, #606, #615, #636, #660, #844–#873. #573, #576, #581, #583, #585 fechadas; #631 aberta.",
     "roteiro": "unit e maestro",
-    "status": "vermelho",
-    "ultima_evidencia": "parcial. - Entregues: o diretor, a leitura de posição, o catálogo e o chip. - Faltam: a tradução de abertura (#581) e as personalidades dos outros tutores (#583). #631: frase do momento de ensino já no catálogo (ENSINO.*, sem clipe novo); o falso \"peça de graça\" não reproduziu e ficou guarda em ExchangeBalanceEdgeCasesTest."
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21 (faxina do board): entregue. Entregues: o diretor, a leitura de posição, o catálogo, o chip, a tradução de abertura (#581), as personalidades dos outros tutores (#583, ver AC-TUT-10) e o laboratório do comentarista (#585, PR #872). Falta o OK do Dono nas 3 partidas de ouro. #631: frase do momento de ensino já no catálogo (ENSINO.*, sem clipe novo); o falso \"peça de graça\" não reproduziu e ficou guarda em ExchangeBalanceEdgeCasesTest."
   },
   "AC-TUT-02": {
     "issue": "#241 (aberta; PR #339), #183 (aberta)",
@@ -1008,10 +1014,10 @@
     "ultima_evidencia": "entregue (PR). Sobras na #639 (\"expressão fora do puzzle\", \"posição 12 repetindo\")."
   },
   "AC-TUT-10": {
-    "issue": "#583 (aberta), #127 (aberta)",
+    "issue": "#583 (fechada; PR #844–#866 uma persona por andar, #868 lote, #870, #871, #873), #127 (aberta)",
     "roteiro": "unit",
-    "status": "vermelho",
-    "ultima_evidencia": "não feito."
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21 (faxina do board): entregue. #583 fechada; as 12 personas (andares 2–12) mergeadas na main em 04–05/12 (PR #844–#873: persona de cada tutor, orçamento de voz #870, pipeline #871, placeholder de busto #873). Testes *PersonalidadeTest e CoachPersonasRegistroLoteTest citam o AC-TUT-10. Falta o OK do Dono no aparelho."
   },
   "AC-TUT-11": {
     "issue": "#758",
