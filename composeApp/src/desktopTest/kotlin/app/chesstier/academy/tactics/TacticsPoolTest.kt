@@ -68,18 +68,27 @@ class TacticsPoolTest {
     @Test fun dailyAndCycleNeverParseTheFullPool() = runBlocking {
         var floorReads = 0
         val pool = TacticsPool(readFloor = { _, _ -> floorReads++; null })
-        val daily = pool.daily(20_407L)
+        val daily = pool.daily(20_407L, 0, emptySet())
         val cycle = pool.cycle()
         assertEquals(0, floorReads, "the 12 floor packs must not be parsed for daily or cycle")
         assertNotNull(daily)
         assertEquals(12, cycle.size)
     }
 
+    /** AC-TRE-29 / AC-ACA-20 (#975) no banco real: Elo 0 só recebe o mais fácil; quem está em 1400 recebe outra faixa. */
+    @Test fun `AC-TRE-29 on the real bank Elo 0 gets the easiest puzzles and 1400 gets harder ones`() = runBlocking {
+        val pool = TacticsPool()
+        for (day in 20_400L..20_430L) {
+            assertTrue(pool.daily(day, 0, emptySet())!!.rating <= 450, "day $day")
+            assertTrue(pool.daily(day, 1400, emptySet())!!.rating in 1300..1700, "day $day")
+        }
+    }
+
     @Test fun dailyAndCycleAreReadOffTheCallingThread() = runBlocking {
         val readers = mutableSetOf<String>()
         fun note() = synchronized(readers) { readers += Thread.currentThread().name }
         val pool = TacticsPool(readIndex = { note(); readTacticsIndex() }, readRows = { _, _ -> note(); emptyList() })
-        withContext(main) { pool.daily(1L); pool.cycle() }
+        withContext(main) { pool.daily(1L, 0, emptySet()); pool.cycle() }
         assertTrue(readers.isNotEmpty())
         assertTrue(readers.none { it.startsWith("fake-main") }, "index and rows were read on $readers")
     }
@@ -88,14 +97,14 @@ class TacticsPoolTest {
         var indexReads = 0
         val packs = mutableListOf<String>()
         val pool = TacticsPool(readIndex = { indexReads++; readTacticsIndex() }, readRows = { file, entries -> packs += file; app.chesstier.ui.readIndexedPositions(file, entries) })
-        pool.daily(20_407L); pool.cycle(); pool.daily(20_408L)
+        pool.daily(20_407L, 0, emptySet()); pool.cycle(); pool.daily(20_408L, 0, emptySet())
         assertEquals(1, indexReads)
         assertTrue(packs.size <= 1 + 12 + 1, "opened $packs")
     }
 
     @Test fun loadingReportsRealProgressUpToTheEnd() = runBlocking {
         val daily = mutableListOf<Pair<Int, Int>>()
-        TacticsPool().daily(20_407L) { done, total -> daily += done to total }
+        TacticsPool().daily(20_407L, 0, emptySet()) { done, total -> daily += done to total }
         assertEquals(listOf(0 to 2, 1 to 2, 2 to 2), daily)
         val themed = mutableListOf<Pair<Int, Int>>()
         TacticsPool(readFloor = { _, _ -> null }).load("fork") { done, total -> themed += done to total }

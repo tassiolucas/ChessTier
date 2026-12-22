@@ -17,8 +17,8 @@ class TacticsIndexTest {
         ),
     )
 
-    @Test fun dailyIsTheSamePositionAsOverTheFullPool() {
-        for (day in 20_000L..20_060L) assertEquals(DailyPuzzle.pick(rows, day)?.id, index.daily(day)?.id, "day $day")
+    @Test fun dailyForEloIsTheSamePositionAsOverTheFullPool() {
+        for (day in 20_000L..20_060L) for (elo in listOf(0, 1000)) assertEquals(DailyPuzzle.pickForElo(rows, day, elo, emptySet(), { it.rating }, { it.id })?.id, index.daily(day, elo, emptySet())?.id, "day $day")
     }
 
     @Test fun cycleIsTheSameSetAsOverTheFullPool() =

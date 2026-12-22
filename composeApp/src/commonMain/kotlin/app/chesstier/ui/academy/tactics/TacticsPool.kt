@@ -41,11 +41,14 @@ class TacticsPool(
         }.also { cache[theme] = it }
     }
 
-    /** The daily puzzle of [epochDay] (null if the index is missing): same pick as over the full pool, 1 row read. */
-    suspend fun daily(epochDay: Long, onProgress: LoadProgress = { _, _ -> }): LessonPosition? = lock.withLock {
+    /**
+     * The daily puzzle of [epochDay] for a player of [elo] who solved [solved] (null if the index is missing): same pick as
+     * [DailyPuzzle.pickForElo] over the full pool (AC-TRE-29), 1 row read.
+     */
+    suspend fun daily(epochDay: Long, elo: Int, solved: Set<String>, onProgress: LoadProgress = { _, _ -> }): LessonPosition? = lock.withLock {
         withContext(dispatcher) {
             val loaded = indexed(onProgress) ?: return@withContext null
-            read(listOfNotNull(loaded.daily(epochDay)), onProgress).firstOrNull()
+            read(listOfNotNull(loaded.daily(epochDay, elo, solved)), onProgress).firstOrNull()
         }
     }
 

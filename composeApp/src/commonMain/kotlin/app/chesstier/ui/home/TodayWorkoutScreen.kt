@@ -68,7 +68,7 @@ fun TodayWorkoutScreen(
     onOpenStep: (app.chesstier.engagement.StepKind) -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
-    puzzleOfDay: suspend (Long) -> String? = { day -> TacticsPool.shared.daily(day)?.id },
+    puzzleOfDay: suspend (Long) -> String? = { day -> TacticsPool.shared.daily(day, facade.tankElo(), facade.tacticsStore.load().solved)?.id }, // AC-TRE-29: no nível do Elo da pessoa
 ) {
     val tracker = facade.engagement
     val workout by tracker.workout.collectAsState()

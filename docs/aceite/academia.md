@@ -176,3 +176,11 @@
 - **Roteiro:** unit (FichaPlansDidacticTest) e desktop-print
 - **Issue/PR:** #801, #809
 - **Status conhecido:** entregue (PRs do #801 e do #809), falta a aprovação do Tássio sobre o texto.
+
+### AC-ACA-20: o Puzzle do dia da Academia também é do nível do Elo
+- **Pedido:** "os cards do Treino de hoje começaram sugerindo as aulas da Sarah, mas não executou o vídeo da Sarah, não apresentou ela direito, só passou para aquele shield de apresentação dela. E o puzzle já começou muito difícil para o Elo 0: tem que ser puzzle equilibrado para o Elo da pessoa, para não aparecerem coisas muito sinistras para quem está começando. E manter o fluxo de entrada do jogo quando vai começar pela home." (Tássio, 2026-12-22, build 114, prints em qa-ios-20261222) Pedido literal (22/12): "o Puzzle do dia do Treino de hoje (e o da Academia) deixa de ser um só para todos".
+- **Critério:** o botão "Puzzle do dia" da Academia usa a mesma escolha do AC-TRE-29 (Elo do tanque, sem repetir o resolvido) e é o mesmo puzzle do passo do Treino de hoje no mesmo dia, enquanto não for resolvido.
+- **Prova:** unit (`DailyPuzzleEloTest`) e desktop (`TacticsPoolTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #975 (PR #970)
+- **Status conhecido:** corrigido no PR.

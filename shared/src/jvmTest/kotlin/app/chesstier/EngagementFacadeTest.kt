@@ -71,4 +71,27 @@ class EngagementFacadeTest {
         facade.completeFirstSteps()
         assertEquals(null, facade.engagement.workout.value) // yesterday's workout is gone
     }
+
+    // --- #974 / #976: Início → aulas com onboarding, treino de iniciante ---
+
+    @Test fun `AC-AUL-46 the first way into the lessons from Inicio is Sarah video, the second goes straight to the lesson`() = runBlocking {
+        val facade = newFacade()
+        assertEquals(app.chesstier.navigation.Destination.IntroVideo("sarah"), facade.lessonsGate("sarah"))
+        facade.markIntroVideoSeen("sarah") // o vídeo e a apresentação terminaram
+        assertEquals(null, facade.lessonsGate("sarah"))
+    }
+
+    @Test fun `AC-TRE-30 a beginner without mistakes has two steps, puzzle and floor lesson, and closing both meets the goal`() = runBlocking {
+        val facade = newFacade()
+        facade.engagement.startWorkout(facade.todayPlan("daily-1"))
+        assertEquals(listOf(StepKind.PUZZLE, StepKind.FLOOR), facade.engagement.workout.value!!.steps.map { it.kind })
+        facade.engagement.stepDone(StepKind.PUZZLE)
+        assertTrue(facade.engagement.workout.value!!.completed.not())
+        facade.engagement.stepDone(StepKind.FLOOR)
+        assertTrue(facade.engagement.workout.value!!.completed)
+    }
+
+    @Test fun `AC-TRE-29 the tank Elo of a new player is 0`() = runBlocking {
+        assertEquals(0, newFacade().tankElo())
+    }
 }
