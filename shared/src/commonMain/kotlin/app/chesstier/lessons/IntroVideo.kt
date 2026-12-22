@@ -41,6 +41,8 @@ data class IntroVideoPlayback(
     val positionMs: Long = 0,
     val durationMs: Long = 0,
     val seek: SeekRequest? = null,
+    /** The player is waiting for data (stall or seek) after the first frame (#959). */
+    val rebuffering: Boolean = false,
 ) {
     /** Progress of the film from 0 to 1; 0 while the length is unknown. */
     val fraction: Float get() = if (durationMs <= 0) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
@@ -49,6 +51,11 @@ data class IntroVideoPlayback(
     val showsLoading: Boolean get() = !finished && phase == VideoPhase.Preparing
 
     val showsError: Boolean get() = !finished && phase == VideoPhase.Failed
+
+    /** After the first frame, a stalled film shows a spinner instead of freezing on the last frame (#959, AC-VID-10). */
+    val showsRebuffering: Boolean get() = !finished && !paused && phase == VideoPhase.Playing && rebuffering
+
+    fun buffering(waiting: Boolean): IntroVideoPlayback = if (finished) this else copy(rebuffering = waiting)
 
     /** "Pular" is always there while the film is not playing, so a stuck or failed film never traps the viewer. */
     val skipVisible: Boolean get() = showsLoading || showsError || controlsVisible
@@ -91,3 +98,18 @@ sealed interface IntroVideoSource {
 /** Where the stack goes when the film ends: null means back to the screen below (a replay from the presentation). */
 fun afterIntroVideo(replay: Boolean, presentation: Destination.FullScreen?): Destination.FullScreen? =
     if (replay) null else presentation ?: Destination.TutorLessons
+
+/**
+ * Player buffer thresholds for the short presentation film (#959): ExoPlayer's default waits 2,5 s of media before
+ * the first frame (about 8 s of download at ~50 KB/s for this 1,28 Mbps film); half a second is enough for a clip
+ * that is faststart (moov first) and served with Range.
+ */
+object IntroVideoBuffer {
+    const val START_MS = 500
+    const val REBUFFER_MS = 1_500
+    const val MIN_BUFFER_MS = 5_000
+    const val MAX_BUFFER_MS = 15_000
+
+    /** Time to download [START_MS] of a film of [filmKBps] over a link of [linkKBps]. */
+    fun firstFrameWaitMs(filmKBps: Int, linkKBps: Int): Long = START_MS.toLong() * filmKBps / linkKBps
+}

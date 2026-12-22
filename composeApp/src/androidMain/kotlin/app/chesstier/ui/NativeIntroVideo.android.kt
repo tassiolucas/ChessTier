@@ -26,7 +26,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import app.chesstier.lessons.IntroVideoBuffer
 import android.view.TextureView
 import app.chesstier.lessons.IntroVideoSource
 import app.chesstier.lessons.SeekRequest
@@ -51,14 +53,22 @@ actual fun NativeIntroVideo(
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
     onFirstFrame: () -> Unit,
+    onBuffering: (Boolean) -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
     val opened = remember { SystemClock.elapsedRealtime() }
-    val player = remember { ExoPlayer.Builder(context).build() }
+    val player = remember { ExoPlayer.Builder(context)
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(IntroVideoBuffer.MIN_BUFFER_MS, IntroVideoBuffer.MAX_BUFFER_MS, IntroVideoBuffer.START_MS, IntroVideoBuffer.REBUFFER_MS)
+                    .build(),
+            )
+            .build() }
     val firstFrame by rememberUpdatedState(onFirstFrame)
+    val buffering by rememberUpdatedState(onBuffering)
     val finished by rememberUpdatedState(onFinished)
     val unavailable by rememberUpdatedState(onUnavailable)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -70,6 +80,7 @@ actual fun NativeIntroVideo(
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 Log.i(TAG, "state=$state at ${SystemClock.elapsedRealtime() - opened}ms source=$source")
+                buffering(state == Player.STATE_BUFFERING)
                 if (state == Player.STATE_ENDED) finished()
             }
 
