@@ -1092,7 +1092,7 @@ class TrainingFacade(
     private var practiceOnly = false
 
     /** Drops the game in progress without recording a result; the puzzle takes the board. */
-    private fun discardUnfinishedGame() {
+    fun discardUnfinishedGame() {
         if (!_gameActive.value) return
         teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()

@@ -160,7 +160,7 @@ fun ChessTierApp(
     val openingsResume = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.openingsArea, facade.academyStore) }
     // Free play tab (#494): the tab is the match itself; this holds whether it is on display.
     val freeGameActive by facade.gameActive.collectAsState()
-    val freeMatchShown = stack.current == Destination.FreePlay && FreePlayEntry.of(freeGameActive, freeTab.matchOpen) == FreePlayEntry.Match
+    val freeMatchShown = stack.current == Destination.FreePlay && freeTab.entry(freeGameActive) == FreePlayEntry.Match
     // The Elo celebration (#560) is a modal dialog: Back is "Continuar", and what is behind it is hidden from the screen reader.
     val eloChange by facade.eloChange.collectAsState()
     val celebrating = eloChange?.takeIf { stack.current !is Destination.Match && stack.current != Destination.BadgeEarned }
@@ -294,7 +294,7 @@ fun ChessTierApp(
                                         }
                                     },
                                     onOpenAcademy = { stack = stack.selectTab(Destination.Academy) },
-                                    onStartFreePlay = { stack = stack.selectTab(Destination.FreePlay) },
+                                    onStartFreePlay = { freeTab = freeTab.openNew(); stack = stack.selectTab(Destination.FreePlay) }, // AC-JOG-17: preparação de partida nova
                                     onTrainings = { stack = stack.push(Destination.LessonReview) },
                                     onToday = { stack = stack.push(Destination.TodayWorkout) },
                                     onReviewGames = {
@@ -442,19 +442,21 @@ fun ChessTierApp(
                                     onBack = goBack,
                                 )
                             }
-                            Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
+                            Destination.FreePlay -> when (freeTab.entry(freeGameActive)) {
                                 FreePlayEntry.Match -> MatchRoute(facade.freeTutorId)
-                                FreePlayEntry.Setup -> FreeSetupRoute(
+                                FreePlayEntry.Setup -> { val resumableFree = remember(freeTab, freeGameActive) { facade.hasResumableGame() }; FreeSetupRoute(
                                     presentedTutors = presentedTutors,
                                     boardPreference = facade.boardPreference,
                                     playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                     onBack = null,
                                     onPickBoard = { stack = stack.push(Destination.BoardPicker) },
+                                    onContinue = if (resumableFree) ({ freeTab = freeTab.resume() }) else null,
                                     onStart = {
+                                        facade.discardUnfinishedGame() // AC-JOG-17: "Nova partida" troca a que estava salva ou em curso
                                         facade.beginFreeMatch(it)
                                         freeTab = freeTab.start()
                                     },
-                                )
+                                ) }
                             }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> MatchRoute(destination.opponentId)

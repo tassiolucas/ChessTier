@@ -14,7 +14,7 @@ data class BackStack(
     val showsBottomBar: Boolean get() = screens.isEmpty()
 
     /** True when back is consumed by the app; false at a tab root, where the system handles it. */
-    val canGoBack: Boolean get() = screens.isNotEmpty()
+    val canGoBack: Boolean get() = screens.isNotEmpty() || tab != Destination.Home
 
     /** Switches tab. Ignored while a full screen is open (the bar is hidden then). */
     fun selectTab(target: Destination.Tab): BackStack = if (screens.isEmpty()) copy(tab = target) else this
@@ -36,6 +36,9 @@ data class BackStack(
      * so leaving it is a tab change that pauses the clock instead of a pop that leaves it running.
      */
     fun showFreeMatchOnTab(): BackStack = copy(tab = Destination.FreePlay, screens = emptyList())
+
+    /** AC-JOG-17: Voltar numa aba que não é a Início leva à Início, como a barra inferior; na Início ou com tela cheia, [pop]. */
+    fun back(): BackStack = if (screens.isEmpty() && tab != Destination.Home) copy(tab = Destination.Home) else pop()
 
     /** Pops the top full screen; at the root returns this unchanged (see [canGoBack]). */
     fun pop(): BackStack = if (screens.isEmpty()) this else copy(screens = screens.dropLast(1))

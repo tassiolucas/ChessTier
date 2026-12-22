@@ -485,6 +485,8 @@
     <string name="free_clock_minutes">%1$d min</string>
     <string name="free_clock_increment">%1$d min + %2$d s</string>
     <string name="free_start">Começar a partida</string>
+    <string name="free_continue">Continuar partida</string>
+    <string name="free_new_game">Nova partida</string>
     <string name="academy_home_coming_soon">Em breve</string>
     <string name="academy_home_eyebrow">ESTUDE COM O PORQUÊ</string>
     <string name="academy_home_title">Academia</string>

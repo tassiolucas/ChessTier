@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.engine.EngineKind
@@ -58,6 +59,8 @@ import app.chesstier.resources.free_engine
 import app.chesstier.resources.free_engine_maia
 import app.chesstier.resources.free_engine_stockfish
 import app.chesstier.resources.free_start
+import app.chesstier.resources.free_continue
+import app.chesstier.resources.free_new_game
 import app.chesstier.resources.free_subtitle
 import app.chesstier.resources.free_title
 import org.jetbrains.compose.resources.stringResource
@@ -73,6 +76,8 @@ fun FreeSetupRoute(
     playerElo: Int,
     /** Tutors already presented in the Lições (AC-JOG-13): the only ones the opponent sheet offers. */
     presentedTutors: List<String> = emptyList(),
+    /** AC-JOG-17: with a saved or running game, "Continuar partida" goes back to it; the start button then reads "Nova partida". */
+    onContinue: (() -> Unit)? = null,
 ) {
     var engine by rememberSaveable { mutableStateOf(EngineKind.HUMAN_MAIA) }
     var elo by rememberSaveable { mutableStateOf(levelFreeElo(EngineKind.HUMAN_MAIA, playerElo, FreeLevel.SAME)) }
@@ -99,6 +104,7 @@ fun FreeSetupRoute(
             onRhythm = { rhythmIndex = it },
             onPickBoard = onPickBoard,
             onStart = { sheetOpen = true },
+            onContinue = onContinue,
         )
         if (sheetOpen) {
             val tutors = presentedTutors.mapNotNull(Roster::byId)
@@ -141,11 +147,15 @@ fun FreeSetupContent(
     onRhythm: (Int) -> Unit,
     onPickBoard: () -> Unit,
     onStart: () -> Unit,
+    onContinue: (() -> Unit)? = null,
 ) {
     val colors = ChessTier.colors
     val engineRange = freeEloRange(engine)
     val start: @Composable (Modifier) -> Unit = { m ->
-        DsButton(stringResource(Res.string.free_start), onStart, m.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp, end = 3.dp), primary = true)
+        Column(m.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp, end = 3.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            onContinue?.let { DsButton(stringResource(Res.string.free_continue), it, Modifier.fillMaxWidth().testTag("free-continue")) }
+            DsButton(stringResource(if (onContinue != null) Res.string.free_new_game else Res.string.free_start), onStart, Modifier.fillMaxWidth().testTag("free-start"), primary = true)
+        }
     }
     val heading: @Composable (compact: Boolean) -> Unit = { compact ->
         // Landscape (#749): the tab body is only ~275 dp tall once the status bar and the bottom bar are discounted, so the title is smaller and fits one line.

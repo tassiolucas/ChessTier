@@ -142,6 +142,18 @@
 - **Issue/PR:** branch `fix/jogo-livre-trava-fim`
 - **Status conhecido:** o mate sem tutor já passa nos testes (não reproduz sozinho); o caminho do relógio do motor zerando com ele pensando reproduziu e foi corrigido. Falta confirmar no aparelho.
 
+### AC-JOG-17: "Iniciar Jogo Livre" da Início abre a preparação de partida nova; Voltar nas abas volta à Início
+- **Pedido:** achados baixos do QA do #946 (2026-12-19, #958): com partida livre salva, "Iniciar" abria a partida em andamento (relógio correndo), e Voltar nas abas Academia e Jogo livre abertas pelo botão da Início saía do app em vez de voltar à Início.
+- **Critério:**
+  1. "Iniciar Jogo Livre" na Início abre a preparação (escolha de adversário, cor, tabuleiro e relógio), mesmo com uma partida salva ou em curso.
+  2. Com partida salva ou em curso, a preparação mostra "Continuar partida" (volta a ela) e o botão de começar vira "Nova partida" (troca a salva pela nova). Sem partida salva, só "Começar a partida".
+  3. A aba "Jogo livre" da barra inferior continua retomando a partida em andamento (AC-JOG-06, AC-JOG-07).
+  4. Voltar do sistema numa aba que não é a Início (Academia, Jogo livre, Colecionáveis…) leva à Início; na Início, sai do app.
+- **Prova:** unit (`StartFreePlayFromHomeTest`) e tela (`FreeSetupContinueTest`).
+- **Roteiro:** unit e desktop; QA no aparelho (Android e iOS).
+- **Issue/PR:** #958
+- **Status conhecido:** corrigido no PR do #958; falta o QA no aparelho.
+
 ### AC-JOG-16: a revanche do Jogo livre continua Jogo livre
 - **Pedido:** achado do QA do #941 (2026-12-19, #945): na tela de fim do Jogo livre sem tutor, "Brancas"/"Pretas" abriam a partida da história com a Sarah (ANDAR 1, "Primeira partida", relógio 10:00), contra o AC-JOG-12.
 - **Critério:** os botões "Brancas" e "Pretas" da tela de fim (e "Nova partida" do menu, depois do fim) de uma partida livre abrem outra partida livre contra o mesmo adversário (motor ou tutor escolhido), com o mesmo Elo e relógio, na cor escolhida e da posição inicial. Continua sem tutor (AC-JOG-12) e sem dar Elo (AC-JOG-10). Depois de sair da tela de fim não há revanche a repetir.
