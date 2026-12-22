@@ -270,9 +270,10 @@
   - Elo 0 recebe os mais fáceis do banco (rating perto de 400, os de mate em 1 e peça solta); nunca um puzzle acima dessa faixa. Muda com o Elo.
   - Puzzle já resolvido limpo nunca volta como Puzzle do dia.
   - Vale para o passo do Treino de hoje e para o Puzzle do dia da Academia (AC-ACA-20).
-- **Prova:** unit (`DailyPuzzleEloTest`, `TacticsIndexTest`), desktop no banco real (`TacticsPoolTest`, `TacticsPoolHeavyTest`).
+  - O nível em táticas de quem nunca resolveu puzzle parte do Elo do tanque (mínimo 400), não de 1500; nunca "1501" para Elo 0 (#984). Quem já tem nível guarda o seu.
+- **Prova:** unit (`DailyPuzzleEloTest`, `TacticsIndexTest`, `TacticsRatingSeedTest`), desktop no banco real (`TacticsPoolTest`, `TacticsPoolHeavyTest`).
 - **Roteiro:** unit
-- **Issue/PR:** #975 (PR #970)
+- **Issue/PR:** #975 (PR #970), #984
 - **Status conhecido:** corrigido no PR. Limite: o índice do banco não traz tema; "mate em 1 / peça solta" vem do rating mais baixo do banco (os de ~403 são `hangingPiece`/`mateIn1`), não de filtro por tema. Margem (150) e janela (30) escolhidas por mim: confirmar com o Tássio.
 
 ### AC-TRE-30: Treino de hoje de iniciante fecha a meta com Puzzle do dia e Lição do andar

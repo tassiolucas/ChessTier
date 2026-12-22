@@ -13,7 +13,7 @@ data class Glicko2Result(val opponentRating: Double, val opponentDeviation: Doub
 
 /** Glicko-2 (Glickman, 2013). Kept apart from the older match/puzzle rating: this one is the tactics level shown in 6e. */
 @Serializable
-data class Glicko2Rating(val rating: Double = 1500.0, val deviation: Double = 350.0, val volatility: Double = 0.06) {
+data class Glicko2Rating(val rating: Double = 1500.0, val deviation: Double = INITIAL_DEVIATION, val volatility: Double = 0.06) {
     fun update(results: List<Glicko2Result>, tau: Double = 0.5): Glicko2Rating {
         val mu = (rating - BASE) / SCALE
         val phi = deviation / SCALE
@@ -64,11 +64,15 @@ data class Glicko2Rating(val rating: Double = 1500.0, val deviation: Double = 35
         return exp(lo / 2)
     }
 
-    private companion object {
-        const val BASE = 1500.0
-        const val SCALE = 173.7178
-        const val EPSILON = 1e-6
-        const val PUZZLE_DEVIATION = 60.0
-        const val MAX_DEVIATION = 350.0
+    /** Nunca jogou: o desvio ainda é o inicial (qualquer puzzle o reduz). */
+    val isUnrated: Boolean get() = deviation >= INITIAL_DEVIATION
+
+    companion object {
+        const val INITIAL_DEVIATION = 350.0
+        private const val BASE = 1500.0
+        private const val SCALE = 173.7178
+        private const val EPSILON = 1e-6
+        private const val PUZZLE_DEVIATION = 60.0
+        private const val MAX_DEVIATION = 350.0
     }
 }

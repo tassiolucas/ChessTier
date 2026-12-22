@@ -86,7 +86,7 @@
 - **Critério:** ao fim da partida livre (vitória, derrota ou empate) o Elo do jogador não muda e a tela final não mostra "ELO GANHO +N".
 - **Prova:** unit e print.
 - **Roteiro:** unit
-- **Issue/PR:** #626 (fechada s/ PR), #757
+- **Issue/PR:** #626 (fechada s/ PR), #757, #984 (revanche: `FreeRematchTest.rematchOfAFreeMatchNeverChangesTheTankElo`)
 - **Status conhecido:** verde por unit (`FreeMatchTest.winningAFreeMatchNeitherChangesEloNorShowsEloGained`). A decisão substitui o pedido do Code Review de perder Elo contra bot, no Jogo livre.
 
 ### AC-JOG-11: a partida livre não mostra o cabeçalho "ANDAR 1" nem repete o aviso de primeira partida

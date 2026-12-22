@@ -75,4 +75,24 @@ class FreeRematchTest {
         facade.startGame(PlayerColor.WHITE, null)
         assertFalse(facade.inFreeMatch, "depois de sair da tela de fim não há o que repetir")
     }
+
+    /**
+     * AC-JOG-10 / #984: a revanche do Jogo livre também não muda o Elo ("Fora da história: não muda seu Elo"). Antes, o botão da
+     * tela de fim abria a partida da história e a derrota/vitória ali mexia no Elo do tanque (0 -> 8). XP e nível seguem valendo.
+     */
+    @Test
+    fun rematchOfAFreeMatchNeverChangesTheTankElo() = runTest {
+        val facade = finishedFreeMatch()
+        val before = facade.profile.value.estimatedRating
+        val xpBefore = facade.xp.total.value
+        facade.startGame(PlayerColor.BLACK, null)
+        facade.resign()
+        real { withTimeout(15_000) { facade.gameOver.first { it != null } } }
+        real { withTimeout(20_000) { facade.recentGames.first { it.size >= 2 } } }
+        real { kotlinx.coroutines.delay(300) }
+        assertEquals(before, facade.profile.value.estimatedRating, "o Elo do perfil mudou na revanche livre")
+        assertEquals(null, facade.eloChange.value, "a tela final mostra ganho de Elo na revanche livre")
+        assertTrue(facade.recentGames.value.first().free, "a revanche fica marcada como livre no histórico")
+        assertTrue(facade.xp.total.value > xpBefore, "o XP continua valendo")
+    }
 }
