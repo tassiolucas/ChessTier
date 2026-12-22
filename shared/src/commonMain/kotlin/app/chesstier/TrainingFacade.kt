@@ -1889,6 +1889,15 @@ class TrainingFacade(
 
     private var freeMatch: app.chesstier.game.FreeMatchSetup? = null
 
+    /** A última partida livre marcada, para a revanche da tela de fim (AC-JOG-16); esquecida ao sair da tela de fim ([leaveMatch]). */
+    private var lastFreeSetup: app.chesstier.game.FreeMatchSetup? = null
+
+    /** Revanche: mesmo adversário e relógio, na cor escolhida e da posição inicial (nunca do "jogar daqui" nem do roteiro de QA). */
+    private fun rematchSetup(from: app.chesstier.game.FreeMatchSetup, color: PlayerColor) = from.copy(
+        color = if (color == PlayerColor.WHITE) app.chesstier.game.FreeMatchColor.WHITE else app.chesstier.game.FreeMatchColor.BLACK,
+        startFen = null, script = emptyList(),
+    )
+
     /** AC-JOG-13: tutor escolhido para a partida livre marcada ou em curso; null = o motor, sem tutor. */
     val freeTutorId: String? get() = freeMatch?.tutorId
 
@@ -2789,6 +2798,10 @@ class TrainingFacade(
 
     /** [opponentId] is the journey opponent (Roster id) of this game; null or an unknown id means a free game. */
     suspend fun startGame(userColor: PlayerColor, opponentId: String? = null) = boardSwitch.withLock {
+        // AC-JOG-16: a revanche da tela de fim do Jogo livre repete o adversário livre (motor, Elo e relógio), não a partida da história.
+        if (freeMatch == null && endedFreeMatch && opponentId == null) {
+            lastFreeSetup?.let { rematchSetup(it, userColor) }?.let { freeMatch = it; freeColor = userColor }
+        }
         speech.beginSession() // a primeira fala da partida pode esperar até 4 s pelo pacote
         voicePack?.prefetch() // entrar na partida refaz o prefetch do pacote base do tutor (rede que voltou)
         // O "Assunto novo…" abre a partida e é sob demanda: o áudio dele e o das falas do começo baixam já, antes de o jogo ficar pronto.
@@ -3092,6 +3105,7 @@ class TrainingFacade(
                 val proofOpponent = proofOpponentId
                 val trailSettled = trailMatch
                 val freeSetup = freeMatch
+                lastFreeSetup = freeSetup ?: lastFreeSetup
                 val freeSettled = freeSetup != null
                 endedFreeMatch = freeSettled // antes de zerar o modo vivo: a tela de fim e os selos da análise seguem livres
                 trailMatch = null
