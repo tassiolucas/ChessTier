@@ -19,12 +19,21 @@ data class TacticsState(
         return copy(solved = solved + id, solvedByTheme = byTheme)
     }
 
+    /**
+     * AC-TRE-29 (#984): o nível em táticas a usar para uma pessoa de Elo [elo] no tanque. Quem nunca resolveu puzzle começa perto do
+     * Elo dela (no mínimo [MIN_SEED], o piso do banco), não em 1500; quem já tem nível guarda o seu.
+     */
+    fun ratingFor(elo: Int): Glicko2Rating =
+        if (rating.isUnrated) rating.copy(rating = elo.coerceAtLeast(MIN_SEED).toDouble()) else rating
+
     fun solvedIn(themeKey: String): Int = solvedByTheme[themeKey]?.size ?: 0
 
     /** For the Academy card: themes with at least one solved puzzle, out of all catalog themes. */
     fun themeProgress(): ThemeProgress =
         ThemeProgress(started = TacticsCatalog.themes.count { solvedIn(it.key) > 0 }, total = TacticsCatalog.themes.size)
 }
+
+internal const val MIN_SEED = 400
 
 data class ThemeProgress(val started: Int, val total: Int)
 

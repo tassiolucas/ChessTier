@@ -44,6 +44,7 @@ import app.chesstier.academy.tactics.TacticsCatalog
 import app.chesstier.mistakes.MistakeOrigin
 import app.chesstier.ui.academy.RecordResume
 import app.chesstier.academy.tactics.CycleRun
+import app.chesstier.academy.tactics.Glicko2Rating
 import app.chesstier.academy.tactics.TacticsRun
 import app.chesstier.academy.tactics.TacticsSelector
 import app.chesstier.academy.tactics.TacticsState
@@ -169,17 +170,17 @@ internal fun TacticsPlayContent(facade: TrainingFacade, mode: String, pool: List
     rememberSaveable(mode, saver = heldSaver(held, pool, onMiss)) { held }
     val run = held.run ?: run {
         val state = facade.tacticsStore.load()
-        TacticsRun(pickPositions(mode, pool, state), state.rating, currentTimeMillis(), state.woodpecker.nextCycle, onMiss)
+        TacticsRun(pickPositions(mode, pool, state, state.ratingFor(facade.tankElo())), state.ratingFor(facade.tankElo()), currentTimeMillis(), state.woodpecker.nextCycle, onMiss)
     }.also { held.run = it }
     val ui = held.ui
     BoardColumn(Modifier.padding(16.dp)) { Session(facade, mode, run, ui, onBack) }
 }
 
 /** The positions of the session: the daily puzzle, the fixed cycle set, or the theme's pick for the current rating. */
-private fun pickPositions(mode: String, pool: List<LessonPosition>, state: TacticsState): List<LessonPosition> = when {
+private fun pickPositions(mode: String, pool: List<LessonPosition>, state: TacticsState, rating: Glicko2Rating): List<LessonPosition> = when {
     mode == "daily" || mode == "cycle" -> pool // already the day's puzzle / the cycle's set (the pool picks by index, #610)
     mode.startsWith("theme:") ->
-        TacticsSelector.select(pool, mode.removePrefix("theme:"), state.rating.rating.roundToInt(), state.solved).take(THEME_SESSION_SIZE)
+        TacticsSelector.select(pool, mode.removePrefix("theme:"), rating.rating.roundToInt(), state.solved).take(THEME_SESSION_SIZE)
     else -> emptyList()
 }
 
