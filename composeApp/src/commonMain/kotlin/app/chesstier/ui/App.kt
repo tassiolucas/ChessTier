@@ -42,7 +42,6 @@ import app.chesstier.lessons.afterIntroVideo
 import app.chesstier.lessons.presentationBeforeStop
 import app.chesstier.navigation.immersive
 import app.chesstier.lessons.introVideoVolume
-import app.chesstier.lessons.tutorCardEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -179,12 +178,9 @@ fun ChessTierApp(
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var firstStepsNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    // The tutor's card: her video the first time, the lessons afterwards (#283).
+    // The tutor's card: her video and presentation the first time, the lessons afterwards (#283). AC-AUL-46: the same gate as every way in from Início.
     val openTutorCard: () -> Unit = {
-        scope.launch {
-            val id = TutorLessons.SARAH.tutorId
-            stack = stack.push(tutorCardEntry(id, facade.introVideoSeen(id)))
-        }
+        scope.launch { stack = stack.push(facade.lessonsGate(TutorLessons.SARAH.tutorId) ?: Destination.TutorLessons) }
     }
     val sarahLessonLines = app.chesstier.ui.lessons.rememberSarahLessonLines()
     val enterStop: (Lesson, TutorLessons) -> Unit = { stop, tutor ->
@@ -289,8 +285,13 @@ fun ChessTierApp(
                                     onOpenLessons = openTutorCard,
                                     // AC-LAY-17: "Continuar: Lição N da Sarah" opens the next stop; "Primeiros passos" and her video come first when due.
                                     onContinueLesson = {
-                                        val trail = facade.trail.value
-                                        TutorLessons.SARAH.lessons.getOrNull(trail.completed)?.let { openStop(TutorLessons.SARAH, trail, it) } ?: openTutorCard()
+                                        scope.launch {
+                                            val trail = facade.trail.value
+                                            // AC-AUL-46: not presented yet, the way in is her video and presentation, then "Primeiros passos" (as in Lições).
+                                            val gate = facade.lessonsGate(TutorLessons.SARAH.tutorId)
+                                            if (gate != null) stack = stack.push(gate)
+                                            else TutorLessons.SARAH.lessons.getOrNull(trail.completed)?.let { openStop(TutorLessons.SARAH, trail, it) } ?: openTutorCard()
+                                        }
                                     },
                                     onOpenAcademy = { stack = stack.selectTab(Destination.Academy) },
                                     onStartFreePlay = { stack = stack.selectTab(Destination.FreePlay) },
@@ -371,13 +372,17 @@ fun ChessTierApp(
                                         when (kind) {
                                             app.chesstier.engagement.StepKind.REVIEW -> stack = stack.push(Destination.TodayReview)
                                             app.chesstier.engagement.StepKind.PUZZLE -> stack = stack.push(Destination.AcademyTacticsPlay("daily"))
-                                            // AC-TRE-28: a lição do andar abre direto (a apresentação do tutor e o desafio seguem pela entrada do tutor).
+                                            // AC-AUL-46: o onboarding do tutor primeiro (vídeo e apresentação); AC-TRE-28: depois a lição abre direto (o desafio segue pela entrada do tutor).
                                             app.chesstier.engagement.StepKind.FLOOR -> scope.launch {
                                                 val tutor = TutorLessons.forFloor(journey.currentFloor)
-                                                val entry = facade.floorTutorEntry(tutor.tutorId)
+                                                val gate = facade.lessonsGate(tutor.tutorId)
                                                 val ref = facade.todayPlan(null).floorRef.orEmpty()
-                                                val stop = app.chesstier.engagement.floorStepLesson(ref, entry)?.let { n -> tutor.lessons.firstOrNull { it.number == n } }
-                                                if (stop != null) openStop(tutor, facade.tutorLessons.value.of(tutor.tutorId), stop) else stack = stack.push(entry)
+                                                val stop = app.chesstier.engagement.floorStepLesson(ref)?.let { n -> tutor.lessons.firstOrNull { it.number == n } }
+                                                when {
+                                                    gate != null -> stack = stack.push(gate)
+                                                    stop != null -> openStop(tutor, facade.tutorLessons.value.of(tutor.tutorId), stop)
+                                                    else -> stack = stack.push(facade.floorTutorEntry(tutor.tutorId))
+                                                }
                                             }
                                         }
                                     },

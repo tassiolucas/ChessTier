@@ -68,7 +68,7 @@ class TacticsPoolHeavyTest {
     @Test fun dailyAndCycleFromTheIndexEqualThePickOverTheFullPool() = runBlocking {
         val all = TacticsPool().load()
         val pool = TacticsPool()
-        for (day in 20_400L..20_460L) assertEquals(DailyPuzzle.pick(all, day)?.id, pool.daily(day)?.id, "day $day")
+        for (day in 20_400L..20_460L) for (elo in listOf(0, 900, 1800)) assertEquals(DailyPuzzle.pickForElo(all, day, elo, emptySet(), { it.rating }, { it.id })?.id, pool.daily(day, elo, emptySet())?.id, "day $day elo $elo")
         val expected = WoodpeckerSet.of(all)
         val got = pool.cycle()
         assertEquals(expected.map { it.id }, got.map { it.id })
@@ -91,7 +91,7 @@ class TacticsPoolHeavyTest {
     @Test fun dailyAndCycleCostAFractionOfTheFullLoad() = runBlocking {
         val full = measureTimeMillis { TacticsPool().load() }
         val pool = TacticsPool()
-        val indexed = measureTimeMillis { pool.daily(20_407L); pool.cycle() }
+        val indexed = measureTimeMillis { pool.daily(20_407L, 0, emptySet()); pool.cycle() }
         println("TacticsPool cold: full=$full ms, daily+cycle from the index=$indexed ms, ratio=${full.toDouble() / indexed.coerceAtLeast(1)}")
         assertTrue(indexed * RATIO_BUDGET < full, "daily+cycle took $indexed ms against $full ms for the full load")
     }

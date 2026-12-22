@@ -42,13 +42,10 @@ data class TodayWorkout(val day: Long, val steps: List<WorkoutStep>) {
 }
 
 /**
- * AC-TRE-28 (#969): the lesson number the "Lição do andar" step opens straight away, or null when it goes to the tutor's entry [entry].
- * Only a step that points at a lesson (`lesson:<floor>:<n>`) whose tutor is already presented (the entry is the lesson list) skips the list;
- * the presentation banner (first visit) and the exam (`challenge:<floor>`) keep their own entry.
+ * AC-TRE-28 (#969): the lesson number the "Lição do andar" step opens straight away, or null for the tutor's entry (the exam,
+ * `challenge:<floor>`, or a malformed ref). The onboarding comes before (AC-AUL-46, `lessonsGate`).
  */
-fun floorStepLesson(ref: String, entry: app.chesstier.navigation.Destination.FullScreen): Int? {
-    val listed = entry is app.chesstier.navigation.Destination.TutorTrail || entry == app.chesstier.navigation.Destination.TutorLessons
-    if (!listed) return null
+fun floorStepLesson(ref: String): Int? {
     val parts = ref.split(':')
     return if (parts.size == 3 && parts[0] == "lesson") parts[2].toIntOrNull()?.takeIf { it > 0 } else null
 }

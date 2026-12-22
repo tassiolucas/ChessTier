@@ -257,8 +257,28 @@
 
 ### AC-TRE-28: o passo "Lição do andar" do Treino de hoje abre a próxima lição direto
 - **Pedido:** QA do lote #967 (2026-12-20): "o passo 3 do Treino de hoje abre a apresentação do andar e a lista de lições, não a próxima lição; deve abrir direto a próxima lição" (#969). Detalha o passo 3 do AC-TRE-19.
-- **Critério:** com o tutor do andar já apresentado, tocar no passo abre a próxima lição (a mesma que o botão da lista abriria), sem passar pela lista; na primeira visita ao tutor segue o banner de apresentação (AC-TUT-12), e com as 15 lições feitas segue a entrada do tutor (desafio). Fechar a lição fecha o passo.
+- **Critério:** com o tutor do andar já apresentado, tocar no passo abre a próxima lição (a mesma que o botão da lista abriria), sem passar pela lista; na primeira visita o onboarding vem antes (vídeo e apresentação da Sarah, AC-AUL-46), e com as 15 lições feitas segue a entrada do tutor (desafio). Fechar a lição fecha o passo.
 - **Prova:** unit (`FloorStepTargetTest`); o fluxo no aparelho passa no qa-pr (Android e iOS).
 - **Roteiro:** unit e qa-pr
 - **Issue/PR:** #969
 - **Status conhecido:** corrigido no PR.
+
+### AC-TRE-29: o Puzzle do dia fica no nível do Elo da pessoa
+- **Pedido:** "os cards do Treino de hoje começaram sugerindo as aulas da Sarah, mas não executou o vídeo da Sarah, não apresentou ela direito, só passou para aquele shield de apresentação dela. E o puzzle já começou muito difícil para o Elo 0: tem que ser puzzle equilibrado para o Elo da pessoa, para não aparecerem coisas muito sinistras para quem está começando. E manter o fluxo de entrada do jogo quando vai começar pela home." (Tássio, 2026-12-22, build 114, prints em qa-ios-20261222) Pedido literal (22/12): "o Puzzle do dia do Treino de hoje (e o da Academia) deixa de ser um só para todos: escolha determinística por dia DENTRO da faixa de rating do jogador (Elo atual do tanque; Elo 0–400 → puzzles fáceis, mate em 1 / peça solta, rating do puzzle perto do Elo + margem), sem repetir o já resolvido. Quem ainda não tem Elo (0) recebe os mais fáceis do banco."
+- **Critério:**
+  - O puzzle mira em Elo do tanque + 150 e sai dos 30 puzzles não resolvidos de rating mais próximo dessa meta; o dia escolhe um deles (mesmo dia e mesmo Elo, mesmo puzzle; dias diferentes, puzzles diferentes).
+  - Elo 0 recebe os mais fáceis do banco (rating perto de 400, os de mate em 1 e peça solta); nunca um puzzle acima dessa faixa. Muda com o Elo.
+  - Puzzle já resolvido limpo nunca volta como Puzzle do dia.
+  - Vale para o passo do Treino de hoje e para o Puzzle do dia da Academia (AC-ACA-20).
+- **Prova:** unit (`DailyPuzzleEloTest`, `TacticsIndexTest`), desktop no banco real (`TacticsPoolTest`, `TacticsPoolHeavyTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #975 (PR #970)
+- **Status conhecido:** corrigido no PR. Limite: o índice do banco não traz tema; "mate em 1 / peça solta" vem do rating mais baixo do banco (os de ~403 são `hangingPiece`/`mateIn1`), não de filtro por tema. Margem (150) e janela (30) escolhidas por mim: confirmar com o Tássio.
+
+### AC-TRE-30: Treino de hoje de iniciante fecha a meta com Puzzle do dia e Lição do andar
+- **Pedido:** Pedido do Tássio (2026-12-22): "Treino de hoje para iniciante: se não há erro para revisar, os 2 passos ficam Puzzle do dia (fácil) + Lição do andar (com onboarding), como no print; confira que fechar os dois cumpre a meta."
+- **Critério:** sem erro devido, o treino tem 2 passos, Puzzle do dia (fácil, AC-TRE-29) e Lição do andar (com o onboarding do AC-AUL-46); fechar os dois cumpre a meta do dia (tela de conclusão e ofensiva).
+- **Prova:** unit (`EngagementFacadeTest`).
+- **Roteiro:** unit
+- **Issue/PR:** #976 (PR #970)
+- **Status conhecido:** já era assim; o teste agora trava.

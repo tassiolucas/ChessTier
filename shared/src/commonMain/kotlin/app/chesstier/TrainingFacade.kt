@@ -281,6 +281,9 @@ class TrainingFacade(
         engagement.stepDone(app.chesstier.engagement.StepKind.FLOOR)
     }
 
+    /** The Elo in the tank (clamped to the current tutor's band): what the daily puzzle is balanced for (AC-TRE-29). 0 until the first Elo. */
+    fun tankElo(): Int = app.chesstier.journey.EloRules.meter(_profile.value.estimatedRating, _journey.value).elo
+
     /**
      * O que entra no Treino de hoje que o domínio sabe montar (AC-TRE-19): o erro mais urgente devido e a lição (ou o desafio, com as
      * 15 paradas feitas) do andar atual. O puzzle do dia a tela acrescenta, porque o banco de puzzles vive na UI.
@@ -1978,6 +1981,13 @@ class TrainingFacade(
      */
     suspend fun floorTutorEntry(tutorId: String): app.chesstier.navigation.Destination.FullScreen =
         app.chesstier.lessons.floorTutorEntry(tutorId, app.chesstier.lessons.TutorPresentation.presented(tutorId, if (progress.introVideoSeen(tutorId)) setOf(tutorId) else emptySet(), _lessons.value))
+
+    /**
+     * AC-AUL-46 (#974): the screen to show before opening a lesson of [tutorId] from anywhere (Início included), or null to go straight
+     * to the lesson. The same "presented" state as the tutor card ([floorTutorEntry]), so every way in follows one flow.
+     */
+    suspend fun lessonsGate(tutorId: String): app.chesstier.navigation.Destination.FullScreen? =
+        app.chesstier.lessons.lessonsGate(tutorId, app.chesstier.lessons.TutorPresentation.presented(tutorId, if (progress.introVideoSeen(tutorId)) setOf(tutorId) else emptySet(), _lessons.value))
 
     suspend fun markIntroVideoSeen(tutorId: String) {
         progress.markIntroVideoSeen(tutorId)

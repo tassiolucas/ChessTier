@@ -113,6 +113,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-03: 47 fichas reescritas (#801); FichaPlansDidacticTest vermelho antes (880 problemas) e verde depois; prints em docs/screenshots/aca-19-planos. Falta o Tássio aprovar o texto. #809: estrutura e armadilhas das 47 fichas explicadas; teste vermelho antes (157 e 131 problemas), verde depois; introdução em paisagem com fonte 1,3 passa de 114,5dp para o mínimo de 180dp de rolagem; prints em docs/screenshots/aca-809-estrutura-armadilhas."
   },
+  "AC-ACA-20": {
+    "issue": "#975",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: DailyPuzzleEloTest vermelho sem a correção, verde com ela; falta QA no aparelho."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
@@ -1295,6 +1301,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
   },
+  "AC-AUL-46": {
+    "issue": "#974",
+    "roteiro": "unit e qa-pr",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: LessonsGateTest e EngagementFacadeTest vermelhos sem a correção e verdes com ela; falta qa-pr da primeira abertura."
+  },
   "AC-TRE-26": {
     "issue": "#963",
     "roteiro": "unit e desktop-print",
@@ -1312,5 +1324,17 @@
     "roteiro": "unit e qa-pr",
     "status": "pendente",
     "ultima_evidencia": "2026-12-21: FloorStepTargetTest verde; falta qa-pr."
+  },
+  "AC-TRE-29": {
+    "issue": "#975",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: DailyPuzzleEloTest vermelho sem a correção (Elo 0 recebia puzzle de qualquer rating), verde com ela; falta QA no aparelho."
+  },
+  "AC-TRE-30": {
+    "issue": "#976",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: EngagementFacadeTest cobre os 2 passos e a meta; falta QA no aparelho."
   }
 }
