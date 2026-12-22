@@ -449,4 +449,3 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #968
 - **Status conhecido:** corrigido no PR do #968; falas em texto (strings do #956), sem áudio novo.
-
