@@ -37,6 +37,7 @@
   - Um perfil novo cai em Primeiros passos.
   - Existe a opção "Já sei jogar", que pula para a lição 1.
   - Primeiros passos ensina o tabuleiro, como cada peça anda e o valor das peças (inclusive "a dama é a mais poderosa").
+  - (#938) Trocar o tamanho da fonte (recria a Activity) não faz o balão da Sarah sumir, na abertura nem na tela final; o balão volta em texto, sem repetir o áudio.
 - **Prova:** vídeo do fluxo novo e print de cada passo.
 - **Roteiro:** maestro
 - **Issue/PR:** #527 (PR #539, #549, #555), #477 (aberta, duplicada?)
