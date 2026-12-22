@@ -61,3 +61,11 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** não identificada
 - **Status conhecido:** desconhecido.
+
+### AC-ANI-08: destaque do último lance e setas do tabuleiro não piscam no primeiro quadro de cada lance
+- **Pedido:** "iOS: animação da Academia pisca (ficha de abertura)" (#924, 2026-12-13)
+- **Critério:** ao mudar o destaque ou as setas (novo lance), o primeiro quadro desenhado mostra progresso 0 (nada), nunca o valor final da animação anterior; o desenho só segue o progresso depois que a animação daquele destaque/seta começou (mesma guarda do deslize, #358).
+- **Prova:** unit (BoardSlideTest) e vídeo no iPhone.
+- **Roteiro:** unit
+- **Issue/PR:** #924
+- **Status conhecido:** em correção; só o aparelho prova (validação do Tássio no iPhone).

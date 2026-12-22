@@ -161,6 +161,12 @@
     "status": "desconhecido",
     "ultima_evidencia": "desconhecido."
   },
+  "AC-ANI-08": {
+    "issue": "#924",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21: unit BoardSlideTest verde; falta validação do Tássio no iPhone."
+  },
   "AC-AUL-01": {
     "issue": "#276 (PR #277, #415, #549), #285 (épico, fechado em 2026-12-21), #270 (fechada, recusado)",
     "roteiro": "desktop-print",
