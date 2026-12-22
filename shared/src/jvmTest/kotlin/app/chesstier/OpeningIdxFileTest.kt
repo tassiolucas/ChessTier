@@ -54,19 +54,24 @@ class OpeningIdxFileTest {
         assertEquals(setOf("8000000000000001\t3\tAbertura X", "ff", "1a"), out)
     }
 
-    /** Limite generoso (a meta é < 1 s; CI sob carga e JVM fria folgam): pega a volta ao caminho de dezenas de segundos, não oscilação. */
+    /**
+     * AC-VOZ-07, #988: "carrega rápido" sem relógio de parede. Medida RELATIVA, no mesmo processo e sob a mesma carga do host:
+     * ler o `openings.idx` e montar a árvore do `book.txt` têm de custar uma fração do caminho lento que o idx substitui
+     * (jogar cada linha do `openings.tsv`). Melhor de 3 em cada lado tira o ruído de escalonamento; o host carregado
+     * encarece numerador e denominador juntos. A volta ao caminho de dezenas de segundos reprova em qualquer carga.
+     */
     @Test
     fun loadingTheBooksIsFast() {
         val idx = File(dir, "openings.idx").readText()
         val book = File(dir, "book.txt").readText()
-        val t0 = System.nanoTime()
-        assertNotNull(OpeningIndex.parse(idx))
-        val idxMs = (System.nanoTime() - t0) / 1_000_000
-        val t1 = System.nanoTime()
-        OpeningBookTree.build(assertNotNull(BookFile.parse(book)))
-        val treeMs = (System.nanoTime() - t1) / 1_000_000
-        println("LOADTIME idx=${idxMs}ms bookTree=${treeMs}ms")
-        assertTrue(idxMs < 3_000, "openings.idx levou $idxMs ms")
-        assertTrue(treeMs < 5_000, "book.txt levou $treeMs ms")
+        val slowPathMs = bestOf3 { OpeningIndex(tsv) }
+        val idxMs = bestOf3 { assertNotNull(OpeningIndex.parse(idx)) }
+        val treeMs = bestOf3 { OpeningBookTree.build(assertNotNull(BookFile.parse(book))) }
+        println("LOADTIME slowPath=${slowPathMs}ms idx=${idxMs}ms bookTree=${treeMs}ms")
+        assertTrue(idxMs * 5 <= slowPathMs, "openings.idx ($idxMs ms) deveria custar no máximo 1/5 de jogar o tsv ($slowPathMs ms)")
+        assertTrue(treeMs <= slowPathMs * 3, "book.txt ($treeMs ms) deveria custar no máximo 3x jogar o tsv ($slowPathMs ms)")
     }
+
+    private fun bestOf3(block: () -> Unit): Long =
+        (1..3).minOf { val t = System.nanoTime(); block(); (System.nanoTime() - t) / 1_000_000 }
 }
