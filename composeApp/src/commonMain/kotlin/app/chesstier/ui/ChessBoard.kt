@@ -202,8 +202,13 @@ fun ChessBoardView(
             flash.animateTo(0.35f, tween(FLASH_HALF_MS))
         }
     }
+    // #924: como o deslize (#358), highlight e setas só seguem o progresso depois que a animação DELES começou; o efeito roda depois do
+    // primeiro quadro, que senão desenharia o valor final da animação anterior (piscada ao mudar o lance).
+    var arrowsStarted by remember { mutableStateOf<List<app.chesstier.coach.director.BoardArrow>?>(null) }
+    var highlightStarted by remember { mutableStateOf<MoveHighlight?>(null) }
     LaunchedEffect(arrows) {
         arrowsProgress.snapTo(0f)
+        arrowsStarted = arrows
         if (arrows.isNotEmpty()) arrowsProgress.animateTo(1f, tween(450))
     }
 
@@ -254,6 +259,7 @@ fun ChessBoardView(
     val fades = activePlan?.fades.orEmpty()
     LaunchedEffect(highlight) {
         highlightAlpha.snapTo(0f)
+        highlightStarted = highlight
         highlightAlpha.animateTo(1f, tween(220))
     }
 
@@ -443,7 +449,7 @@ fun ChessBoardView(
 
             // Destaques
             highlight?.let { h ->
-                val a = highlightAlpha.value
+                val a = animationProgressFor(highlight, highlightStarted, highlightAlpha.value)
                 if (h.awaitingBoard) {
                     tint(h.from, theme.awaiting.copy(alpha = theme.awaiting.alpha * a))
                     tint(h.to, theme.awaiting.copy(alpha = theme.awaiting.alpha * a))
@@ -563,7 +569,7 @@ fun ChessBoardView(
             }
             arrows.forEachIndexed { index, ar ->
                 // Desenho progressivo: cada seta cresce da origem ao destino, uma depois da outra.
-                val p = ((arrowsProgress.value * arrows.size) - index).coerceIn(0f, 1f)
+                val p = ((animationProgressFor(arrows, arrowsStarted, arrowsProgress.value) * arrows.size) - index).coerceIn(0f, 1f)
                 if (p > 0f) {
                     val a = center(ar.from)
                     val b = center(ar.to)
@@ -682,6 +688,10 @@ internal fun diffMoves(before: List<List<Char?>>, after: List<List<Char?>>): Pai
  */
 internal fun slideProgressFor(plan: Any?, started: Any?, value: Float): Float =
     if (plan === started) value else 0f
+
+/** Como [slideProgressFor], para highlight e setas: 0 até a animação do valor atual (por igualdade) ter começado (#924, AC-ANI-08). */
+internal fun <T> animationProgressFor(current: T?, started: T?, value: Float): Float =
+    if (started != null && current == started) value else 0f
 
 private fun dist(a: String, b: String) = abs(a[0] - b[0]) + abs(a[1] - b[1])
 
