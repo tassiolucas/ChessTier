@@ -1306,5 +1306,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-AUL-46": {
+    "issue": "#968",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: unit (ErrorHelpFollowsThePieceTest) e tela (ErrorHelpFollowsThePieceScreenshotTest) verdes, vermelho sem a correção; print em docs/evidence/ac-aul-46. Falta QA no aparelho."
   }
 }

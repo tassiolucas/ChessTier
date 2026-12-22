@@ -960,6 +960,8 @@ class TrainingFacade(
         val userWhite: Boolean = true,
         /** The opponent's move that built the first position, to show before "your turn" (#480); null = none. */
         val lead: app.chesstier.puzzle.PuzzleLead? = null,
+        /** The piece (lower case letter) the position asks the student to move; the error help of piece lessons speaks of it (AC-AUL-46). */
+        val expectedPiece: Char? = null,
     )
 
     private val _puzzleRun = MutableStateFlow<PuzzleRun?>(null)
@@ -999,6 +1001,7 @@ class TrainingFacade(
         solved = session.isSolved,
         userWhite = session.playerIsWhite,
         lead = session.puzzle.lead,
+        expectedPiece = session.expectedPiece(),
     )
 
     private fun publishPuzzle(

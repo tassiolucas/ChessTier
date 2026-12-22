@@ -428,3 +428,12 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #963
 - **Status conhecido:** pedido novo. Entregue só para lições de quebra-cabeças (as partidas da trilha e a Academia ainda não dão estrelas: sem relógio e sem dica definidos). Lições concluídas antes deste item aparecem com 0 estrelas até serem refeitas. O relógio entra na regra (`withinTime`) mas nenhuma lição tem relógio hoje.
+
+### AC-AUL-46: a dica de erro das lições que misturam peças fala da peça da posição
+- **Pedido:** QA do lote #967 (20/12/2026), Lição 2 (cavalo, rei e peão), posição de rei: o erro mostrava "Quase. Lembre: o cavalo pula em L, o rei anda uma casa e o peão vai para a frente."
+- **Critério:** nas lições 1 (torre, bispo, dama) e 2 (cavalo, rei, peão), errar uma posição mostra a fala de erro da peça que a posição pede mover (duas variantes por peça, alternando a cada tentativa), nunca a de outra peça nem a frase única da lição. Temas que não são de peças mantêm a fala da lição. Vale para Android e iOS (código comum).
+- **Prova:** unit (`ErrorHelpFollowsThePieceTest`, nomes `ac_aul_46_*`) e tela (`ErrorHelpFollowsThePieceScreenshotTest`) com print em `docs/evidence/ac-aul-46`.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #968
+- **Status conhecido:** corrigido no PR do #968; falas em texto (strings do #956), sem áudio novo.
+
