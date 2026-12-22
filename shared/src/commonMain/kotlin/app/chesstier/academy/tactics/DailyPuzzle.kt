@@ -16,4 +16,21 @@ object DailyPuzzle {
         val slot = ((epochDay % sorted.size) * (MIX % sorted.size)) % sorted.size
         return sorted[((slot + sorted.size) % sorted.size).toInt()]
     }
+
+    /** How far above the Elo the puzzle aims (a little harder than where the person is) and how many puzzles around that aim the day picks from. */
+    const val MARGIN = 150
+    const val WINDOW = 30
+
+    /**
+     * AC-TRE-29 / AC-ACA-20 (#975): the daily puzzle for a player of [elo]. Aims at `elo + MARGIN` and takes the [WINDOW] unsolved
+     * puzzles whose rating is closest to it; the day then picks one of them (same day and Elo, same puzzle). Elo 0 lands on the easiest
+     * of the bank; a puzzle in [solved] never comes back. The window slides along the bank when the nearest ones are solved.
+     */
+    fun <T> pickForElo(items: List<T>, epochDay: Long, elo: Int, solved: Set<String>, rating: (T) -> Int, id: (T) -> String): T? {
+        val aim = elo.coerceAtLeast(0) + MARGIN
+        val window = items.asSequence().filter { id(it) !in solved }
+            .sortedWith(compareBy<T> { kotlin.math.abs(rating(it) - aim) }.thenBy(id))
+            .take(WINDOW).toList()
+        return pick(window, epochDay, id)
+    }
 }

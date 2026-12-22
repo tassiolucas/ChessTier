@@ -40,3 +40,12 @@ data class TodayWorkout(val day: Long, val steps: List<WorkoutStep>) {
         )
     }
 }
+
+/**
+ * AC-TRE-28 (#969): the lesson number the "Lição do andar" step opens straight away, or null for the tutor's entry (the exam,
+ * `challenge:<floor>`, or a malformed ref). The onboarding comes before (AC-AUL-46, `lessonsGate`).
+ */
+fun floorStepLesson(ref: String): Int? {
+    val parts = ref.split(':')
+    return if (parts.size == 3 && parts[0] == "lesson") parts[2].toIntOrNull()?.takeIf { it > 0 } else null
+}

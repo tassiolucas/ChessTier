@@ -9,8 +9,8 @@ class TacticsIndex private constructor(val entries: List<Entry>) {
     /** Where a position lives: [file] is the pack name without `floor-`/`.tsv` (`03`, `03-built`), [offset] the byte its row starts at. */
     class Entry(val id: String, val file: String, val offset: Int, val rating: Int)
 
-    /** The entry [DailyPuzzle] picks for [epochDay]: the same one the position list would give. */
-    fun daily(epochDay: Long): Entry? = DailyPuzzle.pick(entries, epochDay) { it.id }
+    /** AC-TRE-29 (replaces the one-for-everyone pick): the entry [DailyPuzzle.pickForElo] picks for a player of [elo] who already solved [solved]. */
+    fun daily(epochDay: Long, elo: Int, solved: Set<String>): Entry? = DailyPuzzle.pickForElo(entries, epochDay, elo, solved, { it.rating }, { it.id })
 
     /** The fixed Woodpecker set: the same entries [WoodpeckerSet.of] would take from the full pool. */
     fun cycle(): List<Entry> = WoodpeckerSet.of(entries, { it.rating }, { it.id })

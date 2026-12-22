@@ -23,3 +23,14 @@ fun LessonProgress.presentationBeforeStop(plan: TutorLessons): Destination.Intro
  */
 fun floorTutorEntry(tutorId: String, presented: Boolean): Destination.FullScreen =
     if (presented) Destination.TutorTrail(tutorId) else Destination.Intro(tutorId, startsLessons = true)
+
+/**
+ * AC-AUL-46 (#974): what must come before the first lesson, whatever the way in (aba Lições, Treino de hoje, "Iniciar Lições",
+ * "Continuar: Lição N"). Null: the tutor is [presented], go straight to the lesson. Otherwise Sarah's opening video
+ * (it hands over to her presentation and then to "Primeiros passos") and the banner of a floor tutor.
+ */
+fun lessonsGate(tutorId: String, presented: Boolean): Destination.FullScreen? = when {
+    presented -> null
+    tutorId == TutorLessons.SARAH.tutorId -> Destination.IntroVideo(tutorId)
+    else -> Destination.Intro(tutorId, startsLessons = true)
+}

@@ -122,7 +122,7 @@ fun TacticsPlayScreen(
     val token = rememberSaveable(mode) { "$mode#${Random.nextLong()}" }
     val entry = sessions.enter(token) { onProgress ->
         when {
-            mode == "daily" -> listOfNotNull(pools.daily(pinnedDay ?: facade.engagement.today(), onProgress)) // #951: o dia do aparelho, o mesmo do Treino de hoje
+            mode == "daily" -> listOfNotNull(pools.daily(pinnedDay ?: facade.engagement.today(), facade.tankElo(), facade.tacticsStore.load().solved, onProgress)) // #951: o dia do aparelho, o mesmo do Treino de hoje; AC-TRE-29/AC-ACA-20: no nível do Elo
             mode == "cycle" -> pools.cycle(onProgress)
             else -> pools.load(mode.takeIf { it.startsWith("theme:") }?.removePrefix("theme:"), onProgress)
         }
