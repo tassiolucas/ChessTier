@@ -53,6 +53,9 @@ class PuzzleSession private constructor(val puzzle: Puzzle, private val script: 
     /** The move the puzzle waits for now (the player's next scripted move); null once solved. */
     fun expectedMove(): Move? = if (isSolved) null else script.getOrNull(ply)
 
+    /** The piece (lower case letter) that makes the move the puzzle waits for, read from the live position; null once solved (AC-AUL-47). */
+    fun expectedPiece(): Char? = expectedMove()?.let { game.pieceAt(it.from) }?.lowercaseChar()
+
     /** The moves left in the line, the player's and the scripted replies, in play order; empty once solved (#619). */
     fun remainingLine(): List<Move> = if (isSolved) emptyList() else script.drop(ply)
 

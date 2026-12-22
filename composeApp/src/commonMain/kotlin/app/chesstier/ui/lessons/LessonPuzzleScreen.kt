@@ -39,6 +39,8 @@ import app.chesstier.lessons.LessonFormat
 import app.chesstier.lessons.TutorLessons
 import app.chesstier.lessons.Lesson
 import app.chesstier.lessons.LessonMoment
+import app.chesstier.lessons.LessonPieceHelp
+import app.chesstier.insight.PieceType
 import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.BoardInteraction
 import app.chesstier.ui.ChessBoardView
@@ -197,6 +199,9 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val first = redoIndex == null && progress.positionsSolved == 0
         val solvedSeed = progress.positionsSolved + (redoIndex ?: 0)
         val hintLine = lessonPuzzleHint(current.hint)
+        // AC-AUL-47: lessons that mix pieces explain the error with the piece of the position, not with the whole lesson line.
+        val helpPiece = (stop.kind as? LessonFormat.Puzzles)?.let { LessonPieceHelp.forPiece(it.theme, current.expectedPiece) }
+        val pieceHelp = helpPiece?.let { stringResource(pieceMissRes(it, attempts)) }
         val (message, mood, aloud, detail) = when {
             current.solved && debugLine != null -> Bubble(requireNotNull(debugLine), Expression.CELEBRATING, true) // atalho de debug `fala=longa` (AC-VOZ-05)
             current.solved -> Bubble(
@@ -207,7 +212,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             tableNotice == PuzzleTableNotice.SET_UP -> Bubble(stringResource(Res.string.lesson_puzzle_table_setup), Expression.NEUTRAL, false)
             tableNotice == PuzzleTableNotice.UNDO -> Bubble(stringResource(Res.string.lesson_puzzle_table_undo), Expression.NEUTRAL, false)
             tableNotice == PuzzleTableNotice.PLAY_REPLY -> Bubble(stringResource(Res.string.lesson_puzzle_table_reply), Expression.NEUTRAL, false)
-            wrong -> Bubble(lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
+            wrong -> Bubble(pieceHelp ?: lines.pick(stop.number, LessonMoment.HELP) ?: stringResource(Res.string.lesson_puzzle_wrong), Expression.WORRIED, true)
             hintLine != null -> Bubble(lines.pick(stop.number, LessonMoment.HINT) ?: hintLine.spoken, Expression.NEUTRAL, true, hintLine.detail) // a dica na voz do tutor, se o catálogo tem; o detalhe silencioso segue sendo da tela
             // Catálogo ainda carregando: balão vazio (só o retrato), nunca o "Sua vez" que a abertura trocaria um instante depois.
             first && !LocalLessonLinesLoaded.current -> Bubble("", Expression.WELCOMING, true)
@@ -306,4 +311,21 @@ internal fun LessonDoneReview(onRedo: () -> Unit, onBack: () -> Unit) {
     Text(stringResource(Res.string.lesson_redo_notice), color = ChessTier.colors.support)
     DsButton(stringResource(Res.string.lesson_redo), onRedo, Modifier.fillMaxWidth(), primary = true)
     DsButton(stringResource(Res.string.lesson_back_to_lessons), onBack, Modifier.fillMaxWidth())
+}
+
+/** The error line of [piece] (two variants, alternating by attempt); the strings are the ones of the "Primeiros passos" challenges. */
+private fun pieceMissRes(piece: PieceType, attempt: Int): org.jetbrains.compose.resources.StringResource = if (attempt % 2 == 0) when (piece) {
+    PieceType.ROOK -> Res.string.fs_challenge_line_miss_rook_1
+    PieceType.BISHOP -> Res.string.fs_challenge_line_miss_bishop_1
+    PieceType.QUEEN -> Res.string.fs_challenge_line_miss_queen_1
+    PieceType.KNIGHT -> Res.string.fs_challenge_line_miss_knight_1
+    PieceType.KING -> Res.string.fs_challenge_line_miss_king_1
+    PieceType.PAWN -> Res.string.fs_challenge_line_miss_pawn_1
+} else when (piece) {
+    PieceType.ROOK -> Res.string.fs_challenge_line_miss_rook_2
+    PieceType.BISHOP -> Res.string.fs_challenge_line_miss_bishop_2
+    PieceType.QUEEN -> Res.string.fs_challenge_line_miss_queen_2
+    PieceType.KNIGHT -> Res.string.fs_challenge_line_miss_knight_2
+    PieceType.KING -> Res.string.fs_challenge_line_miss_king_2
+    PieceType.PAWN -> Res.string.fs_challenge_line_miss_pawn_2
 }

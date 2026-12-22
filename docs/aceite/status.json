@@ -1348,5 +1348,11 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: EngagementFacadeTest cobre os 2 passos e a meta; falta QA no aparelho."
+  },
+  "AC-AUL-47": {
+    "issue": "#968",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: unit (ErrorHelpFollowsThePieceTest) e tela (ErrorHelpFollowsThePieceScreenshotTest) verdes, vermelho sem a correção; print em docs/evidence/ac-aul-47. Falta QA no aparelho."
   }
 }
