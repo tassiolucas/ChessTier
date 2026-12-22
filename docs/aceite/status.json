@@ -1097,6 +1097,12 @@
     "status": "pendente",
     "ultima_evidencia": "em PR: streaming do R2 enquanto o pacote baixa. Falta o tempo até o 1º quadro no iPad (log ChessTier/Video)."
   },
+  "AC-VID-10": {
+    "issue": "#959",
+    "roteiro": "unit (IntroVideoRebufferTest); aparelho",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: indicador de rebuffer e buffer mínimo. Falta o tempo até o 1º quadro no aparelho."
+  },
   "AC-VOZ-01": {
     "issue": "#562 (épico), #612 (PR #615, #617), #643 (PR #646), #640",
     "roteiro": "maestro (.maestro/ac-voz-01.yaml)",

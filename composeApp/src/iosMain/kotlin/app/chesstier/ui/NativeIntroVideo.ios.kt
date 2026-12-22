@@ -29,6 +29,8 @@ import platform.AVFoundation.AVPlayerItemStatusFailed
 import platform.AVFoundation.automaticallyWaitsToMinimizeStalling
 import kotlin.time.TimeSource
 import platform.AVFoundation.pause
+import platform.AVFoundation.timeControlStatus
+import platform.AVFoundation.AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate
 import platform.AVFoundation.status
 import platform.AVFoundation.error
 import kotlinx.cinterop.ObjCObjectVar
@@ -91,6 +93,7 @@ actual fun NativeIntroVideo(
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
     onFirstFrame: () -> Unit,
+    onBuffering: (Boolean) -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
@@ -100,6 +103,7 @@ actual fun NativeIntroVideo(
     val unavailable = rememberUpdatedState(onUnavailable)
     val firstFrame = rememberUpdatedState(onFirstFrame)
     val progress = rememberUpdatedState(onProgress)
+    val buffering = rememberUpdatedState(onBuffering)
     if (url == null) {
         LaunchedEffect(Unit) { unavailable.value() }
         return
@@ -143,6 +147,8 @@ actual fun NativeIntroVideo(
                 if (!firstFrameLogged) { firstFrameLogged = true; println("[ChessTier/Video] 1o quadro em ${opened.elapsedNow().inWholeMilliseconds} ms (${if (source is IntroVideoSource.Remote) "streaming" else "arquivo"})") }
                 firstFrame.value()
             }
+            // Playing wanted but the player is waiting for data: the spinner (#959).
+            buffering.value(player.timeControlStatus == AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate)
             progress.value((position * MS_PER_SECOND).toLong(), (duration * MS_PER_SECOND).toLong())
             delay(PROGRESS_POLL_MS)
         }
