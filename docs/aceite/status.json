@@ -485,6 +485,12 @@
     "status": "pendente",
     "ultima_evidencia": "lance do motor após o fim por tempo reabria a partida; corrigido em GameLoop.engineReply; falta o Tássio ver no aparelho."
   },
+  "AC-JOG-16": {
+    "issue": "#945",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21: FreeRematchTest verde (vermelho sem a correção); falta o aparelho."
+  },
   "AC-LAY-01": {
     "issue": "#521 (aberta), #570 (PR #590), #670 (PR #673, #676)",
     "roteiro": "desktop-print",
