@@ -32,7 +32,7 @@ class TutorBoardsBackTest {
         assertEquals(true, stack.canGoBack)
         val back = FirstRun.back(stack, app.chesstier.journey.BoardPreference(app.chesstier.data.InMemoryKeyValueStore()))
         assertEquals(Destination.Collectibles, back.current)
-        assertEquals(false, back.canGoBack)
+        assertEquals(emptyList(), back.screens)
     }
 
     @Test
@@ -50,7 +50,7 @@ class TutorVideosBackTest {
         assertEquals(Destination.TutorVideos, stack.current)
         val back = FirstRun.back(stack, app.chesstier.journey.BoardPreference(app.chesstier.data.InMemoryKeyValueStore()))
         assertEquals(Destination.Collectibles, back.current)
-        assertEquals(false, back.canGoBack)
+        assertEquals(emptyList(), back.screens)
     }
 
     @Test

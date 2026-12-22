@@ -42,7 +42,6 @@ import app.chesstier.lessons.afterIntroVideo
 import app.chesstier.lessons.presentationBeforeStop
 import app.chesstier.navigation.immersive
 import app.chesstier.lessons.introVideoVolume
-import app.chesstier.lessons.tutorCardEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -161,7 +160,7 @@ fun ChessTierApp(
     val openingsResume = androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.openingsArea, facade.academyStore) }
     // Free play tab (#494): the tab is the match itself; this holds whether it is on display.
     val freeGameActive by facade.gameActive.collectAsState()
-    val freeMatchShown = stack.current == Destination.FreePlay && FreePlayEntry.of(freeGameActive, freeTab.matchOpen) == FreePlayEntry.Match
+    val freeMatchShown = stack.current == Destination.FreePlay && freeTab.entry(freeGameActive) == FreePlayEntry.Match
     // The Elo celebration (#560) is a modal dialog: Back is "Continuar", and what is behind it is hidden from the screen reader.
     val eloChange by facade.eloChange.collectAsState()
     val celebrating = eloChange?.takeIf { stack.current !is Destination.Match && stack.current != Destination.BadgeEarned }
@@ -179,12 +178,9 @@ fun ChessTierApp(
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var firstStepsNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    // The tutor's card: her video the first time, the lessons afterwards (#283).
+    // The tutor's card: her video and presentation the first time, the lessons afterwards (#283). AC-AUL-46: the same gate as every way in from Início.
     val openTutorCard: () -> Unit = {
-        scope.launch {
-            val id = TutorLessons.SARAH.tutorId
-            stack = stack.push(tutorCardEntry(id, facade.introVideoSeen(id)))
-        }
+        scope.launch { stack = stack.push(facade.lessonsGate(TutorLessons.SARAH.tutorId) ?: Destination.TutorLessons) }
     }
     val sarahLessonLines = app.chesstier.ui.lessons.rememberSarahLessonLines()
     val enterStop: (Lesson, TutorLessons) -> Unit = { stop, tutor ->
@@ -289,11 +285,16 @@ fun ChessTierApp(
                                     onOpenLessons = openTutorCard,
                                     // AC-LAY-17: "Continuar: Lição N da Sarah" opens the next stop; "Primeiros passos" and her video come first when due.
                                     onContinueLesson = {
-                                        val trail = facade.trail.value
-                                        TutorLessons.SARAH.lessons.getOrNull(trail.completed)?.let { openStop(TutorLessons.SARAH, trail, it) } ?: openTutorCard()
+                                        scope.launch {
+                                            val trail = facade.trail.value
+                                            // AC-AUL-46: not presented yet, the way in is her video and presentation, then "Primeiros passos" (as in Lições).
+                                            val gate = facade.lessonsGate(TutorLessons.SARAH.tutorId)
+                                            if (gate != null) stack = stack.push(gate)
+                                            else TutorLessons.SARAH.lessons.getOrNull(trail.completed)?.let { openStop(TutorLessons.SARAH, trail, it) } ?: openTutorCard()
+                                        }
                                     },
                                     onOpenAcademy = { stack = stack.selectTab(Destination.Academy) },
-                                    onStartFreePlay = { stack = stack.selectTab(Destination.FreePlay) },
+                                    onStartFreePlay = { freeTab = freeTab.openNew(); stack = stack.selectTab(Destination.FreePlay) }, // AC-JOG-17: preparação de partida nova
                                     onTrainings = { stack = stack.push(Destination.LessonReview) },
                                     onToday = { stack = stack.push(Destination.TodayWorkout) },
                                     onReviewGames = {
@@ -371,8 +372,17 @@ fun ChessTierApp(
                                         when (kind) {
                                             app.chesstier.engagement.StepKind.REVIEW -> stack = stack.push(Destination.TodayReview)
                                             app.chesstier.engagement.StepKind.PUZZLE -> stack = stack.push(Destination.AcademyTacticsPlay("daily"))
+                                            // AC-AUL-46: o onboarding do tutor primeiro (vídeo e apresentação); AC-TRE-28: depois a lição abre direto (o desafio segue pela entrada do tutor).
                                             app.chesstier.engagement.StepKind.FLOOR -> scope.launch {
-                                                stack = stack.push(facade.floorTutorEntry(TutorLessons.forFloor(journey.currentFloor).tutorId))
+                                                val tutor = TutorLessons.forFloor(journey.currentFloor)
+                                                val gate = facade.lessonsGate(tutor.tutorId)
+                                                val ref = facade.todayPlan(null).floorRef.orEmpty()
+                                                val stop = app.chesstier.engagement.floorStepLesson(ref)?.let { n -> tutor.lessons.firstOrNull { it.number == n } }
+                                                when {
+                                                    gate != null -> stack = stack.push(gate)
+                                                    stop != null -> openStop(tutor, facade.tutorLessons.value.of(tutor.tutorId), stop)
+                                                    else -> stack = stack.push(facade.floorTutorEntry(tutor.tutorId))
+                                                }
                                             }
                                         }
                                     },
@@ -432,19 +442,21 @@ fun ChessTierApp(
                                     onBack = goBack,
                                 )
                             }
-                            Destination.FreePlay -> when (FreePlayEntry.of(freeGameActive, freeTab.matchOpen)) {
+                            Destination.FreePlay -> when (freeTab.entry(freeGameActive)) {
                                 FreePlayEntry.Match -> MatchRoute(facade.freeTutorId)
-                                FreePlayEntry.Setup -> FreeSetupRoute(
+                                FreePlayEntry.Setup -> { val resumableFree = remember(freeTab, freeGameActive) { facade.hasResumableGame() }; FreeSetupRoute(
                                     presentedTutors = presentedTutors,
                                     boardPreference = facade.boardPreference,
                                     playerElo = EloRules.clamp(facade.profile.value.estimatedRating, journey),
                                     onBack = null,
                                     onPickBoard = { stack = stack.push(Destination.BoardPicker) },
+                                    onContinue = if (resumableFree) ({ freeTab = freeTab.resume() }) else null,
                                     onStart = {
+                                        facade.discardUnfinishedGame() // AC-JOG-17: "Nova partida" troca a que estava salva ou em curso
                                         facade.beginFreeMatch(it)
                                         freeTab = freeTab.start()
                                     },
-                                )
+                                ) }
                             }
                             is Destination.Tab -> TabPlaceholder(destination)
                             is Destination.Match -> MatchRoute(destination.opponentId)

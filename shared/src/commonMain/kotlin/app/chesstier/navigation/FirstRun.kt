@@ -11,6 +11,6 @@ object FirstRun {
     /** Back from the top of [stack]: leaving the welcome keeps the default board, so it is not shown again (#268). */
     fun back(stack: BackStack, preference: BoardPreference): BackStack {
         if (stack.current == Destination.Welcome) preference.select(preference.selected)
-        return stack.pop()
+        return stack.back()
     }
 }

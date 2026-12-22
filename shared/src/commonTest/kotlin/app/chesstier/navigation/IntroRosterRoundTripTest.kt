@@ -19,6 +19,6 @@ class IntroRosterRoundTripTest {
     fun backFromTheIntroReturnsToTheMapTab() {
         val stack = BackStack().selectTab(Destination.LessonsMap).push(Destination.Intro("sarah"))
         assertEquals(Destination.LessonsMap, stack.pop().tab)
-        assertEquals(false, stack.pop().canGoBack)
+        assertEquals(emptyList(), stack.pop().screens)
     }
 }

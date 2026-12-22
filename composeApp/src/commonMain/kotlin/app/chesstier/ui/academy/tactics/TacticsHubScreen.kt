@@ -188,7 +188,7 @@ fun TacticsHubScreen(facade: app.chesstier.TrainingFacade, onPlay: (String) -> U
     val cycleLabel = progress.targetSeconds?.let { stringResource(Res.string.academy_tactics_cycle_next, progress.nextCycle, clockText(it)) }
         ?: stringResource(Res.string.academy_tactics_cycle_first)
     TacticsHubContent(
-        rating = state.rating.rating.toInt(),
+        rating = state.ratingFor(facade.tankElo()).rating.toInt(),
         group = group,
         cycleLabel = cycleLabel,
         solvedByTheme = TacticsCatalog.themes.associate { it.key to state.solvedIn(it.key) },

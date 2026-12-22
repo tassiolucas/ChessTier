@@ -281,6 +281,9 @@ class TrainingFacade(
         engagement.stepDone(app.chesstier.engagement.StepKind.FLOOR)
     }
 
+    /** The Elo in the tank (clamped to the current tutor's band): what the daily puzzle is balanced for (AC-TRE-29). 0 until the first Elo. */
+    fun tankElo(): Int = app.chesstier.journey.EloRules.meter(_profile.value.estimatedRating, _journey.value).elo
+
     /**
      * O que entra no Treino de hoje que o domínio sabe montar (AC-TRE-19): o erro mais urgente devido e a lição (ou o desafio, com as
      * 15 paradas feitas) do andar atual. O puzzle do dia a tela acrescenta, porque o banco de puzzles vive na UI.
@@ -960,6 +963,8 @@ class TrainingFacade(
         val userWhite: Boolean = true,
         /** The opponent's move that built the first position, to show before "your turn" (#480); null = none. */
         val lead: app.chesstier.puzzle.PuzzleLead? = null,
+        /** The piece (lower case letter) the position asks the student to move; the error help of piece lessons speaks of it (AC-AUL-47). */
+        val expectedPiece: Char? = null,
     )
 
     private val _puzzleRun = MutableStateFlow<PuzzleRun?>(null)
@@ -999,6 +1004,7 @@ class TrainingFacade(
         solved = session.isSolved,
         userWhite = session.playerIsWhite,
         lead = session.puzzle.lead,
+        expectedPiece = session.expectedPiece(),
     )
 
     private fun publishPuzzle(
@@ -1089,7 +1095,7 @@ class TrainingFacade(
     private var practiceOnly = false
 
     /** Drops the game in progress without recording a result; the puzzle takes the board. */
-    private fun discardUnfinishedGame() {
+    fun discardUnfinishedGame() {
         if (!_gameActive.value) return
         teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
@@ -1987,6 +1993,13 @@ class TrainingFacade(
      */
     suspend fun floorTutorEntry(tutorId: String): app.chesstier.navigation.Destination.FullScreen =
         app.chesstier.lessons.floorTutorEntry(tutorId, app.chesstier.lessons.TutorPresentation.presented(tutorId, if (progress.introVideoSeen(tutorId)) setOf(tutorId) else emptySet(), _lessons.value))
+
+    /**
+     * AC-AUL-46 (#974): the screen to show before opening a lesson of [tutorId] from anywhere (Início included), or null to go straight
+     * to the lesson. The same "presented" state as the tutor card ([floorTutorEntry]), so every way in follows one flow.
+     */
+    suspend fun lessonsGate(tutorId: String): app.chesstier.navigation.Destination.FullScreen? =
+        app.chesstier.lessons.lessonsGate(tutorId, app.chesstier.lessons.TutorPresentation.presented(tutorId, if (progress.introVideoSeen(tutorId)) setOf(tutorId) else emptySet(), _lessons.value))
 
     suspend fun markIntroVideoSeen(tutorId: String) {
         progress.markIntroVideoSeen(tutorId)

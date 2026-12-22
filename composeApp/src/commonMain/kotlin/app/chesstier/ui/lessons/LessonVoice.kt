@@ -124,6 +124,10 @@ fun LessonSpeechBubble(text: String, speak: Boolean = true, replay: Any? = null)
                 // Só a ação da pessoa corta, e quem corta é o handler dela (lance, próxima posição, dica, sair; #674).
                 spoken.value = LessonSpeechOnce.mark(text, replay)
                 voice.speak(text, speak)
+            } else if (voice.shown != text) {
+                // #938: recriar a Activity (trocar a fonte) zera o balão (o onDispose do ProvideLessonVoice) e esta fala já foi dita (estado salvo):
+                // devolve o balão em texto, sem tocar o áudio de novo.
+                voice.speak(text, false)
             }
         }
         // O balão só aparece com o áudio dele pronto (ou sem voz): espera curta, nunca o texto de uma fala e o áudio de outra (#650).

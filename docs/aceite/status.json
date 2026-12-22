@@ -113,6 +113,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-03: 47 fichas reescritas (#801); FichaPlansDidacticTest vermelho antes (880 problemas) e verde depois; prints em docs/screenshots/aca-19-planos. Falta o Tássio aprovar o texto. #809: estrutura e armadilhas das 47 fichas explicadas; teste vermelho antes (157 e 131 problemas), verde depois; introdução em paisagem com fonte 1,3 passa de 114,5dp para o mínimo de 180dp de rolagem; prints em docs/screenshots/aca-809-estrutura-armadilhas."
   },
+  "AC-ACA-20": {
+    "issue": "#975",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: DailyPuzzleEloTest vermelho sem a correção, verde com ela; falta QA no aparelho."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
@@ -154,6 +160,12 @@
     "roteiro": "desktop-print",
     "status": "desconhecido",
     "ultima_evidencia": "desconhecido."
+  },
+  "AC-ANI-08": {
+    "issue": "#924",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21: unit BoardSlideTest verde; falta validação do Tássio no iPhone."
   },
   "AC-AUL-01": {
     "issue": "#276 (PR #277, #415, #549), #285 (épico, fechado em 2026-12-21), #270 (fechada, recusado)",
@@ -484,6 +496,12 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "lance do motor após o fim por tempo reabria a partida; corrigido em GameLoop.engineReply; falta o Tássio ver no aparelho."
+  },
+  "AC-JOG-17": {
+    "issue": "#958",
+    "roteiro": "unit e desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21: StartFreePlayFromHomeTest e FreeSetupContinueTest; falta o QA no aparelho."
   },
   "AC-JOG-16": {
     "issue": "#945",
@@ -1085,6 +1103,12 @@
     "status": "pendente",
     "ultima_evidencia": "em PR: streaming do R2 enquanto o pacote baixa. Falta o tempo até o 1º quadro no iPad (log ChessTier/Video)."
   },
+  "AC-VID-10": {
+    "issue": "#959",
+    "roteiro": "unit (IntroVideoRebufferTest); aparelho",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: indicador de rebuffer e buffer mínimo. Falta o tempo até o 1º quadro no aparelho."
+  },
   "AC-VOZ-01": {
     "issue": "#562 (épico), #612 (PR #615, #617), #643 (PR #646), #640",
     "roteiro": "maestro (.maestro/ac-voz-01.yaml)",
@@ -1301,6 +1325,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
   },
+  "AC-AUL-46": {
+    "issue": "#974",
+    "roteiro": "unit e qa-pr",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: LessonsGateTest e EngagementFacadeTest vermelhos sem a correção e verdes com ela; falta qa-pr da primeira abertura."
+  },
   "AC-TRE-26": {
     "issue": "#963",
     "roteiro": "unit e desktop-print",
@@ -1312,5 +1342,29 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "2026-12-20: unit (stars.*, LessonStarsFacadeTest) e tela (LessonStarsScreenshotTest) verdes; prints e prova vermelho/verde em docs/evidence/ac-aul-45. Falta QA no aparelho."
+  },
+  "AC-TRE-28": {
+    "issue": "#969",
+    "roteiro": "unit e qa-pr",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-21: FloorStepTargetTest verde; falta qa-pr."
+  },
+  "AC-TRE-29": {
+    "issue": "#975",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: DailyPuzzleEloTest vermelho sem a correção (Elo 0 recebia puzzle de qualquer rating), verde com ela; falta QA no aparelho."
+  },
+  "AC-TRE-30": {
+    "issue": "#976",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: EngagementFacadeTest cobre os 2 passos e a meta; falta QA no aparelho."
+  },
+  "AC-AUL-47": {
+    "issue": "#968",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-22: unit (ErrorHelpFollowsThePieceTest) e tela (ErrorHelpFollowsThePieceScreenshotTest) verdes, vermelho sem a correção; print em docs/evidence/ac-aul-47. Falta QA no aparelho."
   }
 }

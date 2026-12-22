@@ -99,6 +99,7 @@ fun IntroVideoPlayer(
             seek = playback.seek,
             onProgress = { position, duration -> playback = playback.progress(position, duration) },
             onFirstFrame = { playback = playback.firstFrameShown() },
+            onBuffering = { playback = playback.buffering(it) },
             onFinished = finish,
             onUnavailable = { playback = playback.failed() },
             modifier = Modifier.fillMaxSize(),
@@ -108,6 +109,7 @@ fun IntroVideoPlayer(
             Status(playback)
             SkipButton(onClick = if (playback.showsError) onUnavailable else finish)
         }
+        if (playback.showsRebuffering) CircularProgressIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center))
         if (playback.controlsVisible && !playback.showsLoading && !playback.showsError) {
             Controls(
                 playback = playback,
@@ -209,6 +211,7 @@ expect fun NativeIntroVideo(
     seek: SeekRequest?,
     onProgress: (positionMs: Long, durationMs: Long) -> Unit,
     onFirstFrame: () -> Unit,
+    onBuffering: (Boolean) -> Unit,
     onFinished: () -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,

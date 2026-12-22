@@ -96,3 +96,13 @@
 - **Roteiro:** unit `IntroVideoStreamingTest` (`AC-VID-09`); iPad (só o aparelho prova o tempo)
 - **Issue/PR:** #947
 - **Status conhecido:** em PR. Relacionado ao AC-VID-03 (espera clara) e ao AC-VID-04 (download com o pacote).
+
+### AC-VID-10: o vídeo mostra carregamento quando trava e começa com buffer mínimo
+- **Pedido:** QA do #948 (19/12): com rede limitada o vídeo congela no 1º quadro sem indicador; 1º quadro em 4,5 a 12,9 s (17,1 s a ~50 KB/s).
+- **Critério:**
+  - Depois do 1º quadro, se o player esperar dados (rebuffer ou seek), aparece um indicador de carregamento; ele some quando volta a tocar. Não aparece pausado, terminado ou com erro.
+  - O player começa com 0,5 s de buffer (retomada 1,5 s), não os 2,5 s padrão. O mp4 tem moov no início (faststart) e o R2 responde Range.
+- **Prova:** log `IntroVideo`/`ChessTier/Video` com o tempo até o 1º quadro, no aparelho real.
+- **Roteiro:** unit `IntroVideoRebufferTest` (`AC-VID-10`); aparelho (só ele prova o tempo)
+- **Issue/PR:** #959
+- **Status conhecido:** em PR. Medido fora do aparelho: 6.889.384 B, 43,1 s, 1,28 Mbps, 480x848 H.264+AAC, moov no início, Range ok. Versão leve depende de decisão de produto (pergunta na issue).

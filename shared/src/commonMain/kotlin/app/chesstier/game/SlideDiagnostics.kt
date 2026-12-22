@@ -11,7 +11,18 @@ object SlideDiagnostics {
 
     fun line(slideMs: Int, reduceMotionSystem: Boolean, reduceMotionApp: Boolean, pieces: Int, elapsedMs: Long, frames: Int): String =
         "slide slideMs=$slideMs reduceMotionSystem=$reduceMotionSystem reduceMotionApp=$reduceMotionApp " +
-            "pieces=$pieces elapsedMs=$elapsedMs frames=$frames"
+            "pieces=$pieces elapsedMs=$elapsedMs frames=$frames verdict=${verdict(slideMs, elapsedMs, frames)}"
+
+    /**
+     * Reads the end line for the device test: OK (enough frames to see a glide), SLOW_FRAMES (the clock ran but gave
+     * about 3 frames or fewer, so the piece looks like it jumps: slow draw, e.g. Debug build) or NO_CLOCK (almost no
+     * frame and the tween ended well before [slideMs]: the frame clock did not drive it).
+     */
+    fun verdict(slideMs: Int, elapsedMs: Long, frames: Int): String = when {
+        frames <= 1 && elapsedMs < slideMs / 2 -> "NO_CLOCK"
+        frames <= 3 -> "SLOW_FRAMES"
+        else -> "OK"
+    }
 
     /** Line logged when a slide starts: what is effective before any frame ran. */
     fun startLine(slideMs: Int, reduceMotionSystem: Boolean, reduceMotionApp: Boolean, pieces: Int): String =
