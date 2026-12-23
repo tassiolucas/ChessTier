@@ -295,7 +295,7 @@
 - **Prova:** unit (`RushLadderTest`, `PuzzleRushTest`) e teste de tela (`PuzzleRushScreenshotTest`).
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #978
-- **Status conhecido:** pedido novo.
+- **Status conhecido:** implementado no PR do #978 (aguarda QA e CI). Não paga XP nem mexe no nível em táticas ou nos puzzles resolvidos (decisão do PR: o pedido não os cita). Os erros entram no Treino livre como as demais táticas.
 
 ### AC-TRE-32: recorde pessoal guardado e celebração ao bater
 - **Pedido:** "recorde pessoal guardado, celebração ao bater o recorde" (Tássio, 2026-12-23, #978)

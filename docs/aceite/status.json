@@ -1365,19 +1365,19 @@
     "issue": "#978",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+    "ultima_evidencia": "2026-12-23: PuzzleRushTest, RushLadderTest e PuzzleRushScreenshotTest (relógio injetado). Falta QA no aparelho."
   },
   "AC-TRE-32": {
     "issue": "#978",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+    "ultima_evidencia": "2026-12-23: RushRecordTest e PuzzleRushScreenshotTest (celebração, Reduzir movimento). Falta QA no aparelho."
   },
   "AC-TRE-33": {
     "issue": "#978",
     "roteiro": "desktop-print",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+    "ultima_evidencia": "2026-12-23: PuzzleRushScreenshotTest e goldens da Início regravados; prints antes/depois em docs/screenshots/978-corrida-de-puzzles. Falta QA no aparelho."
   },
   "AC-AUL-47": {
     "issue": "#968",
