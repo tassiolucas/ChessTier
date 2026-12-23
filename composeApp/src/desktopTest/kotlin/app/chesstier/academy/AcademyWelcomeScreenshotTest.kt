@@ -49,7 +49,6 @@ class AcademyWelcomeScreenshotTest {
         }
         var image = scene.render(0)
         for (frame in 1..2) { Thread.sleep(50); image.close(); image = scene.render(frame * 50_000_000L) }
-        assertTrue(scroll.maxValue > 0, "the sheet must overflow at 360x640 (font $fontScale)")
         runBlocking { scroll.scrollTo(scroll.maxValue) }
         for (frame in 3..6) { Thread.sleep(50); image.close(); image = scene.render(frame * 50_000_000L) }
         assertTrue(scroll.value == scroll.maxValue)

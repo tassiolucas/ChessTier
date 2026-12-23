@@ -38,6 +38,10 @@ import androidx.compose.ui.unit.sp
 import app.chesstier.academy.AcademyWelcomeUi
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_welcome_close_cd
+import app.chesstier.resources.academy_welcome_line_answer
+import app.chesstier.resources.academy_welcome_line_play
+import app.chesstier.resources.academy_welcome_line_review
+import app.chesstier.resources.academy_welcome_more_help
 import app.chesstier.resources.academy_welcome_confirm
 import app.chesstier.resources.academy_welcome_dont_show
 import app.chesstier.resources.academy_welcome_elo_body
@@ -77,6 +81,8 @@ fun AcademyWelcomeSheet(
     onToggle: () -> Unit,
     onConfirm: () -> Unit,
     scroll: ScrollState = rememberScrollState(),
+    /** "Mais na Ajuda": the long text of the Academia lives in the Help screen (AC-ACA-25). */
+    onOpenHelp: () -> Unit = {},
 ) {
     if (!ui.visible) return
     val colors = ChessTier.colors
@@ -108,20 +114,15 @@ fun AcademyWelcomeSheet(
                     .verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Header(Res.string.academy_welcome_what_header)
-                Entry(stringResource(Res.string.academy_home_card_openings_title), stringResource(Res.string.academy_welcome_openings_body))
-                Entry(stringResource(Res.string.academy_welcome_plans_title), stringResource(Res.string.academy_welcome_plans_body))
-                Entry(stringResource(Res.string.academy_home_card_middlegame_title), stringResource(Res.string.academy_home_card_middlegame_body))
-                Entry(stringResource(Res.string.academy_home_card_tactics_title), stringResource(Res.string.academy_home_card_tactics_body))
-                Entry(stringResource(Res.string.academy_home_card_endgames_title), stringResource(Res.string.academy_home_card_endgames_body))
-                Header(Res.string.academy_welcome_how_header)
-                Text(stringResource(Res.string.academy_welcome_how_body), style = ChessTier.type.speech.copy(color = colors.support))
-                Phase(1, stringResource(Res.string.academy_welcome_phase_guided))
-                Phase(2, stringResource(Res.string.academy_welcome_phase_solo))
-                Phase(3, stringResource(Res.string.academy_welcome_phase_hard))
-                Phase(4, stringResource(Res.string.academy_welcome_phase_pile))
-                Header(Res.string.academy_welcome_elo_header)
-                Text(stringResource(Res.string.academy_welcome_elo_body), style = ChessTier.type.speech.copy(color = colors.support))
+                Phase(1, stringResource(Res.string.academy_welcome_line_play))
+                Phase(2, stringResource(Res.string.academy_welcome_line_answer))
+                Phase(3, stringResource(Res.string.academy_welcome_line_review))
+                val moreHelp = stringResource(Res.string.academy_welcome_more_help)
+                Text(
+                    moreHelp,
+                    Modifier.heightIn(min = 48.dp).fillMaxWidth().clickable(role = Role.Button, onClick = onOpenHelp).testTag(WELCOME_HELP_TAG).padding(vertical = 12.dp),
+                    style = ChessTier.type.action.copy(color = colors.accent),
+                )
             }
             val label = stringResource(Res.string.academy_welcome_dont_show)
             val checkbox: @Composable (Modifier) -> Unit = { modifier ->
@@ -185,6 +186,9 @@ private fun Phase(number: Int, text: String) {
 
 /** Test tag of the scrollable middle of the sheet. */
 const val WELCOME_SCROLL_TAG = "academy-welcome-scroll"
+
+/** Test tag of the "Mais na Ajuda" link of the sheet. */
+const val WELCOME_HELP_TAG = "academy-welcome-help"
 
 /**
  * Scroll cue for the sheet's middle: a thin thumb on the right edge (position and size follow [state]) and, while there is

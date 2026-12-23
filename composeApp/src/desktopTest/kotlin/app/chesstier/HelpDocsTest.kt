@@ -42,6 +42,16 @@ class HelpDocsTest {
         .findAll(File("../docs/conteudo/PEDAGOGIA.md").readText()).map { it.groupValues[1].toInt() }.toList()
 
     @Test
+    fun `AC-ACA-25 the long Academia explanation lives in the Help`() = runScreenTest {
+        val body = text("academy_welcome_how_body")
+        setContent { ChessTierTheme(night = false) { HelpScreen(onBack = {}) } }
+        onNodeWithTag(HELP_SCROLL_TAG).performScrollToNode(hasText(text("help_academy_title")))
+        onNodeWithText(text("help_academy_title")).assertIsDisplayed()
+        onNodeWithTag(HELP_SCROLL_TAG).performScrollToNode(hasText(body))
+        onNodeWithText(body).assertIsDisplayed()
+    }
+
+    @Test
     fun `AC-LAY-15 one help principle per PEDAGOGIA principle, in order`() {
         assertEquals((1..6).toList(), principles, "PEDAGOGIA.md changed: update the help text too")
         principles.forEach { n ->

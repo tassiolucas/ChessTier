@@ -79,6 +79,7 @@ fun AcademyHomeScreen(
     onHelp: () -> Unit = {},
     onWelcomeToggle: () -> Unit = {},
     onWelcomeConfirm: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -99,7 +100,7 @@ fun AcademyHomeScreen(
             state.resume?.let { ContinueCard(it, onContinue) }
             state.cards.forEach { AreaCard(it) { onOpenArea(it.id) } }
         }
-        AcademyWelcomeSheet(welcome, onWelcomeToggle, onWelcomeConfirm)
+        AcademyWelcomeSheet(welcome, onWelcomeToggle, onWelcomeConfirm, onOpenHelp = onOpenHelp)
     }
 }
 
