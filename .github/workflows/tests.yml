@@ -33,6 +33,7 @@ jobs:
     # Runner: repository variable CI_RUNNER, e.g. ["self-hosted","chesstier"].
     # Unset or deleted = GitHub-hosted (rollback without a commit).
     # Jobs are independent: N runners pick them up in parallel.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -70,6 +71,7 @@ jobs:
 
   compose-unit:
     needs: build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -94,6 +96,7 @@ jobs:
   # qaboxes: scripts/work/qa/apk-do-sha.sh <sha|pr>, ver docs/qa/atalhos.md). A medida de tamanho release saiu daqui: roda no
   # push da main (android.yml) e a Play gera o AAB assinado no play-internal.yml.
   build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     steps:
@@ -156,6 +159,7 @@ jobs:
   # O checkout de PR é o commit de merge: HEAD^1 é a main de agora e HEAD o resultado, então o diff é o do PR. Sem diff
   # confiável (disparo manual, erro de git) o script manda rodar tudo.
   changes:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5
     outputs:
@@ -186,7 +190,7 @@ jobs:
   # só os grupos das áreas tocadas, e nenhum se o PR não muda UI nem recurso visual.
   prints:
     needs: [changes, build]
-    if: needs.changes.outputs.run == 'true'
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (needs.changes.outputs.run == 'true')
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
     strategy:
@@ -227,7 +231,7 @@ jobs:
 
   # Junta os 4 grupos numa galeria só (index.html agrupado por tela e orientação) para o Gestor revisar.
   galeria:
-    if: always() && needs.changes.outputs.run == 'true'
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (always() && needs.changes.outputs.run == 'true')
     needs: [changes, prints]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 120
@@ -260,7 +264,7 @@ jobs:
 
   # Required check used by the manager for merge. Keep the name `testes`.
   testes:
-    if: always()
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (always())
     needs: [build, shared, compose-unit, changes, prints, galeria]
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 5

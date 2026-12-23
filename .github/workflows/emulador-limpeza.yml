@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   limpar:
-    if: contains(github.event.pull_request.labels.*.name, 'emulador')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (contains(github.event.pull_request.labels.*.name, 'emulador'))
     runs-on: [self-hosted, kvm]
     timeout-minutes: 5
     env:
