@@ -104,6 +104,9 @@ fun CollectiblesScreen(
     videosUnlocked: Int = 0,
     onOpenVideos: () -> Unit = {},
     onOpenBoards: () -> Unit = {},
+    chestOwned: Set<String> = emptySet(),
+    chestFresh: Set<String> = emptySet(),
+    onChestSeen: (String) -> Unit = {},
 ) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val items = collectibles(journey).released(devMode)
@@ -115,12 +118,13 @@ fun CollectiblesScreen(
         else -> CollectiblesGrid(
             items, onOpen = { selected = it.opponentId }, onOpenBoards = onOpenBoards, boardsUnlocked = unlockedTutorBoards(journey).size,
             onOpenVideos = onOpenVideos, videosUnlocked = videosUnlocked, modifier = modifier,
+            chestOwned = chestOwned, chestFresh = chestFresh, onChestSeen = onChestSeen,
         )
     }
 }
 
 @Composable
-private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, onOpenBoards: () -> Unit, boardsUnlocked: Int, onOpenVideos: () -> Unit, videosUnlocked: Int, modifier: Modifier) {
+private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, onOpenBoards: () -> Unit, boardsUnlocked: Int, onOpenVideos: () -> Unit, videosUnlocked: Int, chestOwned: Set<String>, chestFresh: Set<String>, onChestSeen: (String) -> Unit, modifier: Modifier) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -139,6 +143,7 @@ private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> 
             }
         }
         Text(stringResource(Res.string.collectibles_hint), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
+        app.chesstier.ui.chest.ChestCollection(chestOwned, chestFresh, onChestSeen)
         Text(stringResource(Res.string.collectibles_future_title), style = ChessTier.type.plate, color = colors.ink)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BoardsEntryCard(boardsUnlocked, items.size, onOpenBoards, Modifier.weight(1f))

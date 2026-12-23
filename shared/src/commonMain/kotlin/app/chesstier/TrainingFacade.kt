@@ -247,7 +247,30 @@ class TrainingFacade(
     val xp = app.chesstier.xp.XpLedger(boardStore)
     val engagement = app.chesstier.engagement.EngagementTracker(boardStore, time, utcOffset, onGoalMet = { streak ->
         gainXp(listOfNotNull(app.chesstier.xp.XpSource.WORKOUT_DONE, app.chesstier.xp.XpSource.STREAK_KEPT.takeIf { streak.current >= 2 }))
+        openChest(app.chesstier.chest.ChestTrigger.WORKOUT)
     })
+
+    /** Baú com recompensas variáveis (AC-TRE-31, #977): itens só visuais, guardados com o progresso local. */
+    val chests = app.chesstier.chest.ChestStore(boardStore)
+    private var chestQueue = emptyList<app.chesstier.chest.ChestOpening>()
+    private val _chestOpening = MutableStateFlow<app.chesstier.chest.ChestOpening?>(null)
+
+    /** O baú aberto a mostrar agora (o primeiro da fila); a tela chama [dismissChest] ao fechar. */
+    val chestOpening: StateFlow<app.chesstier.chest.ChestOpening?> = _chestOpening
+
+    /** Abre um baú pelo gatilho [trigger]; o Dev Mode não abre (como no Elo e no XP). Repetido vira XP. */
+    internal fun openChest(trigger: app.chesstier.chest.ChestTrigger) {
+        if (_devMode.value) return
+        val opening = chests.open(trigger, random)
+        if (opening.duplicate) gainXp(app.chesstier.xp.XpSource.ofChestDuplicate(opening.item.rarity))
+        chestQueue = chestQueue + opening
+        _chestOpening.value = chestQueue.first()
+    }
+
+    fun dismissChest() {
+        chestQueue = chestQueue.drop(1)
+        _chestOpening.value = chestQueue.firstOrNull()
+    }
 
     /** Paga XP por uma ação; o Dev Mode não paga (como no Elo). */
     private fun gainXp(source: app.chesstier.xp.XpSource, times: Int = 1) = gainXp(List(times.coerceAtLeast(0)) { source })
@@ -1212,11 +1235,13 @@ class TrainingFacade(
     private var redoStop: Pair<app.chesstier.lessons.TutorLessons, app.chesstier.lessons.Lesson>? = null
     private var redoSolved = 0
 
-    private suspend fun recordStars(tutorId: String, number: Int, stars: Int): Int {
+    internal suspend fun recordStars(tutorId: String, number: Int, stars: Int): Int {
         val before = _stars.value.of(tutorId, number)
         val next = _stars.value.record(tutorId, number, stars)
         if (next === _stars.value) return 0
         _stars.value = next
+        // AC-TRE-31: o baú abre na primeira vez que a lição chega a 3 estrelas (nunca de novo, o recorde só sobe).
+        if (before < app.chesstier.stars.StarRule.MAX && stars == app.chesstier.stars.StarRule.MAX) openChest(app.chesstier.chest.ChestTrigger.THREE_STARS)
         runCatching { progress.saveStars(next) }.onFailure { logError("Falha ao salvar as estrelas", it) }
         return (stars - before).coerceAtLeast(0)
     }
@@ -2098,6 +2123,8 @@ class TrainingFacade(
         setJourney(resolution.journey)
         _profile.value = progress.getProfile()
         _badgeEarned.value = resolution.badge
+        // AC-TRE-31: vencer a prova do andar pela primeira vez (a insígnia só sai nessa vitória) abre o baú.
+        if (resolution.badge != null) openChest(app.chesstier.chest.ChestTrigger.EXAM)
     }
 
     /** Real trail progress, the only one ever saved. [trail] is what the app shows (the Dev Mode release when it is on). */

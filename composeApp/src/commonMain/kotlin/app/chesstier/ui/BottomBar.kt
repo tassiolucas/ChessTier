@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +49,9 @@ private val TabItems = listOf(
     TabItem(Destination.Academy, Res.string.nav_academy, LineIconKind.GradCap),
     TabItem(Destination.Collectibles, Res.string.nav_collectibles, LineIconKind.Diamond),
 )
+
+/** Test tag of the dot on the Colecionáveis tab (AC-TRE-31). */
+const val COLLECTIBLES_NEW_DOT_TAG = "collectibles-new-dot"
 
 private const val MIN_LABEL_FIT = 0.5f
 private val LABEL_SIDE_PADDING = 2.dp
@@ -83,6 +90,8 @@ fun BottomBar(
     onSelect: (Destination.Tab) -> Unit,
     modifier: Modifier = Modifier,
     insets: WindowInsets = WindowInsets.navigationBars,
+    /** AC-TRE-31: um ponto na aba Colecionáveis quando há item novo do baú. */
+    collectiblesNew: Boolean = false,
 ) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxWidth().background(colors.background)) {
@@ -97,7 +106,12 @@ fun BottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.fillMaxWidth().height(3.dp).background(if (active) colors.ink else colors.background))
-                    LineIcon(item.icon, color, Modifier.padding(top = 8.dp), size = 24.dp)
+                    Box(Modifier.padding(top = 8.dp)) {
+                        LineIcon(item.icon, color, Modifier, size = 24.dp)
+                        if (collectiblesNew && item.tab == Destination.Collectibles) {
+                            Box(Modifier.align(Alignment.TopEnd).size(8.dp).clip(CircleShape).background(colors.accent).testTag(COLLECTIBLES_NEW_DOT_TAG))
+                        }
+                    }
                     FitLabel(stringResource(item.label).uppercase(), color)
                 }
             }
