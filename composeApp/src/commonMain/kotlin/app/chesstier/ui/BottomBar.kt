@@ -83,6 +83,12 @@ private fun FitLabel(text: String, color: Color) {
     }
 }
 
+/** The "novo" dot of the Colecionáveis tab: not interactive, so the accent is allowed here (own function, see NoAccentClickableTest). */
+@Composable
+private fun NewDot(modifier: Modifier) {
+    Box(modifier.size(8.dp).clip(CircleShape).background(ChessTier.colors.accent).testTag(COLLECTIBLES_NEW_DOT_TAG))
+}
+
 /** V2 bottom bar (board 2a, five equal columns since #286): 2px rule on top, line icon + uppercase label, ink stroke over the active tab. */
 @Composable
 fun BottomBar(
@@ -109,7 +115,7 @@ fun BottomBar(
                     Box(Modifier.padding(top = 8.dp)) {
                         LineIcon(item.icon, color, Modifier, size = 24.dp)
                         if (collectiblesNew && item.tab == Destination.Collectibles) {
-                            Box(Modifier.align(Alignment.TopEnd).size(8.dp).clip(CircleShape).background(colors.accent).testTag(COLLECTIBLES_NEW_DOT_TAG))
+                            NewDot(Modifier.align(Alignment.TopEnd))
                         }
                     }
                     FitLabel(stringResource(item.label).uppercase(), color)

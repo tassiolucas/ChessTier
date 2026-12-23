@@ -9,7 +9,7 @@
     <string name="chest_overline">Baú</string>
     <string name="chest_title_workout">Treino de hoje fechado!</string>
     <string name="chest_title_stars">Três estrelas!</string>
-    <string name="chest_title_exam">Prova vencida!</string>
+    <string name="chest_title_exam">Desafio vencido!</string>
     <string name="chest_rarity_common">Comum</string>
     <string name="chest_rarity_rare">Raro</string>
     <string name="chest_rarity_epic">Épico</string>
@@ -22,7 +22,7 @@
     <string name="chest_kind_line">Fala rara de %1$s</string>
     <string name="chest_collection_title">Do baú</string>
     <string name="chest_collection_count">%1$d de %2$d</string>
-    <string name="chest_collection_empty">Feche o Treino de hoje, tire 3 estrelas numa lição ou vença a prova do andar para abrir um baú. Os itens são só para enfeitar: não dão vantagem no jogo.</string>
+    <string name="chest_collection_empty">Feche o Treino de hoje, tire 3 estrelas numa lição ou vença o desafio do andar para abrir um baú. Os itens são só para enfeitar: não dão vantagem no jogo.</string>
     <string name="nav_collectibles_new">Colecionáveis, tem item novo</string>
 
     <string name="nav_back">Voltar</string>
