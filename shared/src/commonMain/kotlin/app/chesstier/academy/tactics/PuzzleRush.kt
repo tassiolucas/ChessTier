@@ -34,8 +34,6 @@ class PuzzleRush(
     var combo: Combo = Combo(); private set
 
     private val queue = ArrayDeque(positions)
-    private val actions = mutableListOf<String>()
-    private var replaying = false
     private var ended: RushEnd? = null
     private var puzzle: PuzzleSession? = null
 
@@ -49,12 +47,12 @@ class PuzzleRush(
     /** Why the run ended, null while it goes on. Does not look at the clock: use [poll] for that. */
     val end: RushEnd? get() = ended
 
-    /** Looks at lives, clock and puzzles and latches the first reason to end; the clock is not read while a snapshot is replayed. */
+    /** Looks at lives, clock and puzzles and latches the first reason to end. */
     fun poll(): RushEnd? {
         if (ended == null) {
             ended = when {
                 livesLeft <= 0 -> RushEnd.LIVES
-                !replaying && remainingMs <= 0L -> RushEnd.TIME
+                remainingMs <= 0L -> RushEnd.TIME
                 puzzle == null -> RushEnd.EMPTY
                 else -> null
             }
@@ -70,12 +68,11 @@ class PuzzleRush(
         val best = session.expectedMove()
         val result = session.attempt(move)
         if (result == PuzzleAttempt.Illegal) return result
-        actions += "m" + move.uci()
         when {
             result == PuzzleAttempt.Wrong -> {
                 livesLeft--
                 combo = combo.miss()
-                if (!replaying && best != null) onMiss(fen, best.uci(), themesById[session.puzzle.id].orEmpty())
+                if (best != null) onMiss(fen, best.uci(), themesById[session.puzzle.id].orEmpty())
                 serve()
             }
             (result as? PuzzleAttempt.Correct)?.solved == true -> {
@@ -99,27 +96,9 @@ class PuzzleRush(
         }
     }
 
-    /** The run as one string that survives a configuration change: start time, puzzle ids and the moves played. */
-    val snapshot: String get() = listOf(startedAt, positions.joinToString(",") { it.id }, actions.joinToString(",")).joinToString("|")
-
-    private fun replay(log: String) {
-        replaying = true
-        try { log.split(',').filter { it.startsWith("m") }.forEach { step -> Move.fromUci(step.substring(1))?.let { attempt(it) } } } finally { replaying = false }
-        poll()
-    }
-
     companion object {
         const val DURATION_MS = 180_000L
         const val LIVES = 3
-        /** Rebuilds a run from [PuzzleRush.snapshot] over [pool]; null when the text is unreadable or a puzzle is gone, so the caller starts fresh. The clock is the original one. */
-        fun restore(snapshot: String, pool: List<LessonPosition>, clock: () -> Long, onMiss: (String, String, Set<String>) -> Unit = { _, _, _ -> }): PuzzleRush? {
-            val parts = snapshot.split('|')
-            if (parts.size != 3) return null
-            val byId = pool.associateBy { it.id }
-            val positions = parts[1].split(',').filter { it.isNotEmpty() }.map { byId[it] ?: return null }
-            if (positions.isEmpty()) return null
-            return PuzzleRush(positions, clock, startedAt = parts[0].toLongOrNull() ?: return null, onMiss = onMiss).also { it.replay(parts[2]) }
-        }
     }
 }
 

@@ -5,7 +5,6 @@ import app.chesstier.puzzle.LessonPosition
 import app.chesstier.puzzle.PuzzleAttempt
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -76,31 +75,6 @@ class PuzzleRushTest {
         repeat(3) { r.attempt(wrong) }
         now += 400_000
         assertEquals(RushEnd.LIVES, r.poll())
-    }
-
-    @Test fun aRestoredRunKeepsScoreLivesPuzzleAndTheOriginalClock() {
-        val pool = (1..6).map { pos("p$it") }
-        val r = PuzzleRush(pool, { now })
-        r.attempt(right); r.attempt(right); r.attempt(wrong)
-        now += 60_000
-        val back = assertNotNull(PuzzleRush.restore(r.snapshot, pool, { now }))
-        assertEquals(r.score, back.score); assertEquals(r.livesLeft, back.livesLeft); assertEquals(r.current?.puzzle?.id, back.current?.puzzle?.id)
-        assertEquals(120_000L, back.remainingMs, "o relógio não reinicia")
-        back.attempt(right); assertEquals(r.score + 10, back.score)
-    }
-
-    @Test fun aRestoredRunThatTimedOutWhileAwayIsOverWithItsScore() {
-        val pool = (1..6).map { pos("p$it") }
-        val r = PuzzleRush(pool, { now }); r.attempt(right)
-        now += 200_000
-        val back = assertNotNull(PuzzleRush.restore(r.snapshot, pool, { now }))
-        assertEquals(10, back.score); assertEquals(RushEnd.TIME, back.poll())
-    }
-
-    @Test fun anUnreadableOrStaleSnapshotRestoresNothing() {
-        val pool = (1..3).map { pos("p$it") }
-        assertNull(PuzzleRush.restore("lixo", pool, { now }))
-        assertNull(PuzzleRush.restore(PuzzleRush(pool, { now }).snapshot, emptyList(), { now }))
     }
 
     @Test fun pointsAreTenPlusFivePerStreakUpToTwentyFive() {

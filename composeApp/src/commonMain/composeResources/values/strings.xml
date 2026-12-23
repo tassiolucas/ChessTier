@@ -1009,4 +1009,27 @@
     <string name="today_done_freeze">Você ganhou um congelar: ele perdoa 1 dia perdido. Guardados: %1$d</string>
     <string name="today_done_back">Voltar à Início</string>
     <string name="today_review_continue">Continuar o treino</string>
+    <!-- Corrida de puzzles (AC-TRE-31 a 33) -->
+    <string name="academy_rush_title">Corrida de puzzles</string>
+    <string name="academy_rush_card_body">3 minutos, 3 vidas, puzzles cada vez mais difíceis.</string>
+    <string name="academy_rush_rules">Resolva o máximo de puzzles em 3 minutos. Você tem 3 vidas: um lance errado tira uma e passa para o próximo. Os puzzles começam mais fáceis e vão ficando mais difíceis.</string>
+    <string name="academy_rush_best">Recorde: %1$d</string>
+    <string name="academy_rush_best_none">Sem recorde ainda</string>
+    <string name="academy_rush_start">Começar</string>
+    <string name="academy_rush_loading">Preparando os puzzles…</string>
+    <string name="academy_rush_time_cd">Tempo restante: %1$d minutos e %2$d segundos</string>
+    <string name="academy_rush_lives_cd">%1$d vidas restantes</string>
+    <string name="academy_rush_score">%1$d pts</string>
+    <string name="academy_rush_prompt">Sua vez. Ache o melhor lance.</string>
+    <string name="academy_rush_right">Certo! +%1$d</string>
+    <string name="academy_rush_wrong">Errou! −1 vida</string>
+    <string name="academy_rush_over_time">Acabou o tempo</string>
+    <string name="academy_rush_over_lives">Acabaram as vidas</string>
+    <string name="academy_rush_over_empty">Você resolveu todos os puzzles da faixa</string>
+    <string name="academy_rush_final">%1$d pontos</string>
+    <string name="academy_rush_solved">%1$d puzzles resolvidos</string>
+    <string name="academy_rush_new_record">Novo recorde!</string>
+    <string name="academy_rush_again">Jogar de novo</string>
+    <string name="academy_rush_back">Voltar</string>
+    <string name="academy_rush_empty">Não há puzzles para a sua faixa agora.</string>
 </resources>

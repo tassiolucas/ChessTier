@@ -60,6 +60,14 @@ class TacticsPool(
         }
     }
 
+    /** The puzzles of a Corrida de puzzles (AC-TRE-31) for a player at [level]: the band of the level, climbing, rows read by offset. */
+    suspend fun rush(level: Int, solved: Set<String>, seed: Int, onProgress: LoadProgress = { _, _ -> }): List<LessonPosition> = lock.withLock {
+        withContext(dispatcher) {
+            val loaded = indexed(onProgress) ?: return@withContext emptyList()
+            read(app.chesstier.academy.tactics.RushLadder.order(loaded.entries, level, solved, app.chesstier.academy.tactics.RushLadder.SIZE, seed, { it.rating }, { it.id }), onProgress)
+        }
+    }
+
     private suspend fun indexed(onProgress: LoadProgress): TacticsIndex? {
         onProgress(0, 2)
         return (index ?: readIndex()?.also { index = it }).also { onProgress(1, 2) }

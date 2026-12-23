@@ -110,6 +110,8 @@ class HomeHubActions(
     val onStartFreePlay: () -> Unit = {},
     /** Abre o Treino de hoje (#951, AC-TRE-19). */
     val onToday: () -> Unit = {},
+    /** Abre a Corrida de puzzles (AC-TRE-33). */
+    val onRush: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -163,7 +165,7 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
                     ReviewAvailability.UNAVAILABLE -> { cleanNotice = false; unavailableNotice = true }
                 }
             },
-            onToday = actions.onToday,
+            onToday = actions.onToday, onRush = actions.onRush,
         )
     }
     val onRetry: () -> Unit = {
@@ -176,11 +178,11 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel)
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel, rushBest = facade.rushRecord.best)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null, rushBest: Int? = null) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -196,6 +198,8 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
         PlayButtons(state, actions)
+        // AC-TRE-33: a Corrida de puzzles tem entrada na Início, com o recorde.
+        if (rushBest != null) RushCard(rushBest, actions.onRush)
         if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
     }
 }

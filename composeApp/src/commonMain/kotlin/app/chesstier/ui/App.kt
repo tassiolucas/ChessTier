@@ -297,6 +297,7 @@ fun ChessTierApp(
                                     onStartFreePlay = { freeTab = freeTab.openNew(); stack = stack.selectTab(Destination.FreePlay) }, // AC-JOG-17: preparação de partida nova
                                     onTrainings = { stack = stack.push(Destination.LessonReview) },
                                     onToday = { stack = stack.push(Destination.TodayWorkout) },
+                                    onRush = { stack = stack.push(Destination.AcademyTacticsPlay("rush")) },
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
@@ -612,7 +613,8 @@ fun ChessTierApp(
                                 )
                             }
                             is Destination.AcademyTacticsPlay -> FullScreenFrame(onBack = { stack = stack.pop() }) {
-                                app.chesstier.ui.academy.tactics.TacticsPlayScreen(facade, destination.mode, onBack = { stack = stack.pop() })
+                                if (destination.mode == "rush") app.chesstier.ui.academy.tactics.PuzzleRushScreen(facade, onBack = { stack = stack.pop() })
+                                else app.chesstier.ui.academy.tactics.TacticsPlayScreen(facade, destination.mode, onBack = { stack = stack.pop() })
                             }
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }
                         }

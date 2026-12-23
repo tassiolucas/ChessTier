@@ -68,6 +68,8 @@ fun TacticsHubContent(
     onTheme: (String) -> Unit,
     onCycle: () -> Unit,
     modifier: Modifier = Modifier,
+    rushBest: Int = 0,
+    onRush: (() -> Unit)? = null,
 ) {
     val band = TutorBands.forElo(rating)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -84,6 +86,8 @@ fun TacticsHubContent(
                 DsButton(stringResource(Res.string.academy_tactics_daily), onDaily, primary = true)
             }
         }
+        // AC-TRE-33: a Corrida de puzzles tem entrada em Academia > Táticas, com o recorde.
+        if (onRush != null) app.chesstier.ui.home.RushCard(rushBest, onRush, Modifier.testTag(RUSH_ENTRY_TAG))
         GroupFilter(group, onGroup)
         Text(
             when (group) {
@@ -138,6 +142,9 @@ private fun GroupFilter(selected: TacticsGroup, onSelect: (TacticsGroup) -> Unit
         }
     }
 }
+
+/** Test tag of the Corrida de puzzles shortcut of the hub. */
+const val RUSH_ENTRY_TAG = "tactics-rush-entry"
 
 /** Test tag of the row of level squares of a theme card. */
 const val LEVEL_SQUARES_TAG = "tactics-level-squares"
@@ -196,5 +203,7 @@ fun TacticsHubScreen(facade: app.chesstier.TrainingFacade, onPlay: (String) -> U
         onDaily = { onPlay("daily") },
         onTheme = { onPlay("theme:$it") },
         onCycle = { onPlay("cycle") },
+        rushBest = facade.rushRecord.best,
+        onRush = { onPlay("rush") },
     )
 }

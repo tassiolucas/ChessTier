@@ -291,7 +291,7 @@
   - Os puzzles saem da faixa do nível em táticas da pessoa (de 250 abaixo a 450 acima), sem repetir os já resolvidos, em ordem crescente de rating: cada um é mais difícil ou igual ao anterior.
   - Pontuação: 10 pontos por puzzle resolvido, mais 5 por cada acerto seguido antes dele (até +25); errar zera a sequência.
   - Depois do fim do tempo, da última vida ou do último puzzle, nenhum lance conta.
-  - Sobreviver a girar a tela ou trocar fonte/tema: a corrida continua do mesmo ponto e o relógio não reinicia.
+  - Girar a tela ou trocar fonte/tema não reinicia a corrida: ela continua do mesmo ponto e o relógio segue o mesmo.
 - **Prova:** unit (`RushLadderTest`, `PuzzleRushTest`) e teste de tela (`PuzzleRushScreenshotTest`).
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #978
