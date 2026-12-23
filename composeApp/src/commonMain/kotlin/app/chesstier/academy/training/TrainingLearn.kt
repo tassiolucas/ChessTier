@@ -1,6 +1,9 @@
 package app.chesstier.academy.training
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -88,7 +92,13 @@ internal fun LearnedCard(learned: Learned, white: Boolean, onAnswer: (Int) -> Un
             Overline(stringResource(if (white) Res.string.academy_learn_quiz_white else Res.string.academy_learn_quiz_black))
             quiz.options.forEachIndexed { i, text ->
                 val cd = stringResource(Res.string.academy_learn_quiz_option_cd, i + 1, text)
-                TrainingButton(text, { onAnswer(i) }, Modifier.fillMaxWidth().testTag("quiz-option-$i").semantics { contentDescription = cd })
+                // A plan is a sentence: the option wraps (a one-line button would cut it) and keeps a 48dp touch target.
+                Box(
+                    Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).background(ChessTier.colors.bubble).border(2.dp, ChessTier.colors.ink)
+                        .clickable(role = Role.Button) { onAnswer(i) }.padding(horizontal = 12.dp, vertical = 10.dp)
+                        .testTag("quiz-option-$i").semantics { contentDescription = cd },
+                    contentAlignment = Alignment.CenterStart,
+                ) { BodyText(text, size = 15, modifier = Modifier.clearAndSetSemantics {}) }
             }
         } else if (quiz != null) {
             Divider()

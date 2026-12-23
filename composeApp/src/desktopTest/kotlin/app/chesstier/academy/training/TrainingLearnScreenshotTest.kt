@@ -77,11 +77,12 @@ class TrainingLearnScreenshotTest {
     @Test fun `AC-ACA-21 guided shows only the arrow before the move and the why in one line after it`() = runScreenTest {
         val flow = flowOf(pack({ null }, { LONG_WHY })).also { it.start(); while (it.settling != null) it.settled() }
         val refresh = host(flow)
-        onNodeWithTag("learned-card").assertDoesNotExist()
-        onNodeWithText(LONG_WHY).assertDoesNotExist()
-        flow.playStep(0); refresh(); waitForIdle()
         val line = WhyLine.of(LONG_WHY)
         assertTrue(line.truncated)
+        onNodeWithTag("learned-card").assertDoesNotExist()
+        onNodeWithText(LONG_WHY).assertDoesNotExist()
+        onNodeWithText(line.text).assertDoesNotExist() // nothing of the why before the move, not even the one-line version
+        flow.playStep(0); refresh(); waitForIdle()
         onNodeWithTag("learned-why").performScrollTo().assertIsDisplayed().assertTextEquals(line.text)
         onNodeWithTag("see-more").performScrollTo().assertIsDisplayed()
     }

@@ -171,7 +171,7 @@
   - Os lances citados são legais, do lado certo e típicos da linha da ficha.
   - O texto novo não corta nem estoura a caixa (retrato, paisagem e fonte 1,3).
   - (#809) ESTRUTURA diz que peões nascem e o que a estrutura pede; ARMADILHAS dizem porque funcionam e o que acontece com quem cai; ficha sem armadilha diz porque e o que vigiar; termos (diagonal grande, ala da dama, fianqueto, coluna aberta…) vêm explicados entre parênteses.
-  - (#809) A introdução "Como funciona" em paisagem com fonte 1,3 deixa pelo menos 6 linhas visíveis na área de rolagem.
+  - (#809) A introdução "Como funciona" em paisagem com fonte 1,3 deixa pelo menos 6 linhas visíveis na área de rolagem. (Substituído em 2026-12-23 pelo AC-ACA-25: a folha passa a ter 3 linhas e o texto longo vai para a Ajuda.)
 - **Prova:** print (ficha em retrato, paisagem e fonte 1,3) e unit.
 - **Roteiro:** unit (FichaPlansDidacticTest) e desktop-print
 - **Issue/PR:** #801, #809
@@ -195,7 +195,7 @@
 - **Prova:** unit (`WhyLineTest`, `TrainingFlowWhyAfterMoveTest`), teste de tela e print (retrato, paisagem e fonte 1,3).
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #979
-- **Status conhecido:** pedido novo.
+- **Status conhecido:** implementado no PR do #979 (aguarda QA e CI). Os pacotes atuais têm quase todos até 6 lances da pessoa, então o corte em capítulos só aparece em 3 das 48 aberturas (semi-eslava, gambito Evans, Nimzo-Índia Rubinstein); linhas mais longas são conteúdo a escrever, fora do #979.
 
 ### AC-ACA-22: pergunta de 3 opções antes de revelar o plano, valendo XP e combo
 - **Pedido:** "antes de revelar o plano, pergunta rápida de 3 opções ('qual o plano das brancas aqui?') valendo XP e combo (opções geradas dos campos plan/tags do pacote, sem inventar conteúdo: as erradas vêm de planos de outras linhas)" (Tássio, 2026-12-23, #979)

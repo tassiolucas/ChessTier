@@ -219,7 +219,7 @@
 - **Pedido:** "XP por ação: lance certo em lição/treino, lição vencida, estrela, Treino de hoje concluído, puzzle, partida no Jogo livre (vitória vale mais), ofensiva mantida" (Tássio, 2026-12-19)
 - **Critério:**
   - Cada ação rende XP fixo: lance certo em lição ou treino 2, estrela 5, puzzle resolvido 15, lição vencida 30, Treino de hoje concluído 50, ofensiva mantida (meta do dia que estende a ofensiva) 10, partida no Jogo livre: vitória 40, empate 20, derrota 10.
-  - Lance errado não rende XP. Dev Mode não rende XP.
+  - Pergunta do plano no treino da Academia, resposta certa: 5 (AC-ACA-22). Lance errado não rende XP. Dev Mode não rende XP.
   - Cada ação rende uma vez só por ocorrência (o mesmo passo não paga duas vezes).
   - Refazer lição já concluída não paga lance certo nem puzzle: só rende XP quando MELHORA as estrelas (5 por estrela a mais, a diferença), uma vez por ocorrência (QA #967: anti-farm).
 - **Prova:** unit (tabela de valores e cada gancho: lição, treino, puzzle, estrela, Treino de hoje, partida livre).
@@ -245,7 +245,7 @@
 - **Prova:** unit (sobe e quebra, tom sobe e tem teto, WAV válido), teste de tela do indicador e print; a vibração e o som só o aparelho prova.
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #963
-- **Status conhecido:** pedido novo. Ligado à lição de puzzles (tela da lição) e ao fluxo do treino da Academia (estado `combo` do `TrainingFlow` pronto; indicador na tela do treino ainda não). Vibração vem de `LocalHapticFeedback` (sem `expect/actual` próprio); vale conferir no aparelho que o toque é perceptível.
+- **Status conhecido:** pedido novo. Ligado à lição de puzzles (tela da lição) e ao fluxo do treino da Academia (estado `combo` do `TrainingFlow` pronto; indicador na tela do treino entrou no #979). Vibração vem de `LocalHapticFeedback` (sem `expect/actual` próprio); vale conferir no aparelho que o toque é perceptível.
 
 ### AC-TRE-27: lance brilhante
 - **Pedido:** "Lance brilhante (o melhor lance quando era difícil) com destaque curto." (Tássio, 2026-12-19, engajamento fase 1, #963)
