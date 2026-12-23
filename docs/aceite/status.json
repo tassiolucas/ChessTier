@@ -1361,6 +1361,24 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: EngagementFacadeTest cobre os 2 passos e a meta; falta QA no aparelho."
   },
+  "AC-TRE-31": {
+    "issue": "#978",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
+  "AC-TRE-32": {
+    "issue": "#978",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
+  "AC-TRE-33": {
+    "issue": "#978",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
   "AC-AUL-47": {
     "issue": "#968",
     "roteiro": "unit e desktop-print",
