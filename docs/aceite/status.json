@@ -119,6 +119,36 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: DailyPuzzleEloTest vermelho sem a correção, verde com ela; falta QA no aparelho."
   },
+  "AC-ACA-21": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
+  "AC-ACA-22": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
+  "AC-ACA-23": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
+  "AC-ACA-24": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
+  "AC-ACA-25": {
+    "issue": "#979",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: item novo, em implementação."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
