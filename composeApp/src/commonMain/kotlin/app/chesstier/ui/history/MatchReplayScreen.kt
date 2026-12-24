@@ -1,9 +1,7 @@
 package app.chesstier.ui.history
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -16,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -37,7 +34,7 @@ import app.chesstier.review.ReviewAvailability
 import app.chesstier.ui.BoardColumn
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.FullScreenFrame
+import app.chesstier.academy.training.BodyText
 import app.chesstier.ui.hairline
 import app.chesstier.ui.kit.DsButton
 import app.chesstier.ui.kit.MoveBar
@@ -56,10 +53,13 @@ fun MatchReplayScreen(facade: TrainingFacade, recordId: String, onBack: () -> Un
     val games by facade.recentGames.collectAsState()
     val record = games.firstOrNull { it.id == recordId }
     val entry = remember(record) { record?.let(MatchHistory::entryOf) }
-    FullScreenFrame(onBack) {
+    run {
         if (record == null || entry == null) {
-            Text(stringResource(Res.string.replay_missing), Modifier.padding(16.dp).testTag("replay-missing"), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
-            return@FullScreenFrame
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                ScreenTop(stringResource(Res.string.replay_header), stringResource(Res.string.history_title), onBack)
+                BodyText(stringResource(Res.string.replay_missing), Modifier.testTag("replay-missing"), color = ChessTier.colors.support)
+            }
+            return@run
         }
         val replay = remember(record) { MatchReplay.of(record) }
         // The engine net may land (or "Tentar de novo" run) while the screen is open: the availability is read again then.
@@ -73,6 +73,7 @@ fun MatchReplayScreen(facade: TrainingFacade, recordId: String, onBack: () -> Un
             entry, replay, review,
             onReview = { onReview(record) },
             onRetry = { scope.launch { facade.retryReviewAnalysis(record); retried++ } },
+            onBack = onBack,
         )
     }
 }
@@ -82,20 +83,16 @@ fun MatchReplayContent(
     entry: MatchEntry, replay: MatchReplay?, review: ReplayReviewState, onReview: () -> Unit, onRetry: () -> Unit,
     /** Test hook: the ply the screen opens on; null = the final position. */
     startPly: Int? = null,
+    onBack: () -> Unit = {},
 ) {
     val colors = ChessTier.colors
     var ply by rememberSaveable(entry.id) { mutableStateOf(startPly ?: replay?.plies ?: 0) }
-    // Padding on every side, as the tactics screens: in landscape the back arrow goes to the side and nothing else keeps the board off the top edge.
-    BoardColumn(Modifier.padding(16.dp).testTag("match-replay")) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutcomeSquare(entry.outcome)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(matchTitle(entry), style = ChessTier.type.action.copy(fontSize = 20.sp, color = colors.ink))
-                Text(matchDetail(entry), style = ChessTier.type.speech.copy(fontSize = 15.sp, lineHeight = 20.sp, color = colors.support))
-            }
-        }
+    // Header as the Academy screens (6e): arrow and plate on one line, title and result line below; the board and controls follow.
+    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp).testTag("match-replay")) {
+        ScreenTop(stringResource(Res.string.replay_header), matchTitle(entry), onBack, bottom = 0.dp)
+        BodyText(matchDetail(entry), size = 16, color = colors.support)
         if (replay == null) {
-            Text(stringResource(Res.string.replay_unavailable), style = ChessTier.type.speech.copy(color = colors.support), modifier = Modifier.testTag("replay-unavailable"))
+            BodyText(stringResource(Res.string.replay_unavailable), Modifier.testTag("replay-unavailable"), color = colors.support)
         } else {
             val position = positionLabel(ply, replay.plies)
             val boardLabel = stringResource(Res.string.replay_board_a11y, position)
@@ -130,9 +127,9 @@ private fun ReviewEntry(review: ReplayReviewState, onReview: () -> Unit, onRetry
     val colors = ChessTier.colors
     when (review.availability) {
         ReviewAvailability.MOMENTS -> {
-            if (review.moments > 0) Text(
+            if (review.moments > 0) BodyText(
                 if (review.moments == 1) stringResource(Res.string.replay_review_count_one) else stringResource(Res.string.replay_review_count_many, review.moments),
-                style = ChessTier.type.speech.copy(color = colors.support, fontSize = 15.sp, lineHeight = 20.sp),
+                size = 15, color = colors.support,
             )
             DsButton(
                 stringResource(if (review.withTutor) Res.string.replay_review else Res.string.replay_review_free), onReview,

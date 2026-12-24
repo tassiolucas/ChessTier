@@ -25,7 +25,6 @@ import app.chesstier.platform.isoTimestamp
 import app.chesstier.review.ReviewAvailability
 import app.chesstier.runScreenTest
 import app.chesstier.ui.ChessTierTheme
-import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.history.MatchHistoryContent
 import app.chesstier.ui.history.MatchReplayContent
@@ -62,8 +61,8 @@ class MatchHistoryScreenTest {
     @Test fun acPar06AnEmptyHistoryInvitesToPlay() = runScreenTest {
         var played = 0
         setContent { ChessTierTheme(night = false) { PaperBackground { MatchHistoryContent(state(records = emptyList()), {}, {}, { played++ }) } } }
-        onNodeWithText("Histórico").assertExists()
-        onNodeWithText("Nenhuma partida terminada ainda").assertExists()
+        onNodeWithText("Revisar partidas").assertExists()
+        onNodeWithText("Jogue uma partida até o fim e ela fica guardada aqui.").assertExists()
         assertEquals(0, onAllNodesWithTag("history-stats").fetchSemanticsNodes().size)
         onNodeWithText("Iniciar Jogo Livre").performClick()
         assertEquals(1, played)
@@ -71,9 +70,9 @@ class MatchHistoryScreenTest {
 
     @Test fun acPar06GamesComeByDayWithResultOpponentAndTheNumbersOfTheHeader() = runScreenTest {
         setContent { ChessTierTheme(night = false) { PaperBackground { MatchHistoryContent(state(), {}, {}, {}) } } }
-        onNodeWithText("4 PARTIDAS").assertExists()
-        onNodeWithText("APROVEITAMENTO 63%").assertExists() // 2 wins and a draw in 4 games: 2,5 of 4
-        onNodeWithText("Vitórias").assertExists(); onNodeWithText("Empate").assertExists(); onNodeWithText("Derrota").assertExists() // one game reads in the singular
+        onNodeWithText("4 partidas", substring = true).assertExists()
+        onNodeWithText("aproveitamento de 63%", substring = true).assertExists() // 2 wins and a draw in 4 games: 2,5 of 4
+        onNodeWithText("VITÓRIAS").assertExists(); onNodeWithText("EMPATE").assertExists(); onNodeWithText("DERROTA").assertExists() // one game reads in the singular
         listOf("HOJE", "ONTEM", "15/12").forEach { onNodeWithText(it).assertExists() }
         onNodeWithText("Lição 13 · Raffi").assertExists()
         onNodeWithText("Desafio da Sarah").assertExists()
@@ -94,7 +93,7 @@ class MatchHistoryScreenTest {
         waitForIdle()
         assertEquals(1, onAllNodesWithTag("history-row-loss-old").fetchSemanticsNodes().size)
         listOf("win-today", "draw-today", "win-yesterday").forEach { assertEquals(0, onAllNodesWithTag("history-row-$it").fetchSemanticsNodes().size, it) }
-        onNodeWithText("4 PARTIDAS").assertExists() // the numbers of the header are of every game, not of the filter
+        onNodeWithText("4 partidas", substring = true).assertExists() // the numbers of the header are of every game, not of the filter
         onNodeWithTag("history-filter-all").performScrollTo().performClick()
         waitForIdle()
         assertEquals(1, onAllNodesWithTag("history-row-win-today").fetchSemanticsNodes().size)
@@ -109,15 +108,16 @@ class MatchHistoryScreenTest {
 
     @Test fun acPar06TheHomeShowsTheHistoryOnlyAfterTheFirstGame() = runScreenTest {
         var opened = 0
-        val home = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 300), JourneyProgress(), null, LessonProgress())
+        var last by mutableStateOf<GameRecord?>(null)
+        fun home() = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 300), JourneyProgress(), last, LessonProgress())
         val actions = HomeHubActions({}, {}, {}, {}, onHistory = { opened++ })
         var stats by mutableStateOf<MatchStats?>(null)
-        setContent { ChessTierTheme(night = false) { PaperBackground { HomeHubContent(home, actions, history = stats) } } }
+        setContent { ChessTierTheme(night = false) { PaperBackground { HomeHubContent(home(), actions, history = stats) } } }
         assertEquals(0, onAllNodesWithTag("home-history").fetchSemanticsNodes().size, "no row before the first finished game")
-        stats = state().stats
+        stats = state().stats; last = games.first()
         waitForIdle()
-        onNodeWithText("Histórico de partidas").assertExists()
-        onNodeWithText("4 partidas · 63% de aproveitamento").assertExists()
+        assertEquals(1, onAllNodesWithText("Revisar partidas").fetchSemanticsNodes().size, "one row, as in the Penpot (5d)")
+        onNodeWithText("Última: vitória contra Raffi · 4 lances").assertExists()
         onNodeWithTag("home-history").performScrollTo().performClick()
         assertEquals(1, opened)
     }
@@ -126,9 +126,7 @@ class MatchHistoryScreenTest {
 
     private fun ReplayOf(record: GameRecord, review: ReplayReviewState, onReview: () -> Unit = {}, onRetry: () -> Unit = {}, startPly: Int? = null): @androidx.compose.runtime.Composable () -> Unit = {
         ChessTierTheme(night = false) {
-            FullScreenFrame(onBack = {}) {
-                MatchReplayContent(assertNotNull(MatchHistory.entryOf(record)), MatchReplay.of(record), review, onReview, onRetry, startPly)
-            }
+            MatchReplayContent(assertNotNull(MatchHistory.entryOf(record)), MatchReplay.of(record), review, onReview, onRetry, startPly)
         }
     }
 

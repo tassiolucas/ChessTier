@@ -14,8 +14,8 @@ Aprovação: pendente: fabrica/reports/aprovacoes.json não existe neste reposit
 | Início (`home`) | `home` | primeira abertura, com progresso, nível e XP ao lado do Elo | docs/screenshots/961-xp-nivel/inicio-depois-360x800-dia.png | #548, #961 |
 | Treino de hoje (sessão em passos e conclusão) (`today-workout`) | `today` | sessão (passos), concluído | docs/screenshots/951-treino-de-hoje/sessao-passo-2-360x800-dia.png | #951 |
 | Meu progresso (`progress`) | `progress` | sem progresso, com progresso | docs/design/60-progresso/progresso-day.png | #60 |
-| Histórico de partidas (`match-history`) | `history` | sem partidas, com partidas | composeApp/src/desktopTest/goldens/prints/match-history/com-partidas-retrato.png | AC-PAR-06 |
-| Partida do histórico, lance a lance (`match-replay`) | Histórico de partidas > tocar numa partida (precisa de uma partida salva) (manual) | - | composeApp/src/desktopTest/goldens/prints/match-replay/partida-retrato.png | AC-PAR-07 |
+| Revisar partidas (`match-history`) | `history` | sem partidas, com partidas | composeApp/src/desktopTest/goldens/prints/match-history/com-partidas-retrato.png | AC-PAR-06 |
+| Partida lance a lance (Revisar partidas) (`match-replay`) | Revisar partidas > tocar numa partida (precisa de uma partida salva) (manual) | - | composeApp/src/desktopTest/goldens/prints/match-replay/partida-retrato.png | AC-PAR-07 |
 | Escolha do tabuleiro (`board-picker`) | Início > menu de configurações > Tabuleiro (manual) | - | a anexar | #346 |
 | Ajuda e documentação (`help`) | `help` | começo, fim da rolagem | docs/design/695-ajuda/ajuda-retrato-dia.png | #695 |
 

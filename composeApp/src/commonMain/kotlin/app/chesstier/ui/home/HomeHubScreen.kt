@@ -87,9 +87,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import app.chesstier.resources.home_tier_elo
 import app.chesstier.resources.home_hidden_name
-import app.chesstier.resources.home_history_many
-import app.chesstier.resources.home_history_one
-import app.chesstier.resources.home_history_title
 import app.chesstier.resources.home_hidden_portrait
 import app.chesstier.resources.home_stop_progress
 import app.chesstier.resources.home_trainings_subtitle
@@ -370,7 +367,9 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: 
             LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
         }
         state.lastGame?.let { last ->
-            LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
+            // Penpot 5d: one "Revisar partidas" row. Once a game is finished it opens the list of games (AC-PAR-06, AC-LAY-01); before that, the review of the last one.
+            if (history != null) Box(Modifier.testTag("home-history")) { LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onHistory) }
+            else LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
             if (analysisUnavailable) {
                 Text(
                     stringResource(Res.string.review_analysis_unavailable),
@@ -392,12 +391,6 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: 
                     modifier = Modifier.padding(top = 8.dp).testTag("review-clean-game"),
                 )
             }
-        }
-        // AC-PAR-06: every finished game, one tap from Início.
-        history?.let { stats ->
-            val subtitle = if (stats.total == 1) stringResource(Res.string.home_history_one, stats.scorePercent)
-            else stringResource(Res.string.home_history_many, stats.total, stats.scorePercent)
-            Box(Modifier.testTag("home-history")) { LinkRow(stringResource(Res.string.home_history_title), subtitle, actions.onHistory) }
         }
         // Missions row stays hidden: there is no missions domain yet.
     }
@@ -421,8 +414,9 @@ private fun reviewSubtitle(last: LastGame): String {
     }
 }
 
+/** Row of the Início link list (5d); also the rows of the games list (AC-LAY-01). */
 @Composable
-private fun LinkRow(title: String, subtitle: String, onClick: (() -> Unit)?) {
+internal fun LinkRow(title: String, subtitle: String, onClick: (() -> Unit)?) {
     val colors = ChessTier.colors
     Column {
         Row(

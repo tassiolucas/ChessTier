@@ -101,14 +101,14 @@
   },
   {
    "id": "match-history",
-   "nome": "Histórico de partidas",
+   "nome": "Revisar partidas",
    "aba": "Início",
    "dev": "history",
    "passos": [
-    "Início > Histórico de partidas (a linha aparece depois da primeira partida salva)"
+    "Início > Revisar partidas (depois da primeira partida salva a linha abre a lista)"
    ],
    "expect": [
-    "Histórico"
+    "Revisar partidas"
    ],
    "estados": [
     "sem partidas",
@@ -121,11 +121,11 @@
   },
   {
    "id": "match-replay",
-   "nome": "Partida do histórico, lance a lance",
+   "nome": "Partida lance a lance (Revisar partidas)",
    "aba": "Início",
    "dev": null,
    "passos": [
-    "Histórico de partidas > tocar numa partida (precisa de uma partida salva)"
+    "Revisar partidas > tocar numa partida (precisa de uma partida salva)"
    ],
    "expect": [],
    "estados": [],

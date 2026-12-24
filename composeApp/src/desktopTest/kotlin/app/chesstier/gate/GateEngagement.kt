@@ -9,7 +9,6 @@ import app.chesstier.history.MatchReplay
 import app.chesstier.platform.epochMillisOfIso
 import app.chesstier.platform.isoTimestamp
 import app.chesstier.review.ReviewAvailability
-import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.history.MatchHistoryContent
 import app.chesstier.ui.history.MatchReplayContent
 import app.chesstier.ui.history.ReplayReviewState
@@ -40,12 +39,10 @@ internal object GateEngagement {
     )
 
     @Composable
-    fun History() = FullScreenFrame(onBack = {}) {
-        MatchHistoryContent(MatchHistory.of(games, MatchFilter.ALL, today, utc), onFilter = {}, onOpen = {}, onPlay = {})
-    }
+    fun History() = MatchHistoryContent(MatchHistory.of(games, MatchFilter.ALL, today, utc), onFilter = {}, onOpen = {}, onPlay = {})
 
     @Composable
-    fun Replay() = FullScreenFrame(onBack = {}) {
+    fun Replay() {
         val record = games.first()
         MatchReplayContent(
             checkNotNull(MatchHistory.entryOf(record)), MatchReplay.of(record),
