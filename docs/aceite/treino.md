@@ -310,7 +310,7 @@
 
 ### AC-TRE-33: entrada pela Início e por Academia > Táticas
 - **Pedido:** "entrada pela Início e pela Academia > Táticas" (Tássio, 2026-12-23, #978)
-- **Critério:** a Início tem um cartão "Corrida de puzzles" com o recorde e a tela Academia > Táticas tem o mesmo atalho; os dois abrem a mesma corrida e voltar leva à tela de origem.
+- **Critério:** a Início tem uma linha "Corrida de puzzles" (a `LinkRow` dos outros atalhos) e a tela Academia > Táticas tem o cartão largo do Ciclo com o mesmo atalho (o recorde aparece na faixa da intro, AC-LAY-18); os dois abrem a mesma corrida e voltar leva à tela de origem.
 - **Prova:** teste de tela e print.
 - **Roteiro:** desktop-print
 - **Issue/PR:** #978

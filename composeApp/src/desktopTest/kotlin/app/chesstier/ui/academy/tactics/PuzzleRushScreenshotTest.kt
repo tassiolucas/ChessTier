@@ -20,8 +20,6 @@ import app.chesstier.runScreenTest
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalReduceMotion
 import app.chesstier.ui.PaperBackground
-import app.chesstier.ui.home.RUSH_CARD_TAG
-import app.chesstier.ui.home.RushCard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -57,7 +55,7 @@ class PuzzleRushScreenshotTest {
 
     @Test fun `AC-TRE-31 the intro states the rules and the record and starts a three minute run`() = runScreenTest {
         host()
-        onNodeWithTag(RUSH_BEST_TAG).assertTextEquals("SEM RECORDE AINDA")
+        onNodeWithTag(RUSH_BEST_TAG).assertTextEquals("—")
         start()
         onNodeWithTag(RUSH_TIME_TAG).assertTextEquals("3:00")
         onNodeWithTag(RUSH_SCORE_TAG).assertTextEquals("0 pts")
@@ -82,7 +80,7 @@ class PuzzleRushScreenshotTest {
         play(right); play(right)
         now += 180_000; step(400)
         onNodeWithText("Acabou o tempo", ignoreCase = true).assertExists()
-        onNodeWithTag(RUSH_FINAL_TAG).assertTextEquals("25 pontos")
+        onNodeWithTag(RUSH_FINAL_TAG).assertTextEquals("25")
         assertEquals(null, held.rush!!.current)
     }
 
@@ -91,7 +89,7 @@ class PuzzleRushScreenshotTest {
         play(right); repeat(3) { play(wrong) }
         step(400)
         onNodeWithText("Acabaram as vidas", ignoreCase = true).assertExists()
-        onNodeWithTag(RUSH_FINAL_TAG).assertTextEquals("10 pontos")
+        onNodeWithTag(RUSH_FINAL_TAG).assertTextEquals("10")
     }
 
     @Test fun `AC-TRE-32 a new record celebrates and is saved and a lower score only shows the record`() = runScreenTest {
@@ -106,7 +104,7 @@ class PuzzleRushScreenshotTest {
         start(); play(right)
         now += 180_000; step(400)
         onNodeWithTag(RUSH_NEW_RECORD_TAG).assertDoesNotExist()
-        onNodeWithTag(RUSH_BEST_TAG).assertTextEquals("RECORDE: 25")
+        onNodeWithTag(RUSH_BEST_TAG).assertTextEquals("25")
         assertEquals(25, RushRecord(store).best)
     }
 
@@ -130,26 +128,18 @@ class PuzzleRushScreenshotTest {
         onNodeWithTag(RUSH_TIME_TAG).assertTextEquals("2:30")
     }
 
-    @Test fun `AC-TRE-33 the Inicio card and the Academia Taticas shortcut open the run and show the record`() = runScreenTest {
-        var opened = 0
-        setContent { ChessTierTheme(night = false) { PaperBackground { RushCard(45, { opened++ }) } } }
-        onNodeWithText("Recorde: 45").assertExists()
-        onNodeWithTag(RUSH_CARD_TAG).performClick()
-        assertEquals(1, opened)
-    }
-
     @Test fun `AC-TRE-33 the tactics hub has the same shortcut`() = runScreenTest {
         var opened = 0
         setContent {
             ChessTierTheme(night = false) {
                 PaperBackground {
-                    TacticsHubContent(1200, TacticsGroup.MOTIVES, "", emptyMap(), {}, {}, {}, {}, rushBest = 0, onRush = { opened++ })
+                    TacticsHubContent(1200, TacticsGroup.MOTIVES, "", emptyMap(), {}, {}, {}, {}, onRush = { opened++ })
                 }
             }
         }
         onNodeWithTag(RUSH_ENTRY_TAG).performScrollTo().performClick()
         assertEquals(1, opened)
-        onNodeWithText("Sem recorde ainda").assertExists()
+        onNodeWithText("Corrida de puzzles").assertExists()
         assertEquals(true, TacticsCatalog.themes.isNotEmpty())
     }
 }

@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,12 +21,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
@@ -32,10 +35,13 @@ import app.chesstier.academy.tactics.PuzzleRush
 import app.chesstier.academy.tactics.RushEnd
 import app.chesstier.academy.tactics.RushRecord
 import app.chesstier.academy.training.BodyText
+import app.chesstier.academy.training.CellStrip
 import app.chesstier.academy.training.DiamondConfetti
 import app.chesstier.academy.training.HardCard
 import app.chesstier.academy.training.Overline
+import app.chesstier.academy.training.StripCell
 import app.chesstier.academy.training.TrainingButton
+import app.chesstier.academy.training.TrainingHeader
 import app.chesstier.celebration.CelebrationKind
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
@@ -45,42 +51,20 @@ import app.chesstier.platform.backgroundScope
 import app.chesstier.platform.currentTimeMillis
 import app.chesstier.puzzle.LessonPosition
 import app.chesstier.puzzle.PuzzleAttempt
-import app.chesstier.resources.Res
-import app.chesstier.resources.academy_rush_again
-import app.chesstier.resources.academy_rush_back
-import app.chesstier.resources.academy_rush_best
-import app.chesstier.resources.academy_rush_best_none
-import app.chesstier.resources.academy_rush_empty
-import app.chesstier.resources.academy_rush_final
-import app.chesstier.resources.academy_rush_lives_cd
-import app.chesstier.resources.academy_rush_loading
-import app.chesstier.resources.academy_rush_new_record
-import app.chesstier.resources.academy_rush_over_empty
-import app.chesstier.resources.academy_rush_over_lives
-import app.chesstier.resources.academy_rush_over_time
-import app.chesstier.resources.academy_rush_prompt
-import app.chesstier.resources.academy_rush_right
-import app.chesstier.resources.academy_rush_rules
-import app.chesstier.resources.academy_rush_score
-import app.chesstier.resources.academy_rush_solved
-import app.chesstier.resources.academy_rush_start
-import app.chesstier.resources.academy_rush_time_cd
-import app.chesstier.resources.academy_rush_title
-import app.chesstier.resources.academy_rush_wrong
-import app.chesstier.resources.mistake_theme_tactics
+import app.chesstier.resources.*
 import app.chesstier.ui.BoardColumn
-import app.chesstier.ui.BoardColumnScope
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTier
-import app.chesstier.ui.bad
-import app.chesstier.ui.good
 import app.chesstier.ui.PromotionFlow
 import app.chesstier.ui.PromotionPicker
 import app.chesstier.ui.PromotionRequest
+import app.chesstier.ui.home.Segments
+import app.chesstier.ui.kit.GameClock
 import app.chesstier.ui.lessons.ComboBadge
 import app.chesstier.ui.lessons.puzzleBoardInteraction
 import app.chesstier.ui.rememberCelebration
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +73,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 const val RUSH_TIME_TAG = "rush-time"
 const val RUSH_LIVES_TAG = "rush-lives"
@@ -191,32 +174,46 @@ internal fun PuzzleRushContent(
     when {
         result != null -> RushOver(result, onBack, onAgain)
         rush == null -> RushIntro(record.best, pool, onBack) { pool?.takeIf { it.isNotEmpty() }?.let { held.rush = PuzzleRush(it, clock, onMiss = onMiss); held.tick++ } }
-        else -> RushPlaying(rush, held, record)
+        else -> RushPlaying(rush, held, record, onBack)
     }
 }
+
+/** Screen of the Academia training flow (6h, 7b): the header with the back arrow and the plate, then the content. */
+@Composable
+private fun RushHeader(onBack: () -> Unit) =
+    TrainingHeader(stringResource(Res.string.academy_rush_header), onBack, stringResource(Res.string.nav_back))
 
 @Composable
 private fun RushIntro(best: Int, pool: List<LessonPosition>?, onBack: () -> Unit, onStart: () -> Unit) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(Res.string.academy_rush_title), style = ChessTier.type.characterName.copy(fontSize = 40.sp, color = ChessTier.colors.ink))
-        HardCard(Modifier.fillMaxWidth()) {
-            BodyText(stringResource(Res.string.academy_rush_rules), size = 16)
-            Overline(
-                if (best > 0) stringResource(Res.string.academy_rush_best, best) else stringResource(Res.string.academy_rush_best_none),
-                color = ChessTier.colors.accent, modifier = Modifier.testTag(RUSH_BEST_TAG),
+    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), spacing = 0.dp) {
+        RushHeader(onBack)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(Res.string.academy_rush_title), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 34.sp, lineHeight = 38.sp))
+                BodyText(stringResource(Res.string.academy_rush_card_body), size = 14, color = ChessTier.colors.support)
+            }
+            HardCard(Modifier.fillMaxWidth()) {
+                Overline(stringResource(Res.string.academy_rush_how))
+                BodyText(stringResource(Res.string.academy_rush_rules), size = 16)
+            }
+            CellStrip(
+                listOf(
+                    StripCell((PuzzleRush.DURATION_MS / 60_000).toString(), stringResource(Res.string.academy_rush_cell_minutes)),
+                    StripCell(PuzzleRush.LIVES.toString(), stringResource(Res.string.academy_rush_cell_lives)),
+                    StripCell(if (best > 0) best.toString() else stringResource(Res.string.academy_rush_cell_none), stringResource(Res.string.academy_rush_cell_best), RUSH_BEST_TAG),
+                ),
             )
+            when {
+                pool == null -> BodyText(stringResource(Res.string.academy_rush_loading), color = ChessTier.colors.support)
+                pool.isEmpty() -> BodyText(stringResource(Res.string.academy_rush_empty), color = ChessTier.colors.support)
+                else -> TrainingButton(stringResource(Res.string.academy_rush_start), onStart, Modifier.fillMaxWidth().testTag(RUSH_START_TAG), primary = true)
+            }
         }
-        when {
-            pool == null -> BodyText(stringResource(Res.string.academy_rush_loading), color = ChessTier.colors.support)
-            pool.isEmpty() -> BodyText(stringResource(Res.string.academy_rush_empty), color = ChessTier.colors.support)
-            else -> TrainingButton(stringResource(Res.string.academy_rush_start), onStart, Modifier.fillMaxWidth().testTag(RUSH_START_TAG), primary = true)
-        }
-        TrainingButton(stringResource(Res.string.academy_rush_back), onBack, Modifier.fillMaxWidth())
     }
 }
 
 @Composable
-private fun RushPlaying(rush: PuzzleRush, held: RushHeld, record: RushRecord) {
+private fun RushPlaying(rush: PuzzleRush, held: RushHeld, record: RushRecord, onBack: () -> Unit) {
     // The clock is read here, not drawn by a timer of its own: this loop only asks the run to look at it (and redraws the seconds).
     LaunchedEffect(rush) {
         while (rush.poll() == null) { held.tick++; delay(TICK_MS) }
@@ -229,8 +226,10 @@ private fun RushPlaying(rush: PuzzleRush, held: RushHeld, record: RushRecord) {
     LaunchedEffect(held.feedbackSeq) { if (held.feedback != null) { delay(FEEDBACK_MS); held.feedback = null } }
     val version = held.tick
     val current = rush.current
-    BoardColumn(Modifier.padding(16.dp)) {
-        RushHeader(rush, held)
+    BoardColumn(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), spacing = 12.dp) {
+        RushHeader(onBack)
+        RushStatus(rush, held)
+        BodyText(stringResource(Res.string.academy_rush_prompt), size = 14, color = ChessTier.colors.support)
         if (current == null) return@BoardColumn
         val game = remember(current.fen(), version) { ChessGame.fromFen(current.fen()) }
         val white = current.playerIsWhite
@@ -254,41 +253,38 @@ private fun RushPlaying(rush: PuzzleRush, held: RushHeld, record: RushRecord) {
                 PromotionPicker(request, onPick = { piece -> promotion.pick(piece)?.let(::play) }, onCancel = promotion::cancel, modifier = Modifier.matchParentSize())
             }
         }
-        val feedback = held.feedback
-        val text = when (feedback) {
-            is RushFeedback.Right -> stringResource(Res.string.academy_rush_right, feedback.points)
-            RushFeedback.Wrong -> stringResource(Res.string.academy_rush_wrong)
-            null -> stringResource(Res.string.academy_rush_prompt)
+        // What the last move did goes in the state card of the puzzles, not in loose coloured text.
+        when (val feedback = held.feedback) {
+            is RushFeedback.Right -> FeedbackCard(stringResource(Res.string.academy_rush_right, feedback.points))
+            RushFeedback.Wrong -> FeedbackCard(stringResource(Res.string.academy_rush_wrong))
+            null -> Unit
         }
-        Text(
-            text, Modifier.testTag(RUSH_FEEDBACK_TAG),
-            style = ChessTier.type.action.copy(fontSize = 16.sp),
-            color = when (feedback) { is RushFeedback.Right -> ChessTier.colors.good; RushFeedback.Wrong -> ChessTier.colors.bad; null -> ChessTier.colors.support },
-        )
     }
 }
 
 @Composable
-private fun BoardColumnScope.RushHeader(rush: PuzzleRush, held: RushHeld) {
-    held.tick // read here so the header redraws on its own at every tick: the clock is not snapshot state
+private fun FeedbackCard(text: String) = HardCard(Modifier.fillMaxWidth(), shadow = 4.dp) {
+    Text(text, Modifier.testTag(RUSH_FEEDBACK_TAG), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 16.sp))
+}
+
+/** Clock and score on one line, the lives in the progress squares under them. */
+@Composable
+private fun RushStatus(rush: PuzzleRush, held: RushHeld) {
+    held.tick // read here so the status redraws on its own at every tick: the clock is not snapshot state
     val seconds = ceil(rush.remainingMs / 1000.0).toInt()
     val timeCd = stringResource(Res.string.academy_rush_time_cd, seconds / 60, seconds % 60)
     val livesCd = stringResource(Res.string.academy_rush_lives_cd, rush.livesLeft)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(
-            rushClock(seconds),
-            Modifier.testTag(RUSH_TIME_TAG).semantics { contentDescription = timeCd },
-            style = ChessTier.type.characterName.copy(fontSize = 34.sp, color = if (seconds <= LOW_TIME_S) ChessTier.colors.bad else ChessTier.colors.ink),
-        )
-        Row(Modifier.testTag(RUSH_LIVES_TAG).semantics(mergeDescendants = true) { contentDescription = livesCd }) {
-            repeat(rush.maxLives) { i ->
-                val alive = i < rush.livesLeft
-                Text(if (alive) "♥" else "♡", fontSize = 26.sp, color = if (alive) ChessTier.colors.accent else ChessTier.colors.support, modifier = Modifier.alpha(if (alive) 1f else 0.6f))
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            GameClock(seconds, running = true, modifier = Modifier.testTag(RUSH_TIME_TAG).semantics { contentDescription = timeCd })
+            Column(horizontalAlignment = Alignment.End) {
+                Text(stringResource(Res.string.academy_rush_score, rush.score), Modifier.testTag(RUSH_SCORE_TAG), style = ChessTier.type.action.copy(fontSize = 20.sp, color = ChessTier.colors.ink))
+                ComboBadge(rush.combo)
             }
         }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(stringResource(Res.string.academy_rush_score, rush.score), Modifier.testTag(RUSH_SCORE_TAG), style = ChessTier.type.action.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold), color = ChessTier.colors.ink)
-            ComboBadge(rush.combo)
+        Row(Modifier.fillMaxWidth().testTag(RUSH_LIVES_TAG).semantics(mergeDescendants = true) { contentDescription = livesCd }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Overline(stringResource(Res.string.academy_rush_cell_lives), Modifier.clearAndSetSemantics {})
+            Segments(rush.livesLeft, rush.maxLives, Modifier.weight(1f))
         }
     }
 }
@@ -296,36 +292,38 @@ private fun BoardColumnScope.RushHeader(rush: PuzzleRush, held: RushHeld) {
 @Composable
 private fun RushOver(result: RushResult, onBack: () -> Unit, onAgain: () -> Unit) {
     // The celebration only exists for a new record (AC-TRE-32); it follows Reduzir movimento, the mute and the foreground by itself.
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        if (result.newRecord) RecordCelebration() else Text(stringResource(Res.string.academy_rush_title), style = ChessTier.type.characterName.copy(fontSize = 34.sp, color = ChessTier.colors.ink))
-        Overline(stringResource(when (result.end) { RushEnd.TIME -> Res.string.academy_rush_over_time; RushEnd.LIVES -> Res.string.academy_rush_over_lives; RushEnd.EMPTY -> Res.string.academy_rush_over_empty }))
-        HardCard(Modifier.fillMaxWidth()) {
-            Text(stringResource(Res.string.academy_rush_final, result.score), Modifier.testTag(RUSH_FINAL_TAG), style = ChessTier.type.characterName.copy(fontSize = 44.sp, color = ChessTier.colors.ink))
-            BodyText(stringResource(Res.string.academy_rush_solved, result.solved), size = 16)
-            Overline(stringResource(Res.string.academy_rush_best, result.best), color = ChessTier.colors.accent, modifier = Modifier.testTag(RUSH_BEST_TAG))
+    val kind = CelebrationKind.TRAINING
+    val frame = if (result.newRecord) rememberCelebration(kind, cardCount = 1) else null
+    val reason = stringResource(when (result.end) { RushEnd.TIME -> Res.string.academy_rush_over_time; RushEnd.LIVES -> Res.string.academy_rush_over_lives; RushEnd.EMPTY -> Res.string.academy_rush_over_empty })
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (frame != null) DiamondConfetti(Modifier.padding(top = 12.dp), frame.confetti, kind.intensity) else Box(Modifier.height(48.dp))
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Overline(stringResource(Res.string.academy_rush_title), color = ChessTier.colors.support, align = TextAlign.Center)
+            Text(
+                stringResource(if (result.newRecord) Res.string.academy_rush_new_record else Res.string.academy_rush_over_title),
+                Modifier.padding(top = 4.dp).then(if (result.newRecord) Modifier.testTag(RUSH_NEW_RECORD_TAG) else Modifier)
+                    .graphicsLayer { frame?.let { scaleX = it.titleScale; scaleY = it.titleScale } },
+                style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 42.sp, lineHeight = 46.sp, fontWeight = FontWeight.SemiBold),
+                textAlign = TextAlign.Center,
+            )
+            BodyText(reason, size = 15, color = ChessTier.colors.support, align = TextAlign.Center)
         }
+        HardCard(Modifier.fillMaxWidth()) {
+            Overline(stringResource(Res.string.academy_rush_points))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(result.score.toString(), Modifier.testTag(RUSH_FINAL_TAG), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 52.sp, lineHeight = 56.sp))
+                Text(stringResource(Res.string.academy_rush_solved, result.solved), Modifier.weight(1f).padding(start = 12.dp), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 15.sp), textAlign = TextAlign.End)
+            }
+        }
+        HardCard(Modifier.fillMaxWidth(), shadow = 4.dp) {
+            Overline(stringResource(Res.string.academy_rush_cell_best))
+            Text(result.best.toString(), Modifier.testTag(RUSH_BEST_TAG), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 18.sp))
+        }
+        Box(Modifier.padding(top = 24.dp))
         TrainingButton(stringResource(Res.string.academy_rush_again), onAgain, Modifier.fillMaxWidth().testTag(RUSH_AGAIN_TAG), primary = true)
         TrainingButton(stringResource(Res.string.academy_rush_back), onBack, Modifier.fillMaxWidth())
     }
 }
 
-@Composable
-private fun RecordCelebration() {
-    val kind = CelebrationKind.TRAINING
-    val frame = rememberCelebration(kind, cardCount = 1)
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        DiamondConfetti(Modifier.padding(top = 4.dp), frame.confetti, kind.intensity)
-        Text(
-            stringResource(Res.string.academy_rush_new_record),
-            Modifier.testTag(RUSH_NEW_RECORD_TAG).graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale },
-            style = ChessTier.type.characterName.copy(fontSize = 38.sp, lineHeight = 42.sp, color = ChessTier.colors.accent, fontWeight = FontWeight.SemiBold),
-        )
-    }
-}
-
-/** m:ss, formatted here: the resource formatter does not honour the `%02d` flag (the text came out as "2:%2$02d"). */
-internal fun rushClock(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
-
 private const val TICK_MS = 200L
 private const val FEEDBACK_MS = 900L
-private const val LOW_TIME_S = 15

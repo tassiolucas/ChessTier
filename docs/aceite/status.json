@@ -1301,6 +1301,12 @@
     "status": "pendente",
     "ultima_evidencia": "PR do #942: 3 botões no Início (HomePlayButtonsTest); falta conferir no iPad."
   },
+  "AC-LAY-18": {
+    "issue": "#978",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: PuzzleRushDesignSystemScreenshotTest e prints ao lado do Penpot (PR #999); falta a aprovação do Dono."
+  },
   "AC-REL-15": {
     "issue": "#943",
     "roteiro": "desktop-print",

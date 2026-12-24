@@ -161,3 +161,16 @@
 - **Issue/PR:** #942
 - **Status conhecido:** em andamento (PR do #942); falta conferir no iPad.
 
+### AC-LAY-18: a Corrida de puzzles segue o Design System do Penpot
+- **Pedido:** "Quero que pegue o padrão que está no Penpot e vamos adequar essas telas ao Design System do Penpot. Não quero nenhuma estilização, nem tabuleiro, nada novo. Quero o que já estamos seguindo como padrão." (Tássio, 2026-12-24, PR #999)
+- **Critério:**
+  - Intro como o 6h: seta e plaquinha "TÁTICAS · CORRIDA" no cabeçalho, título, cartão com a regra, faixa de células (minutos, vidas, recorde) e um primário "Começar"; sem botão "Voltar" (a seta volta).
+  - Jogo como o 7b: mesmo cabeçalho, relógio do kit (`GameClock`), vidas nos quadrados de progresso (cheio/contornado, com descrição para leitor de tela), pontos em texto de ação; o "Errou" e o "Certo" ficam num cartão, não em texto colorido solto. Sem coração nem outro glifo como ícone.
+  - Fim como o 6n: confete de losangos só no recorde novo, título grande centralizado em tinta, cartões de pontos e recorde, primário "Jogar de novo" e secundário "Voltar".
+  - Entradas: no hub de Táticas, o cartão largo do Ciclo (título, fala e seta); na Início, a `LinkRow` dos outros atalhos. Sem cartão próprio.
+  - Só cores, fontes, cantos retos e componentes que já existem na main.
+- **Prova:** teste de tela (`PuzzleRushDesignSystemScreenshotTest`) e prints ao lado das pranchas 6h, 7b, 6n, 6e e 5d (retrato, paisagem, fonte 1,3 e noite).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #978 (PR #999)
+- **Status conhecido:** em andamento (PR #999); aguarda a aprovação do Dono.
+

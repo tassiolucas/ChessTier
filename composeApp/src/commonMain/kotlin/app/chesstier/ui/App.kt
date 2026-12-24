@@ -612,9 +612,10 @@ fun ChessTierApp(
                                     onPlay = { stack = stack.push(Destination.AcademyTacticsPlay(it)) },
                                 )
                             }
-                            is Destination.AcademyTacticsPlay -> FullScreenFrame(onBack = { stack = stack.pop() }) {
-                                if (destination.mode == "rush") app.chesstier.ui.academy.tactics.PuzzleRushScreen(facade, onBack = { stack = stack.pop() })
-                                else app.chesstier.ui.academy.tactics.TacticsPlayScreen(facade, destination.mode, onBack = { stack = stack.pop() })
+                            // The Corrida has its own header (arrow and plate, as the training screens of the Academia): no frame arrow above it.
+                            is Destination.AcademyTacticsPlay -> if (destination.mode == "rush") app.chesstier.ui.academy.tactics.PuzzleRushScreen(facade, onBack = { stack = stack.pop() })
+                            else FullScreenFrame(onBack = { stack = stack.pop() }) {
+                                app.chesstier.ui.academy.tactics.TacticsPlayScreen(facade, destination.mode, onBack = { stack = stack.pop() })
                             }
                             Destination.Lessons -> FullScreenFrame(onBack = { stack = stack.pop() }) { LessonsScreen() }
                         }
