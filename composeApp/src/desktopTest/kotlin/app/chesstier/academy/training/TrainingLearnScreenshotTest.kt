@@ -142,8 +142,8 @@ class TrainingLearnScreenshotTest {
                 }
             }
         }
-        onNodeWithText("Capítulo 1 · lances 1 a 3").performScrollTo().assertIsDisplayed()
-        onNodeWithText("Capítulo 2 · lances 4 a 5").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Lances 1 a 3 · atual").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Lances 4 a 5").performScrollTo().assertIsDisplayed()
         onNodeWithTag("medal").assertTextEquals("DOMÍNIO: PRATA")
         onNodeWithTag("chapter-2").performScrollTo().performClick()
         assertEquals(listOf(2), picked)

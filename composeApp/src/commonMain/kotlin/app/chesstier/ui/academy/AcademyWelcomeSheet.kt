@@ -67,6 +67,8 @@ import app.chesstier.resources.academy_home_card_tactics_body
 import app.chesstier.resources.academy_home_card_tactics_title
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.hairline
+import app.chesstier.ui.kit.ButtonKind
+import app.chesstier.ui.kit.ChessButton
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -118,11 +120,7 @@ fun AcademyWelcomeSheet(
                 Phase(2, stringResource(Res.string.academy_welcome_line_answer))
                 Phase(3, stringResource(Res.string.academy_welcome_line_review))
                 val moreHelp = stringResource(Res.string.academy_welcome_more_help)
-                Text(
-                    moreHelp,
-                    Modifier.heightIn(min = 48.dp).fillMaxWidth().clickable(role = Role.Button, onClick = onOpenHelp).testTag(WELCOME_HELP_TAG).padding(vertical = 12.dp),
-                    style = ChessTier.type.action.copy(color = colors.accent),
-                )
+                ChessButton(moreHelp, ButtonKind.Text, onOpenHelp, Modifier.testTag(WELCOME_HELP_TAG), horizontalPadding = 0.dp)
             }
             val label = stringResource(Res.string.academy_welcome_dont_show)
             val checkbox: @Composable (Modifier) -> Unit = { modifier ->
@@ -140,10 +138,7 @@ fun AcademyWelcomeSheet(
                 }
             }
             val confirm: @Composable (Modifier) -> Unit = { modifier ->
-                Box(
-                    modifier.heightIn(min = 52.dp).background(colors.ink).clickable(role = Role.Button, onClick = onConfirm),
-                    contentAlignment = Alignment.Center,
-                ) { Text(stringResource(Res.string.academy_welcome_confirm), style = ChessTier.type.action.copy(color = colors.background, textAlign = TextAlign.Center)) }
+                ChessButton(stringResource(Res.string.academy_welcome_confirm), ButtonKind.Primary, onConfirm, modifier)
             }
             if (compact) {
                 // Checkbox and button side by side: one row of fixed height instead of two.
@@ -180,7 +175,7 @@ private fun Phase(number: Int, text: String) {
         Box(Modifier.size(28.dp).background(colors.ink), contentAlignment = Alignment.Center) {
             Text(number.toString(), style = ChessTier.type.action.copy(color = colors.background))
         }
-        Text(text, style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
+        Text(text, style = ChessTier.type.speech.copy(color = colors.ink), modifier = Modifier.weight(1f))
     }
 }
 

@@ -584,7 +584,7 @@ private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingAc
         if (ctx.chapters.isNotEmpty()) HardCard(Modifier.fillMaxWidth().entering(0), shadow = 4.dp) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Overline(stringResource(Res.string.academy_learn_done_chapter, ctx.chapter))
-                app.chesstier.ui.lessons.StarsRow(ctx.chapterStars)
+                StarSquares(ctx.chapterStars)
             }
         }
         HardCard(Modifier.fillMaxWidth().entering(0), shadow = 4.dp) {

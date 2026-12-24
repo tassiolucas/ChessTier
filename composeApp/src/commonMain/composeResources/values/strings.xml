@@ -1021,7 +1021,9 @@
     <string name="academy_learn_quiz_wrong">Quase. O plano era este:</string>
     <string name="academy_learn_quiz_option_cd">Opção %1$d: %2$s</string>
     <string name="academy_learn_chapters">CAPÍTULOS</string>
-    <string name="academy_learn_chapter_row">Capítulo %1$d · lances %2$d a %3$d</string>
+    <string name="academy_learn_chapter_title">Capítulo %1$d</string>
+    <string name="academy_learn_chapter_moves">Lances %1$d a %2$d</string>
+    <string name="academy_learn_chapter_moves_current">Lances %1$d a %2$d · atual</string>
     <string name="academy_learn_chapter_pick_cd">Treinar o capítulo %1$d</string>
     <string name="academy_learn_chapter_current">Treinando o capítulo %1$d de %2$d</string>
     <string name="academy_learn_medal_none">Domínio: ainda sem medalha</string>

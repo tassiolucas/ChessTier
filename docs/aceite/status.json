@@ -1331,6 +1331,12 @@
     "status": "pendente",
     "ultima_evidencia": "PR do #942: 3 botões no Início (HomePlayButtonsTest); falta conferir no iPad."
   },
+  "AC-LAY-18": {
+    "issue": "#979 (PR #997)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: AcademyDsPr997ScreenshotTest verde; vermelho sem a adequação; prints anexados ao PR. Falta aprovação do Dono."
+  },
   "AC-REL-15": {
     "issue": "#943",
     "roteiro": "desktop-print",

@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.sp
 import app.chesstier.data.InMemoryKeyValueStore
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_learn_chapter_pick_cd
-import app.chesstier.resources.academy_learn_chapter_row
 import app.chesstier.resources.academy_learn_chapters
 import app.chesstier.resources.academy_learn_less
 import app.chesstier.resources.academy_learn_medal_bronze
@@ -51,7 +50,17 @@ import app.chesstier.training.session.Learned
 import app.chesstier.ui.ChessTier
 import app.chesstier.ui.bad
 import app.chesstier.ui.good
-import app.chesstier.ui.lessons.StarsRow
+import app.chesstier.stars.StarRule
+import app.chesstier.ui.kit.ButtonKind
+import app.chesstier.ui.kit.ChessButton
+import app.chesstier.ui.kit.LinkRow
+import app.chesstier.ui.lessons.SegmentBar
+import androidx.compose.foundation.layout.width
+import app.chesstier.resources.academy_learn_chapter_moves
+import app.chesstier.resources.academy_learn_chapter_moves_current
+import app.chesstier.resources.academy_learn_chapter_title
+import app.chesstier.resources.stars_a11y
+import app.chesstier.resources.stars_none_a11y
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -118,37 +127,43 @@ internal fun LearnedCard(learned: Learned, white: Boolean, onAnswer: (Int) -> Un
     }
 }
 
+/** "ver mais" / "ver menos": o botão de texto do kit (tinta, sublinhado), nunca laranja. */
 @Composable
 internal fun SeeMore(expanded: Boolean, onToggle: () -> Unit) {
     val label = stringResource(if (expanded) Res.string.academy_learn_less else Res.string.academy_learn_more)
-    androidx.compose.material3.Text(
-        label,
-        Modifier.defaultMinSize(minHeight = 48.dp).fillMaxWidth().clickable(role = Role.Button, onClick = onToggle).padding(top = 12.dp).testTag("see-more"),
-        style = ChessTier.type.action.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium), color = ChessTier.colors.accent,
-    )
+    ChessButton(label, ButtonKind.Text, onToggle, Modifier.testTag("see-more"), horizontalPadding = 0.dp)
 }
 
-/** The chapters of an opening with their stars and the mastery medal (AC-ACA-23, AC-ACA-24). Tapping a row trains that chapter. */
+/**
+ * The chapters of an opening as the list of the ficha card (AC-ACA-23, AC-ACA-24): action title + speech, 1 px lines, progress in squares
+ * (one per star), the mastery medal as a plate in the support colour. Tapping a row trains that chapter.
+ */
 @Composable
 internal fun ChaptersCard(rows: List<ChapterRow>, current: Int, medal: Medal?, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
     HardCard(modifier.fillMaxWidth().testTag("chapters-card")) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Overline(stringResource(Res.string.academy_learn_chapters))
-            Overline(stringResource(medalLabel(medal)), color = if (medal == null) ChessTier.colors.support else ChessTier.colors.accent, modifier = Modifier.testTag("medal"))
-        }
-        rows.forEach { row ->
-            val label = stringResource(Res.string.academy_learn_chapter_row, row.number, row.from + 1, row.from + row.count)
-            val cd = stringResource(Res.string.academy_learn_chapter_pick_cd, row.number)
-            Row(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable(role = Role.Button) { onPick(row.number) }
-                    .semantics { contentDescription = cd }.testTag("chapter-${row.number}"),
-                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BodyText(label, size = 15, modifier = Modifier.weight(1f), color = if (row.number == current) ChessTier.colors.accent else ChessTier.colors.ink)
-                StarsRow(row.stars, size = 18.sp)
+        Overline(stringResource(Res.string.academy_learn_chapters))
+        ConceptChip(stringResource(medalLabel(medal)).uppercase(), color = ChessTier.colors.support, filled = true, modifier = Modifier.testTag("medal"))
+        Column {
+            rows.forEachIndexed { i, row ->
+                val from = row.from + 1
+                val to = row.from + row.count
+                val cd = stringResource(Res.string.academy_learn_chapter_pick_cd, row.number)
+                val moves = stringResource(if (row.number == current) Res.string.academy_learn_chapter_moves_current else Res.string.academy_learn_chapter_moves, from, to)
+                LinkRow(
+                    stringResource(Res.string.academy_learn_chapter_title, row.number), moves, { onPick(row.number) },
+                    Modifier.semantics { contentDescription = cd }.testTag("chapter-${row.number}"), divider = i < rows.lastIndex,
+                ) { StarSquares(row.stars) }
             }
         }
     }
+}
+
+/** Stars of a chapter as [StarRule.MAX] squares, filled in ink as they are earned (the progress squares of the lessons list). */
+@Composable
+internal fun StarSquares(stars: Int, modifier: Modifier = Modifier) {
+    val total = StarRule.MAX
+    val cd = if (stars > 0) stringResource(Res.string.stars_a11y, stars, total) else stringResource(Res.string.stars_none_a11y)
+    SegmentBar(stars, modifier.width(48.dp).semantics { contentDescription = cd }, count = total)
 }
 
 private fun medalLabel(medal: Medal?) = when (medal) {
