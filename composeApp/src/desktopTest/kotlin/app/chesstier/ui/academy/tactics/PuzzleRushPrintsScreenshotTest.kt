@@ -19,11 +19,16 @@ import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubContent
 import java.io.File
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
 /** AC-TRE-31 a AC-TRE-33 e AC-LAY-18 (#978): prints da Corrida de puzzles em build/screenshots/puzzle-rush, um por tela, estado e variante (retrato, paisagem, fonte 1,3, noite). */
+@OptIn(ExperimentalCoroutinesApi::class)
 class PuzzleRushPrintsScreenshotTest {
     private val out = File("build/screenshots/puzzle-rush").apply { mkdirs() }
     private val fenMate = "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1"
@@ -39,11 +44,15 @@ class PuzzleRushPrintsScreenshotTest {
         Variant("fonte13", 360, 800, 1.3f, false), Variant("noite", 360, 800, 1f, true),
     )
 
-    private fun shoot(name: String, only: List<String> = variants.map { it.label }, tall: Int? = null, content: @Composable () -> Unit) {
+    private fun shoot(name: String, only: List<String> = variants.map { it.label }, tall: Int? = null, shotAfterMs: Long = 1_000L, whileShot: () -> Unit = {}, content: @Composable () -> Unit) {
         variants.filter { it.label in only }.forEach { v ->
-            val scene = ImageComposeScene(v.w * 2, (if (v.h > v.w) tall ?: v.h else v.h) * 2, Density(2f, v.font)) { ChessTierTheme(night = v.night) { PaperBackground { content() } } }
-            scene.render(0); scene.render(250_000_000L)
-            val image = scene.render(1_000_000_000L)
+            // The scene runs on a virtual clock: delays (the 900 ms "Errou" card) end only when the test advances it, never by wall time.
+            val clock = TestCoroutineScheduler()
+            val scene = ImageComposeScene(v.w * 2, (if (v.h > v.w) tall ?: v.h else v.h) * 2, Density(2f, v.font), coroutineContext = StandardTestDispatcher(clock)) { ChessTierTheme(night = v.night) { PaperBackground { content() } } }
+            scene.render(0); clock.runCurrent(); scene.render(250_000_000L)
+            clock.advanceTimeBy(shotAfterMs); clock.runCurrent()
+            val image = scene.render(250_000_000L + shotAfterMs * 1_000_000L)
+            whileShot()
             val bytes = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
             image.close(); scene.close()
             assertTrue(bytes.isNotEmpty())
@@ -63,7 +72,8 @@ class PuzzleRushPrintsScreenshotTest {
         val missed = RushHeld().also { it.rush = PuzzleRush(pool, { now }) }
         missed.play(missed.rush!!, right); missed.play(missed.rush!!, right); missed.play(missed.rush!!, wrong)
         now += 78_000
-        shoot("jogando-errou", content = rush(missed, best = 45))
+        // AC-LAY-18: the "Errou" card lasts 900 ms of the scene clock, so the shot is taken 500 ms of virtual time in and the card must still be up.
+        shoot("jogando-errou", shotAfterMs = 500L, whileShot = { assertNotNull(missed.feedback, "Errou card gone before the shot") }, content = rush(missed, best = 45))
         val hit = RushHeld().also { it.rush = PuzzleRush(pool, { now }) }
         hit.play(hit.rush!!, right)
         shoot("jogando-acertou", listOf("retrato"), content = rush(hit, best = 45))
