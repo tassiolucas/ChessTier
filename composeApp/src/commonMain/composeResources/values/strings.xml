@@ -1034,7 +1034,7 @@
     <!-- Folha "Como funciona" da Academia em 3 linhas; o resto mora na Ajuda (AC-ACA-25) -->
     <string name="academy_welcome_line_play">Jogue: o treino começa pelo tabuleiro; o porquê vem depois do seu lance.</string>
     <string name="academy_welcome_line_answer">Responda: uma pergunta rápida sobre o plano vale XP e combo.</string>
-    <string name="academy_welcome_line_review">Revise: capítulos curtos dão estrelas e o monte volta no dia certo.</string>
+    <string name="academy_welcome_line_review">Revise: capítulos curtos sobem o seu domínio e o monte volta no dia certo.</string>
     <string name="academy_welcome_more_help">Mais na Ajuda</string>
     <string name="help_academy_title">Academia: como funciona</string>
 </resources>

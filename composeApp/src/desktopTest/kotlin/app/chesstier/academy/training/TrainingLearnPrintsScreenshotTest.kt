@@ -32,7 +32,9 @@ class TrainingLearnPrintsScreenshotTest {
             if (chapters) ctx = ctx.copy(chapters = listOf(ChapterRow(1, 0, 4, 3), ChapterRow(2, 4, 4, 2), ChapterRow(3, 8, 3, 0)), chapter = 2, medal = Medal.BRONZE)
             val scene = ImageComposeScene(w * 2, h * 2, Density(2f, font)) { ChessTierTheme(night = false) { PaperBackground { TrainingScreen(flow.view(), ctx, null, noActions) } } }
             scene.render(0); scene.render(250_000_000L)
-            val image = scene.render(1_000_000_000L)
+            // A seta do ChessBoard cresce em 450 ms: avança o relógio até o fim, senão o print pega o primeiro quadro, sem seta.
+            for (ms in 500L..2_000L step 250L) scene.render(ms * 1_000_000L)
+            val image = scene.render(2_500_000_000L)
             val bytes = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
             image.close(); scene.close()
             assertTrue(bytes.isNotEmpty())
