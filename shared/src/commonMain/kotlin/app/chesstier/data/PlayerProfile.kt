@@ -66,4 +66,10 @@ data class GameRecord(
     val analysisAvailable: Boolean = true,
     /** AC-PAR-05 (#177): motivo do fim ("tempo esgotado", "xeque-mate"...); null em partidas salvas antes ou sem motivo. */
     val endReason: String? = null,
+    /** AC-PAR-06: how the game was played (a `MatchKind.key`: "free", "lesson", "challenge", "proof", "journey"); null in games saved before the history. */
+    val mode: String? = null,
+    /** AC-PAR-06: number (1-based) of the tutor lesson this game was, when [mode] is "lesson". */
+    val lessonNumber: Int? = null,
+    /** AC-PAR-07: start position when the game did not begin at the initial one (lesson games from a middlegame); null = the initial position. */
+    val startFen: String? = null,
 )

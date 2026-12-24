@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
 import app.chesstier.engagement.TodayCardState
+import app.chesstier.history.MatchHistory
+import app.chesstier.history.MatchStats
 import app.chesstier.home.BadgeSlot
 import app.chesstier.home.HomeUiState
 import app.chesstier.home.LastGame
@@ -79,6 +81,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import app.chesstier.resources.home_tier_elo
 import app.chesstier.resources.home_hidden_name
+import app.chesstier.resources.home_history_many
+import app.chesstier.resources.home_history_one
+import app.chesstier.resources.home_history_title
 import app.chesstier.resources.home_hidden_portrait
 import app.chesstier.resources.home_stop_progress
 import app.chesstier.resources.home_trainings_subtitle
@@ -110,6 +115,8 @@ class HomeHubActions(
     val onStartFreePlay: () -> Unit = {},
     /** Abre o Treino de hoje (#951, AC-TRE-19). */
     val onToday: () -> Unit = {},
+    /** Abre o Histórico de partidas (AC-PAR-06). */
+    val onHistory: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -164,6 +171,7 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
                 }
             },
             onToday = actions.onToday,
+            onHistory = actions.onHistory,
         )
     }
     val onRetry: () -> Unit = {
@@ -176,11 +184,13 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel)
+    // AC-PAR-06: the history row carries the numbers of every finished game, not only the last one.
+    val history = remember(games) { MatchHistory.statsOf(games.mapNotNull(MatchHistory::entryOf)) }
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel, history = history)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null, history: MatchStats? = null) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -196,7 +206,8 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
         PlayButtons(state, actions)
-        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
+        val played = history?.takeIf { it.total > 0 }
+        if (state.showTraining || state.showReview || played != null) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis, played)
     }
 }
 
@@ -332,7 +343,7 @@ private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot
 }
 
 @Composable
-private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit) {
+private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit, history: MatchStats?) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
@@ -362,6 +373,12 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: 
                     modifier = Modifier.padding(top = 8.dp).testTag("review-clean-game"),
                 )
             }
+        }
+        // AC-PAR-06: every finished game, one tap from Início.
+        history?.let { stats ->
+            val subtitle = if (stats.total == 1) stringResource(Res.string.home_history_one, stats.scorePercent)
+            else stringResource(Res.string.home_history_many, stats.total, stats.scorePercent)
+            Box(Modifier.testTag("home-history")) { LinkRow(stringResource(Res.string.home_history_title), subtitle, actions.onHistory) }
         }
         // Missions row stays hidden: there is no missions domain yet.
     }

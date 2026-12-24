@@ -300,6 +300,7 @@ fun ChessTierApp(
                                     onReviewGames = {
                                         if (facade.openReview(recentGames.firstOrNull())) stack = stack.push(Destination.Match())
                                     },
+                                    onHistory = { stack = stack.push(Destination.MatchHistory) },
                                 ),
                             )
                             Destination.LessonsMap -> LessonsMapTab(
@@ -431,6 +432,18 @@ fun ChessTierApp(
                                 )
                             }
                             Destination.Progress -> app.chesstier.ui.progress.KnowledgeProgressScreen(facade, onBack = goBack)
+                            // AC-PAR-06: every finished game; a row opens the game move by move (AC-PAR-07).
+                            Destination.MatchHistory -> app.chesstier.ui.history.MatchHistoryScreen(
+                                facade, onBack = goBack,
+                                onOpen = { stack = stack.push(Destination.MatchReplay(it)) },
+                                // Nothing played yet: the way out is a new free match, on its own tab (AC-JOG-17).
+                                onPlay = { freeTab = freeTab.openNew(); stack = BackStack(tab = Destination.FreePlay) },
+                            )
+                            is Destination.MatchReplay -> app.chesstier.ui.history.MatchReplayScreen(
+                                facade, destination.recordId, onBack = goBack,
+                                // The review of a journey game is told by the tutor of that game, not by the tutor of the floor the player is on now.
+                                onReview = { record -> if (facade.openReview(record)) stack = stack.push(Destination.Match(app.chesstier.history.MatchHistory.reviewTutorId(record))) },
+                            )
                             Destination.TutorBoards -> app.chesstier.ui.badge.TutorBoardsScreen(journey, facade.boardPreference, onBack = goBack)
                             Destination.TutorVideos -> {
                                 val seenVideos by produceState(emptySet<String>(), stack.current) {

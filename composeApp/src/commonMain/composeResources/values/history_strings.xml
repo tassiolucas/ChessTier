@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Histórico de partidas (AC-PAR-06, AC-PAR-07) -->
+    <string name="history_eyebrow">SUAS PARTIDAS</string>
+    <string name="history_title">Histórico</string>
+    <string name="history_empty_title">Nenhuma partida terminada ainda</string>
+    <string name="history_empty_body">Jogue uma partida até o fim e ela fica guardada aqui, com o placar e os lances para rever.</string>
+    <string name="history_empty_cta">Iniciar Jogo Livre</string>
+    <string name="history_stats_games_one">1 PARTIDA</string>
+    <string name="history_stats_games_many">%1$d PARTIDAS</string>
+    <string name="history_stats_score">APROVEITAMENTO %1$d%</string>
+    <string name="history_stats_wins">Vitórias</string>
+    <string name="history_stats_draws">Empates</string>
+    <string name="history_stats_losses">Derrotas</string>
+    <string name="history_stats_bar_a11y">%1$d vitórias, %2$d empates e %3$d derrotas</string>
+    <string name="history_streak_none">Sem sequência de vitórias agora.</string>
+    <string name="history_streak_one">1 vitória na última partida.</string>
+    <string name="history_streak_many">%1$d vitórias seguidas.</string>
+    <string name="history_streak_best">Recorde: %1$d seguidas.</string>
+    <string name="history_streak_record">É o seu recorde!</string>
+    <string name="history_filter_all">Todas</string>
+    <string name="history_filter_wins">Vitórias</string>
+    <string name="history_filter_draws">Empates</string>
+    <string name="history_filter_losses">Derrotas</string>
+    <string name="history_filter_chip">%1$s · %2$d</string>
+    <string name="history_filtered_out">Nenhuma partida com esse resultado.</string>
+    <string name="history_day_today">HOJE</string>
+    <string name="history_day_yesterday">ONTEM</string>
+    <string name="history_day_unknown">SEM DATA</string>
+    <string name="history_outcome_win">Vitória</string>
+    <string name="history_outcome_draw">Empate</string>
+    <string name="history_outcome_loss">Derrota</string>
+    <string name="history_outcome_win_letter">V</string>
+    <string name="history_outcome_draw_letter">E</string>
+    <string name="history_outcome_loss_letter">D</string>
+    <string name="history_title_free_engine">Jogo livre · motor %1$d</string>
+    <string name="history_title_free_tutor">Jogo livre contra %1$s</string>
+    <string name="history_title_lesson">Lição %1$d · %2$s</string>
+    <string name="history_title_lesson_plain">Lição com %1$s</string>
+    <string name="history_title_challenge_f">Desafio da %1$s</string>
+    <string name="history_title_challenge_m">Desafio do %1$s</string>
+    <string name="history_title_journey">Partida contra %1$s</string>
+    <string name="history_title_engine">Partida contra o motor %1$d</string>
+    <string name="history_row_moves_one">1 lance</string>
+    <string name="history_row_moves_many">%1$d lances</string>
+    <string name="history_row_white">de brancas</string>
+    <string name="history_row_black">de pretas</string>
+    <string name="home_history_title">Histórico de partidas</string>
+    <string name="home_history_one">1 partida · %1$d% de aproveitamento</string>
+    <string name="home_history_many">%1$d partidas · %2$d% de aproveitamento</string>
+
+    <!-- Rever os lances de uma partida do histórico (AC-PAR-07) -->
+    <string name="replay_header">PARTIDA</string>
+    <string name="replay_position_start">Posição inicial</string>
+    <string name="replay_position_move">Lance %1$d de %2$d</string>
+    <string name="replay_position_end">Posição final</string>
+    <string name="replay_unavailable">Os lances desta partida não foram guardados de um jeito que dê para rever. As próximas ficam completas.</string>
+    <string name="replay_review">Revisar com o tutor</string>
+    <string name="replay_review_free">Revisar os lances-chave</string>
+    <string name="replay_review_count_one">1 lance-chave para rever</string>
+    <string name="replay_review_count_many">%1$d lances-chave para rever</string>
+    <string name="replay_missing">Esta partida não está mais no histórico.</string>
+    <string name="replay_board_a11y">Tabuleiro da partida, %1$s</string>
+</resources>
