@@ -182,6 +182,12 @@ fun ChessTierApp(
     val openTutorCard: () -> Unit = {
         scope.launch { stack = stack.push(facade.lessonsGate(TutorLessons.SARAH.tutorId) ?: Destination.TutorLessons) }
     }
+    // AC-AUL-49: the lesson list of the tutor of the current floor: Sarah's own entry on floor 1, the floor tutor's from floor 2 on.
+    val openFloorTutor: () -> Unit = {
+        val tutor = TutorLessons.forFloor(journey.currentFloor)
+        if (tutor == TutorLessons.SARAH) openTutorCard()
+        else scope.launch { stack = stack.push(facade.floorTutorEntry(tutor.tutorId)) }
+    }
     val sarahLessonLines = app.chesstier.ui.lessons.rememberSarahLessonLines()
     val enterStop: (Lesson, TutorLessons) -> Unit = { stop, tutor ->
         // The game starts with "Primeiros passos" (#527): until it is done (or skipped) Sarah's trail opens there.
@@ -282,15 +288,17 @@ fun ChessTierApp(
                                 facade,
                                 HomeHubActions(
                                     onMenu = { homeMenuOpen = true },
-                                    onOpenLessons = openTutorCard,
-                                    // AC-LAY-17: "Continuar: Lição N da Sarah" opens the next stop; "Primeiros passos" and her video come first when due.
+                                    // AC-AUL-49: the tutor's card and the main button belong to the tutor of the floor the player is on.
+                                    onOpenLessons = { if (journey.insignias.size == Roster.FLOORS) stack = stack.selectTab(Destination.LessonsMap) else openFloorTutor() },
+                                    // AC-LAY-17: "Continuar: Lição N da Sarah" (or "do Raffi"...) opens the next stop; the tutor's presentation comes first when due.
                                     onContinueLesson = {
                                         scope.launch {
-                                            val trail = facade.trail.value
-                                            // AC-AUL-46: not presented yet, the way in is her video and presentation, then "Primeiros passos" (as in Lições).
-                                            val gate = facade.lessonsGate(TutorLessons.SARAH.tutorId)
+                                            val tutor = TutorLessons.forFloor(journey.currentFloor)
+                                            val progress = if (tutor == TutorLessons.SARAH) facade.trail.value else facade.tutorLessons.value.of(tutor.tutorId)
+                                            // AC-AUL-46: not presented yet, the way in is the presentation (Sarah's video, then "Primeiros passos"; the banner of a floor tutor).
+                                            val gate = facade.lessonsGate(tutor.tutorId)
                                             if (gate != null) stack = stack.push(gate)
-                                            else TutorLessons.SARAH.lessons.getOrNull(trail.completed)?.let { openStop(TutorLessons.SARAH, trail, it) } ?: openTutorCard()
+                                            else tutor.lessons.getOrNull(progress.completed)?.let { openStop(tutor, progress, it) } ?: openFloorTutor()
                                         }
                                     },
                                     onOpenAcademy = { stack = stack.selectTab(Destination.Academy) },

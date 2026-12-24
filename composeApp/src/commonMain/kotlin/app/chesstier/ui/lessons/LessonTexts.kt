@@ -7,39 +7,21 @@ import app.chesstier.lessons.TutorLessons
 import app.chesstier.insight.PieceType
 import app.chesstier.puzzle.PuzzleHint
 import app.chesstier.puzzle.PuzzleObjective
-import org.jetbrains.compose.resources.StringResource
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 
-private val sarahStops: List<StringResource> = listOf(
-    Res.string.lesson_sarah_stop_1, Res.string.lesson_sarah_stop_2, Res.string.lesson_sarah_stop_3,
-    Res.string.lesson_sarah_stop_4, Res.string.lesson_sarah_stop_5, Res.string.lesson_sarah_stop_6,
-    Res.string.lesson_sarah_stop_7, Res.string.lesson_sarah_stop_8, Res.string.lesson_sarah_stop_9,
-    Res.string.lesson_sarah_stop_10, Res.string.lesson_sarah_stop_11, Res.string.lesson_sarah_stop_12,
-    Res.string.lesson_sarah_stop_13, Res.string.lesson_sarah_stop_14, Res.string.lesson_sarah_stop_15,
-)
-
-/** Hint line of a Sarah lesson (provisional design copy, one string per lesson). */
-fun sarahStopHint(stop: Lesson): StringResource = sarahStops[stop.number - 1]
-
-private val raffiStops: List<StringResource> = listOf(
-    Res.string.lesson_raffi_stop_1, Res.string.lesson_raffi_stop_2, Res.string.lesson_raffi_stop_3,
-    Res.string.lesson_raffi_stop_4, Res.string.lesson_raffi_stop_5, Res.string.lesson_raffi_stop_6,
-    Res.string.lesson_raffi_stop_7, Res.string.lesson_raffi_stop_8, Res.string.lesson_raffi_stop_9,
-    Res.string.lesson_raffi_stop_10, Res.string.lesson_raffi_stop_11, Res.string.lesson_raffi_stop_12,
-    Res.string.lesson_raffi_stop_13, Res.string.lesson_raffi_stop_14, Res.string.lesson_raffi_stop_15,
-)
+/** Resource key of the hint line of lesson [number] (1-based) of [tutorId]: one string per lesson, in strings.xml. */
+internal fun stopHintKey(tutorId: String, number: Int): String = "lesson_${tutorId}_stop_$number"
 
 /**
- * Hint line of a lesson of [trail] (#820). Each text is written for the title of its own tutor; a tutor without hints yet
- * has an empty line, never another tutor's (Raffi's "A cravada" used to show Sarah's knight-and-pawn line).
+ * Hint line of a lesson of [trail] (#820, AC-AUL-50). Each text is written for the title of its own tutor, for the 12 tutors
+ * (`LessonStopSubtitlesTest` proves none is missing); an unknown tutor has an empty line, never another tutor's
+ * (Raffi's "A cravada" used to show Sarah's knight-and-pawn line).
  */
+@OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 @Composable
-fun stopSubtitle(trail: TutorLessons, stop: Lesson): String = when (trail.tutorId) {
-    TutorLessons.SARAH.tutorId -> stringResource(sarahStopHint(stop))
-    TutorLessons.RAFFI.tutorId -> stringResource(raffiStops[stop.number - 1])
-    else -> ""
-}
+fun stopSubtitle(trail: TutorLessons, stop: Lesson): String =
+    Res.allStringResources[stopHintKey(trail.tutorId, stop.number)]?.let { stringResource(it) }.orEmpty()
 
 /** Upper-case kind line of the lesson row ("PARTIDA PELO MEIO · FEITA" once done). */
 @Composable
