@@ -65,6 +65,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     val lines = LocalLessonLines.current
     /** Tentativas nesta lição: faz a ajuda tocar de novo no segundo erro, que é o mesmo texto. */
     var attempts by remember(stop) { mutableStateOf(0) }
+    /** The last wrong move (UCI): the king's "too far" line only follows a move that is far (AC-AUL-48, #994). */
+    var lastMove by remember(stop) { mutableStateOf("") }
     val all by facade.tutorLessons.collectAsState()
     val progress = all.of(trail.tutorId)
     val run by facade.puzzleRun.collectAsState()
@@ -170,6 +172,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             facade.cutSpeech("lance") // lance da pessoa: ação dela corta o que toca (#674)
             scope.launch {
                 val attempt = facade.puzzleMove(uci)
+                lastMove = uci
                 wrong = attempt == PuzzleAttempt.Wrong
                 attempts++
                 if ((attempt as? PuzzleAttempt.Correct)?.solved == true) solvedTo = to
@@ -201,7 +204,7 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         val hintLine = lessonPuzzleHint(current.hint)
         // AC-AUL-47: lessons that mix pieces explain the error with the piece of the position, not with the whole lesson line.
         val helpPiece = (stop.kind as? LessonFormat.Puzzles)?.let { LessonPieceHelp.forPiece(it.theme, current.expectedPiece) }
-        val pieceHelp = helpPiece?.let { stringResource(pieceMissRes(it, attempts)) }
+        val pieceHelp = helpPiece?.let { stringResource(pieceMissRes(it, attempts, LessonPieceHelp.isFarMove(lastMove))) }
         val (message, mood, aloud, detail) = when {
             current.solved && debugLine != null -> Bubble(requireNotNull(debugLine), Expression.CELEBRATING, true) // atalho de debug `fala=longa` (AC-VOZ-05)
             current.solved -> Bubble(
@@ -314,7 +317,9 @@ internal fun LessonDoneReview(onRedo: () -> Unit, onBack: () -> Unit) {
 }
 
 /** The error line of [piece] (two variants, alternating by attempt); the strings are the ones of the "Primeiros passos" challenges. */
-private fun pieceMissRes(piece: PieceType, attempt: Int): org.jetbrains.compose.resources.StringResource = if (attempt % 2 == 0) when (piece) {
+internal fun pieceMissRes(piece: PieceType, attempt: Int, far: Boolean = true): org.jetbrains.compose.resources.StringResource = if (piece == PieceType.KING && !far) {
+    if (attempt % 2 == 0) Res.string.fs_challenge_line_miss_king_near_1 else Res.string.fs_challenge_line_miss_king_near_2
+} else if (attempt % 2 == 0) when (piece) {
     PieceType.ROOK -> Res.string.fs_challenge_line_miss_rook_1
     PieceType.BISHOP -> Res.string.fs_challenge_line_miss_bishop_1
     PieceType.QUEEN -> Res.string.fs_challenge_line_miss_queen_1

@@ -57,9 +57,14 @@ class ErrorHelpFollowsThePieceScreenshotTest {
             val board = onNodeWithTag(PUZZLE_BOARD_TAG)
             board.performTouchInput { click(at("f5")) }; mainClock.advanceTimeBy(100)
             board.performTouchInput { click(at("e6")) }; mainClock.advanceTimeBy(600); waitForIdle()
+            // AC-AUL-48: the second wrong step is the one that used to show "longe demais" (variant 1).
+            board.performTouchInput { click(at("f5")) }; mainClock.advanceTimeBy(100)
+            board.performTouchInput { click(at("g6")) }; mainClock.advanceTimeBy(600); waitForIdle()
             val knightLine = onAllNodesWithText("Quase. Lembre", substring = true).fetchSemanticsNodes()
             val kingLine = onAllNodesWithText("o rei", substring = true).fetchSemanticsNodes()
             File(out, "ac-aul-47-king-wrong.png").writeBytes(onRoot().captureToImage().asSkiaBitmap().let { org.jetbrains.skia.Image.makeFromBitmap(it) }.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+            // AC-AUL-48 (#994): f5→e6 is a one-square step, so the king must not hear "longe demais".
+            assertTrue(onAllNodesWithText("longe demais", substring = true).fetchSemanticsNodes().isEmpty(), "a neighbouring square got the 'too far' line")
             assertTrue(knightLine.isEmpty(), "the king position shows the lesson line about all three pieces")
             assertTrue(kingLine.isNotEmpty(), "the king help is not on screen")
         }

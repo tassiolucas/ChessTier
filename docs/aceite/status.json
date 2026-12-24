@@ -1408,5 +1408,17 @@
     "roteiro": "unit e desktop",
     "status": "pendente",
     "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-AUL-48": {
+    "issue": "#994",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: KingFarHelpTest e ErrorHelpFollowsThePieceScreenshotTest verdes; vermelho sem a correção; prints em docs/evidence/ac-aul-48. Falta QA."
+  },
+  "AC-VID-11": {
+    "issue": "#994",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: IntroVideoErrorVeilScreenshotTest verde; vermelho sem o véu; prints em docs/evidence/ac-vid-11. Falta QA."
   }
 }

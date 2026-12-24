@@ -473,3 +473,11 @@
 - **Roteiro:** unit e desktop
 - **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
 - **Status conhecido:** no PR; falta jogar a jornada no aparelho (o Dev Mode abre os andares). Vídeo e arte dos 10 tutores seguem no #127.
+
+### AC-AUL-48: a dica do rei "longe demais" só aparece quando o lance é de fato longe
+- **Pedido:** QA do lote #993 (22/12/2026), Lição 2 posição 1: a fala "Essa casa está longe demais para ele" aparecia ao mover o rei para uma casa vizinha (g7→h8). A fala tem de olhar a distância do lance.
+- **Critério:** errar com o rei para uma casa vizinha nunca mostra "longe demais"; mostra uma fala própria de passo de uma casa (duas variantes, alternando). "Longe demais" só segue um lance de mais de uma casa. Vale para Android e iOS (código comum).
+- **Prova:** unit (`KingFarHelpTest`, `ac_aul_48_*`) e tela (`ErrorHelpFollowsThePieceScreenshotTest`, dois erros seguidos) com print em `docs/evidence/ac-aul-48` (antes/depois).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #994
+- **Status conhecido:** corrigido no PR do #994; falas em texto, sem áudio novo.

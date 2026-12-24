@@ -1085,6 +1085,8 @@
     <string name="fs_challenge_line_done_king_1">O rei chegou lá, passo a passo. Devagar, mas sem deixar estrela nenhuma.</string>
     <string name="fs_challenge_line_done_king_2">Missão cumprida, majestade. Um passo de cada vez resolve.</string>
     <string name="fs_challenge_line_miss_king_1">O rei só dá um passo por vez. Essa casa está longe demais para ele.</string>
+    <string name="fs_challenge_line_miss_king_near_1">Esse passo de uma casa o rei pode dar, mas não é o que a posição pede. Olhe de novo.</string>
+    <string name="fs_challenge_line_miss_king_near_2">A casa é vizinha, mas o rei não resolve nada por ali. Procure outra.</string>
     <string name="fs_challenge_line_miss_king_2">Calma, o rei não corre. Uma casa vizinha de cada vez.</string>
     <string name="fs_challenge_line_open_pawn">Para o peão só existe um sentido: para a frente. Vamos ver até onde ele sobe.</string>
     <string name="fs_challenge_line_hint_pawn">O peão só sobe: a casa marcada está bem na frente dele. Duas casas só no primeiro passo.</string>

@@ -106,3 +106,11 @@
 - **Roteiro:** unit `IntroVideoRebufferTest` (`AC-VID-10`); aparelho (só ele prova o tempo)
 - **Issue/PR:** #959
 - **Status conhecido:** em PR. Medido fora do aparelho: 6.889.384 B, 43,1 s, 1,28 Mbps, 480x848 H.264+AAC, moov no início, Range ok. Versão leve depende de decisão de produto (pergunta na issue).
+
+### AC-VID-11: o aviso de erro do vídeo fica legível sem rede
+- **Pedido:** QA do lote #993 (22/12/2026): sem rede, "Não foi possível abrir o vídeo agora." ficava sobre o último quadro colorido, ilegível; pôr fundo escuro/véu atrás do texto.
+- **Critério:** o texto de erro (e o de carregamento) do vídeo de apresentação aparece sobre um véu escuro, com contraste suficiente sobre qualquer quadro. Vale para Android e iOS (código comum).
+- **Prova:** tela (`IntroVideoErrorVeilScreenshotTest`, `ac_vid_11_*`: o fundo claro sai escuro sob o véu) com print em `docs/evidence/ac-vid-11` (antes/depois).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #994
+- **Status conhecido:** corrigido no PR do #994.
