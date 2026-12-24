@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -56,6 +57,10 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val CONTROLS_IDLE_MS = 3_000L
 private val SCRIM = Color.Black.copy(alpha = 0.45f)
+private val STATUS_VEIL = Color.Black.copy(alpha = 0.82f)
+
+/** Test tag of the dark veil behind the loading/error message of the intro video. */
+internal const val INTRO_VIDEO_VEIL_TAG = "intro-video-veil"
 
 /**
  * Full-screen presentation video of a tutor (#283, #363). The controls stay hidden; a tap on the screen shows them
@@ -168,7 +173,9 @@ private fun BoxScope.SkipButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun BoxScope.Status(playback: IntroVideoPlayback) {
+internal fun BoxScope.Status(playback: IntroVideoPlayback) {
+    // AC-VID-11 (#994): a dark veil behind the text, so the message stays legible over the last colourful frame.
+    Box(Modifier.matchParentSize().testTag(INTRO_VIDEO_VEIL_TAG).background(STATUS_VEIL))
     Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (playback.showsLoading) {
             if (playback.downloadFraction > 0f) CircularProgressIndicator(progress = { playback.downloadFraction }, color = Color.White)

@@ -1372,5 +1372,17 @@
     "roteiro": "unit e desktop-print",
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: ChestTest, ChestFacadeTest e ChestScreenshotTest verdes; prints em docs/evidence/ac-tre-31. Falta QA no aparelho (animação e som)."
+  },
+  "AC-AUL-48": {
+    "issue": "#994",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: KingFarHelpTest e ErrorHelpFollowsThePieceScreenshotTest verdes; vermelho sem a correção; prints em docs/evidence/ac-aul-48. Falta QA."
+  },
+  "AC-VID-11": {
+    "issue": "#994",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: IntroVideoErrorVeilScreenshotTest verde; vermelho sem o véu; prints em docs/evidence/ac-vid-11. Falta QA."
   }
 }
