@@ -290,11 +290,11 @@
   - O baú abre em três momentos: ao fechar o Treino de hoje (uma vez por dia), na primeira vez que uma lição chega a 3 estrelas (nunca de novo na mesma lição) e ao vencer pela primeira vez a prova do andar. O Dev Mode não abre baú.
   - A abertura mostra animação curta e toca o som das celebrações. Com Reduzir movimento mostra a imagem final de uma vez; com o app mudo ou em segundo plano não toca som (mesma regra das outras celebrações). O baú espera as outras celebrações e só abre numa aba.
   - **Tabela de chances:** comum 70%, raro 25%, épico 5%; dentro da raridade, sorteio uniforme. O sorteio usa o `Random` da facade (injetado), então é determinístico nos testes.
-  - **Itens** (21, todos só visuais, feitos do que já existe): tabuleiros comuns (10; 5 comuns e 5 raros), conjuntos de peças dos tutores (Raffi e Carol raros; Roberto, Thiele e Igor épicos), retratos dos tutores (Sarah, Raffi e Carol comuns; Roberto raro; Thiele e Igor épicos) e falas raras do tutor (3 raras, 2 épicas; textos próprios em pt-BR). Os itens não dão dica, Elo, XP extra nem desbloqueio: só aparecem na galeria.
+  - **Itens** (26, todos só visuais, feitos do que já existe): tabuleiros comuns (10; 5 comuns e 5 raros), conjuntos de peças dos tutores (Raffi e Carol raros; Roberto, Thiele e Igor épicos), retratos dos tutores (Sarah, Raffi e Carol comuns; Roberto raro; Thiele e Igor épicos) e falas raras do tutor (3 raras, 2 épicas; textos próprios em pt-BR). Os itens não dão dica, Elo, XP extra nem desbloqueio: só aparecem na galeria.
   - **Repetido vira XP:** comum +10, raro +25, épico +50 (fonte sem celebração própria; entra no próximo "+N XP").
-  - Item novo fica marcado "NOVO" na seção "Do baú" da aba Colecionáveis e com um ponto na aba na barra de baixo, até a pessoa tocar no item. Os itens e as marcas ficam salvos com o progresso local.
+  - Item novo fica marcado "NOVO" no cartão "Do baú" da seção COLEÇÕES da aba Colecionáveis e na lista que ele abre, até a pessoa tocar no item. A barra de baixo não muda (AC-LAY-06): não há ponto na aba. Os itens e as marcas ficam salvos com o progresso local.
   - Vale para Android e iOS (código comum).
-- **Prova:** unit (`ChestTest`, `ChestFacadeTest`, nomes `ac_tre_31_*`), tela (`ChestScreenshotTest`, com `runScreenTest`) e prints em `docs/evidence/ac-tre-31` (antes/depois). O gosto da animação e do som só o aparelho prova.
+- **Prova:** unit (`ChestTest`, `ChestFacadeTest`, nomes `ac_tre_31_*`), tela (`ChestScreenshotTest`, com `runScreenTest`; o desenho: `ChestDesignSystemScreenshotTest`, AC-LAY-19) e prints em `docs/evidence/ac-tre-31` (antes/depois). O gosto da animação e do som só o aparelho prova.
 - **Roteiro:** unit e desktop-print (som e animação: aparelho)
 - **Issue/PR:** #977
 - **Status conhecido:** em PR. Limites desta fase: os itens são colecionáveis de galeria (não há botão "usar" para aplicar o tabuleiro ou as peças ao jogo) e o som é o jingle de celebração já existente.

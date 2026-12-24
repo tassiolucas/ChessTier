@@ -61,6 +61,8 @@ import app.chesstier.resources.collectibles_conquest
 import app.chesstier.resources.collectibles_count
 import app.chesstier.resources.collectibles_detail_plate
 import app.chesstier.ui.PlatformBackHandler
+import app.chesstier.ui.chest.ChestEntryCard
+import app.chesstier.ui.chest.ChestListScreen
 import app.chesstier.resources.collectibles_eyebrow
 import app.chesstier.resources.collectibles_floor_earned
 import app.chesstier.resources.collectibles_floor_in_play
@@ -78,7 +80,9 @@ import app.chesstier.resources.collectibles_title
 import app.chesstier.resources.collectibles_tutor_label
 import app.chesstier.resources.collectibles_unknown
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.flatShadow
 import app.chesstier.ui.hairline
+import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.kit.Badge
 import app.chesstier.ui.kit.BadgeState
 import app.chesstier.ui.kit.SpeechBubble
@@ -91,6 +95,7 @@ private const val PER_ROW = 3
 /** "yyyy-MM-dd" prefix of the ISO timestamp. */
 private const val DATE_CHARS = 10
 private val CARD_HEIGHT = 112.dp
+private val SEAL_SHADOW = 4.dp
 
 /**
  * Colecionáveis tab (boards 8a/8b): the 12 insignias as earned / in play / locked, future collections,
@@ -112,19 +117,22 @@ fun CollectiblesScreen(
     val items = collectibles(journey).released(devMode)
     val open = items.firstOrNull { it.opponentId == selected && it.earned }
     // AC-TAB-10 (#913): the detail is local to the tab (nothing on the back stack), so the system Back closes it like the arrow does.
-    PlatformBackHandler(enabled = open != null) { selected = null }
+    // AC-TRE-31 / AC-LAY-19: the chest list is local to the tab as well, same Back rule.
+    var chestList by rememberSaveable { mutableStateOf(false) }
+    PlatformBackHandler(enabled = open != null || chestList) { if (open != null) selected = null else chestList = false }
     when {
         open != null -> CollectibleDetail(open, items.size, onBack = { selected = null }, modifier)
+        chestList -> ChestListScreen(chestOwned, chestFresh, onChestSeen, onBack = { chestList = false }, modifier)
         else -> CollectiblesGrid(
             items, onOpen = { selected = it.opponentId }, onOpenBoards = onOpenBoards, boardsUnlocked = unlockedTutorBoards(journey).size,
             onOpenVideos = onOpenVideos, videosUnlocked = videosUnlocked, modifier = modifier,
-            chestOwned = chestOwned, chestFresh = chestFresh, onChestSeen = onChestSeen,
+            chestOwned = chestOwned, chestFresh = chestFresh, onOpenChest = { chestList = true },
         )
     }
 }
 
 @Composable
-private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, onOpenBoards: () -> Unit, boardsUnlocked: Int, onOpenVideos: () -> Unit, videosUnlocked: Int, chestOwned: Set<String>, chestFresh: Set<String>, onChestSeen: (String) -> Unit, modifier: Modifier) {
+private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> Unit, onOpenBoards: () -> Unit, boardsUnlocked: Int, onOpenVideos: () -> Unit, videosUnlocked: Int, chestOwned: Set<String>, chestFresh: Set<String>, onOpenChest: () -> Unit, modifier: Modifier) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -143,7 +151,6 @@ private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> 
             }
         }
         Text(stringResource(Res.string.collectibles_hint), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
-        app.chesstier.ui.chest.ChestCollection(chestOwned, chestFresh, onChestSeen)
         Text(stringResource(Res.string.collectibles_future_title), style = ChessTier.type.plate, color = colors.ink)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BoardsEntryCard(boardsUnlocked, items.size, onOpenBoards, Modifier.weight(1f))
@@ -151,7 +158,7 @@ private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> 
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FutureCard(Res.string.collectibles_future_portraits, Res.string.collectibles_future_portraits_desc, Modifier.weight(1f))
-            Box(Modifier.weight(1f))
+            ChestEntryCard(chestOwned, chestFresh.isNotEmpty(), onOpenChest, Modifier.weight(1f))
         }
     }
 }
@@ -160,32 +167,54 @@ private fun CollectiblesGrid(items: List<Collectible>, onOpen: (Collectible) -> 
 private fun CollectibleCard(item: Collectible, onOpen: (Collectible) -> Unit, modifier: Modifier) {
     val colors = ChessTier.colors
     val locked = item.state == CollectibleState.Locked
-    val frame = when (item.state) {
-        CollectibleState.Locked -> Modifier.dashedFrame()
+    val state = when (item.state) {
+        CollectibleState.Earned -> earnedBadge(item.opponentId, colors.accent)
+        CollectibleState.InPlay -> BadgeState.InPlay
+        CollectibleState.Locked -> BadgeState.Locked
+    }
+    val caption = when (item.state) {
+        CollectibleState.Earned -> Res.string.collectibles_floor_earned
+        CollectibleState.InPlay -> Res.string.collectibles_floor_in_play
+        CollectibleState.Locked -> Res.string.collectibles_floor_locked
+    }
+    SealCard(
+        locked = locked,
+        name = if (locked) stringResource(Res.string.collectibles_unknown) else Roster.byId(item.opponentId)?.name.orEmpty(),
+        caption = stringResource(caption, item.floor),
+        modifier = modifier,
+        onClick = if (item.earned) ({ onOpen(item) }) else null,
+    ) { Badge(state, size = 56.dp) }
+}
+
+/**
+ * The card of board 8a, shared by the insignias and the chest list: [locked] is dashed, the rest is a bubble with the 2 dp line
+ * (and the flat shadow when [shadow], the "conquistado" look); [art] sits above the name and the caption.
+ */
+@Composable
+internal fun SealCard(
+    locked: Boolean,
+    name: String,
+    caption: String,
+    modifier: Modifier = Modifier,
+    shadow: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    art: @Composable () -> Unit,
+) {
+    val colors = ChessTier.colors
+    val frame = when {
+        locked -> Modifier.dashedFrame()
+        shadow -> Modifier.flatShadow(colors.ink, SEAL_SHADOW).background(colors.bubble).hairline(colors.ink)
         else -> Modifier.background(colors.bubble).hairline(colors.ink)
     }
-    val tap = if (item.earned) Modifier.clickable { onOpen(item) } else Modifier
+    val tap = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     Column(
         modifier.heightIn(min = CARD_HEIGHT).then(frame).then(tap).padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        val state = when (item.state) {
-            CollectibleState.Earned -> earnedBadge(item.opponentId, colors.accent)
-            CollectibleState.InPlay -> BadgeState.InPlay
-            CollectibleState.Locked -> BadgeState.Locked
-        }
-        Badge(state, size = 56.dp)
-        Text(
-            if (locked) stringResource(Res.string.collectibles_unknown) else Roster.byId(item.opponentId)?.name.orEmpty(),
-            style = ChessTier.type.action.copy(fontSize = 14.sp), color = if (locked) colors.support else colors.ink,
-        )
-        val caption = when (item.state) {
-            CollectibleState.Earned -> Res.string.collectibles_floor_earned
-            CollectibleState.InPlay -> Res.string.collectibles_floor_in_play
-            CollectibleState.Locked -> Res.string.collectibles_floor_locked
-        }
-        Text(stringResource(caption, item.floor), style = ChessTier.type.plate.copy(fontSize = 10.sp), color = colors.support, textAlign = TextAlign.Center)
+        art()
+        Text(name, style = ChessTier.type.action.copy(fontSize = 14.sp), color = if (locked) colors.support else colors.ink, textAlign = TextAlign.Center)
+        Text(caption, style = ChessTier.type.plate.copy(fontSize = 10.sp), color = colors.support, textAlign = TextAlign.Center)
     }
 }
 
@@ -201,33 +230,34 @@ private fun FutureCard(title: org.jetbrains.compose.resources.StringResource, de
 
 /** Entry to Tabuleiros dos tutores (#495): a live collection, so solid frame, progress and a chevron. */
 @Composable
-private fun BoardsEntryCard(unlocked: Int, total: Int, onOpen: () -> Unit, modifier: Modifier) {
-    val colors = ChessTier.colors
-    val label = stringResource(Res.string.tutor_boards_open)
-    Column(
-        modifier.fillMaxHeight().background(colors.bubble).border(2.dp, colors.ink).semantics { contentDescription = label }
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(stringResource(Res.string.collectibles_future_boards), style = ChessTier.type.action.copy(fontSize = 15.sp), color = colors.ink)
-        Text(stringResource(Res.string.collectibles_future_boards_desc), style = ChessTier.type.speech.copy(fontSize = 14.sp, lineHeight = 18.sp), color = colors.support, modifier = Modifier.weight(1f))
-        Text(stringResource(Res.string.collectibles_boards_progress, unlocked, total), style = ChessTier.type.plate, color = colors.ink)
-    }
-}
+private fun BoardsEntryCard(unlocked: Int, total: Int, onOpen: () -> Unit, modifier: Modifier) = CollectionEntryCard(
+    stringResource(Res.string.collectibles_future_boards), stringResource(Res.string.collectibles_future_boards_desc),
+    stringResource(Res.string.collectibles_boards_progress, unlocked, total), stringResource(Res.string.tutor_boards_open), onOpen, modifier,
+)
 
 /** Entry to Vídeos (#532, AC-TAB-07): a live collection like Tabuleiros, with "N DE M ›". */
 @Composable
-private fun VideosEntryCard(unlocked: Int, total: Int, onOpen: () -> Unit, modifier: Modifier) {
+private fun VideosEntryCard(unlocked: Int, total: Int, onOpen: () -> Unit, modifier: Modifier) = CollectionEntryCard(
+    stringResource(Res.string.collectibles_videos_title), stringResource(Res.string.collectibles_videos_desc),
+    stringResource(Res.string.collectibles_boards_progress, unlocked, total), stringResource(Res.string.collectibles_videos_open), onOpen, modifier,
+)
+
+/**
+ * A live card of the COLEÇÕES section (board 8a): action title, line, and the plate "N DE M ›". [mark] is an extra plate above the
+ * progress (the chest uses it for "NOVO"); [label] is what the screen reader says.
+ */
+@Composable
+internal fun CollectionEntryCard(title: String, description: String, progress: String, label: String, onOpen: () -> Unit, modifier: Modifier, mark: String? = null, markTag: String? = null) {
     val colors = ChessTier.colors
-    val label = stringResource(Res.string.collectibles_videos_open)
     Column(
         modifier.fillMaxHeight().background(colors.bubble).border(2.dp, colors.ink).semantics { contentDescription = label }
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(Res.string.collectibles_videos_title), style = ChessTier.type.action.copy(fontSize = 15.sp), color = colors.ink)
-        Text(stringResource(Res.string.collectibles_videos_desc), style = ChessTier.type.speech.copy(fontSize = 14.sp, lineHeight = 18.sp), color = colors.support, modifier = Modifier.weight(1f))
-        Text(stringResource(Res.string.collectibles_boards_progress, unlocked, total), style = ChessTier.type.plate, color = colors.ink)
+        Text(title, style = ChessTier.type.action.copy(fontSize = 15.sp), color = colors.ink)
+        Text(description, style = ChessTier.type.speech.copy(fontSize = 14.sp, lineHeight = 18.sp), color = colors.support, modifier = Modifier.weight(1f))
+        if (mark != null) Text(mark, style = ChessTier.type.plate, color = colors.ink, modifier = if (markTag != null) Modifier.testTag(markTag) else Modifier)
+        Text(progress, style = ChessTier.type.plate, color = colors.ink)
     }
 }
 

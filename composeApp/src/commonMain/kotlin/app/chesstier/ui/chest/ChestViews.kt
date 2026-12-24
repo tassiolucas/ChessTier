@@ -3,19 +3,21 @@ package app.chesstier.ui.chest
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -23,21 +25,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.chesstier.academy.training.BodyText
 import app.chesstier.academy.training.DiamondConfetti
-import app.chesstier.academy.training.HardCard
 import app.chesstier.academy.training.Overline
+import app.chesstier.academy.training.TrainingHeader
 import app.chesstier.celebration.CelebrationKind
 import app.chesstier.chest.ChestCatalog
 import app.chesstier.chest.ChestItem
@@ -50,8 +49,11 @@ import app.chesstier.journey.CommonBoards
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
 import app.chesstier.resources.Res
+import app.chesstier.resources.chest_caption_new
 import app.chesstier.resources.chest_collection_count
+import app.chesstier.resources.chest_collection_desc
 import app.chesstier.resources.chest_collection_empty
+import app.chesstier.resources.chest_collection_open
 import app.chesstier.resources.chest_collection_title
 import app.chesstier.resources.chest_continue
 import app.chesstier.resources.chest_duplicate
@@ -59,20 +61,42 @@ import app.chesstier.resources.chest_kind_board
 import app.chesstier.resources.chest_kind_line
 import app.chesstier.resources.chest_kind_pieces
 import app.chesstier.resources.chest_kind_portrait
+import app.chesstier.resources.chest_list_plate
+import app.chesstier.resources.chest_list_subtitle
 import app.chesstier.resources.chest_new
-import app.chesstier.resources.chest_overline
+import app.chesstier.resources.chest_new_line
+import app.chesstier.resources.chest_origin_exam
+import app.chesstier.resources.chest_origin_label
+import app.chesstier.resources.chest_origin_stars
+import app.chesstier.resources.chest_origin_workout
 import app.chesstier.resources.chest_rarity_common
 import app.chesstier.resources.chest_rarity_epic
+import app.chesstier.resources.chest_rarity_label
 import app.chesstier.resources.chest_rarity_rare
+import app.chesstier.resources.chest_section_items
 import app.chesstier.resources.chest_title_exam
 import app.chesstier.resources.chest_title_stars
 import app.chesstier.resources.chest_title_workout
+import app.chesstier.resources.collectibles_boards_progress
+import app.chesstier.resources.collectibles_unknown
+import app.chesstier.resources.nav_back
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.PieceGlyph
+import app.chesstier.ui.ScreenInsetsFrame
 import app.chesstier.ui.TutorArt
-import app.chesstier.ui.good
-import app.chesstier.ui.kit.DsButton
+import app.chesstier.ui.badge.CollectionEntryCard
+import app.chesstier.ui.badge.SealCard
+import app.chesstier.ui.badge.StatCell
+import app.chesstier.ui.flatShadow
+import app.chesstier.ui.hairline
+import app.chesstier.ui.kit.Badge
+import app.chesstier.ui.kit.BadgeState
+import app.chesstier.ui.kit.ButtonKind
+import app.chesstier.ui.kit.ChessButton
 import app.chesstier.ui.kit.LocalButtonTextAudit
+import app.chesstier.ui.kit.SpeechBubble
+import app.chesstier.ui.kit.TailSide
 import app.chesstier.ui.rememberCelebration
 import app.chesstier.ui.rememberPieceSet
 import org.jetbrains.compose.resources.painterResource
@@ -82,12 +106,7 @@ const val CHEST_TAG = "chest-opening"
 const val CHEST_CONTINUE_TAG = "chest-continue"
 const val CHEST_NEW_TAG = "chest-new"
 const val CHEST_COLLECTION_TAG = "chest-collection"
-
-private fun rarityColor(r: ChestRarity, ink: Color, accent: Color, good: Color) = when (r) {
-    ChestRarity.COMMON -> ink
-    ChestRarity.RARE -> good
-    ChestRarity.EPIC -> accent
-}
+const val CHEST_LIST_TAG = "chest-list"
 
 @Composable
 private fun rarityLabel(r: ChestRarity) = stringResource(
@@ -110,14 +129,18 @@ fun chestItemName(item: ChestItem): String {
     }
 }
 
-/** A arte do item, feita do que já existe no app: cores do tabuleiro, peças do tutor, retrato do tutor ou a fala. */
+/**
+ * The art of the item, made of what the app already has: board colours, the tutor's pieces, the tutor's portrait, or, for a rare line,
+ * the insignia diamond filled with the tutor's dark square (there is no line art). [elevated] adds the flat shadow of the reward moments.
+ */
 @Composable
-fun ChestItemArt(item: ChestItem, size: Dp, modifier: Modifier = Modifier) {
+fun ChestItemArt(item: ChestItem, size: Dp, modifier: Modifier = Modifier, elevated: Boolean = false) {
     val colors = ChessTier.colors
+    val frame = (if (elevated) modifier.flatShadow(colors.ink, ART_SHADOW) else modifier)
     when (item.kind) {
         ChestKind.BOARD -> {
             val sq = CommonBoards.of(CommonBoardSet.fromId(item.ref)).skin.day
-            Canvas(modifier.size(size)) {
+            Canvas(frame.size(size).hairline(colors.ink)) {
                 val cell = this.size.width / 4f
                 for (r in 0 until 4) for (c in 0 until 4) drawRect(Color(if ((r + c) % 2 == 0) sq.light else sq.dark), Offset(c * cell, r * cell), Size(cell, cell))
             }
@@ -126,7 +149,7 @@ fun ChestItemArt(item: ChestItem, size: Dp, modifier: Modifier = Modifier) {
             val tutor = checkNotNull(Roster.byId(item.ref)) { "unknown tutor ${item.ref}" }
             val board = OpponentBoards.forOpponent(tutor)
             val set = rememberPieceSet(board.pieces)
-            Row(modifier.size(size, size / 2).background(Color(board.skin.day.light))) {
+            Row(frame.size(size, size / 2).background(Color(board.skin.day.light)).hairline(colors.ink)) {
                 Box(Modifier.weight(1f).background(Color(board.skin.day.dark))) { PieceGlyph('N', Modifier.fillMaxSize(), pieces = set) }
                 Box(Modifier.weight(1f)) { PieceGlyph('q', Modifier.fillMaxSize(), pieces = set) }
             }
@@ -134,42 +157,36 @@ fun ChestItemArt(item: ChestItem, size: Dp, modifier: Modifier = Modifier) {
         ChestKind.PORTRAIT -> {
             val art = TutorArt.bustHd(item.ref) ?: Roster.byId(item.ref)?.let { TutorArt.bust(it.name) }
             if (art != null) Image(painterResource(art), contentDescription = null, modifier = modifier.size(size))
-            else Box(modifier.size(size).background(colors.bubble))
+            else TutorSeal(item.ref, modifier, size) // no portrait yet for this tutor: the insignia diamond in the tutor's colour, nothing new drawn
         }
-        ChestKind.LINE -> Box(modifier.widthIn(max = size * 2).background(colors.bubble).border(1.dp, colors.ink).padding(12.dp)) {
-            Text("“${item.text.orEmpty()}”", style = ChessTier.type.speech.copy(fontStyle = FontStyle.Italic, fontSize = 16.sp), color = colors.ink, textAlign = TextAlign.Center)
-        }
+        ChestKind.LINE -> TutorSeal(item.ref, modifier, size)
     }
 }
 
-/** O baú que abre: tampa sobe, o item aparece. [openness] é 0 (fechado) a 1 (aberto). */
+/** The insignia diamond filled with the dark square of the tutor, as the kit draws an earned insignia. */
 @Composable
-private fun ChestBox(openness: Float, modifier: Modifier = Modifier) {
-    val colors = ChessTier.colors
-    val wood = Color(0xFF8A5A2B)
-    // The raised lid needs room above the body, so the canvas is tall and clips what it draws.
-    Canvas(modifier.size(120.dp, 120.dp).clipToBounds()) {
-        val w = size.width; val h = size.height
-        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx())
-        val bodyTop = h * 0.62f
-        drawRect(wood, Offset(0f, bodyTop), Size(w, h - bodyTop))
-        drawRect(colors.ink, Offset(0f, bodyTop), Size(w, h - bodyTop), style = stroke)
-        rotate(-openness * 26f, pivot = Offset(0f, bodyTop)) {
-            drawRect(wood, Offset(0f, bodyTop - h * 0.2f), Size(w, h * 0.2f))
-            drawRect(colors.ink, Offset(0f, bodyTop - h * 0.2f), Size(w, h * 0.2f), style = stroke)
-        }
-        drawRect(colors.accent, Offset(w * 0.44f, bodyTop - h * 0.04f), Size(w * 0.12f, h * 0.16f))
-    }
+private fun TutorSeal(tutorId: String, modifier: Modifier, size: Dp) {
+    val dark = Roster.byId(tutorId)?.let { Color(OpponentBoards.forOpponent(it).skin.day.dark) } ?: ChessTier.colors.ink
+    Badge(BadgeState.Earned(dark), modifier, size)
 }
+
+private val ART_SHADOW = 8.dp
+private val ART_SIZE = 200.dp
+private val COMPACT_ART = 96.dp
+private val COMPACT_HEIGHT = 480.dp
+private val LIST_ART = 56.dp
+private const val PER_ROW = 3
 
 /**
- * O baú aberto (AC-TRE-31): animação curta com som, que respeita Reduzir movimento (a imagem final de uma vez) e o mudo
- * (mesmo caminho das outras celebrações). Mostra o item, a raridade, "NOVO" ou o XP do repetido.
+ * The chest reward (AC-TRE-31, AC-LAY-19): a full screen like boards 2h and 8b, not a popup. Plate, the art of the piece, title in ink,
+ * an italic line, the RARIDADE / ORIGEM table and a primary "Continuar" at the foot. Same entrance as the other end screens (Reduzir movimento
+ * shows the final picture at once; sound as the other celebrations).
  */
 @Composable
 fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
-    val frame = rememberCelebration(CelebrationKind.TRAINING, cardCount = 1)
+    val kind = CelebrationKind.TRAINING
+    val frame = rememberCelebration(kind, cardCount = 1)
     val audit = LocalButtonTextAudit.current ?: {}
     val item = opening.item
     val title = when (opening.trigger) {
@@ -177,63 +194,104 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
         ChestTrigger.THREE_STARS -> Res.string.chest_title_stars
         ChestTrigger.EXAM -> Res.string.chest_title_exam
     }
-    val opened = (frame.confetti * 2f).coerceAtMost(1f) // the lid goes up in the first half
-    Box(
-        modifier.fillMaxSize().background(colors.ink.copy(alpha = 0.55f)).clickable(interactionSource = null, indication = null, onClick = {}),
-        contentAlignment = Alignment.Center,
-    ) {
-        DiamondConfetti(Modifier.align(Alignment.TopCenter), frame.confetti, CelebrationKind.TRAINING.intensity)
-        HardCard(Modifier.padding(horizontal = 24.dp, vertical = 16.dp).widthIn(max = 360.dp).fillMaxWidth().heightIn(max = 600.dp).testTag(CHEST_TAG)) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Overline(stringResource(Res.string.chest_overline), align = TextAlign.Center)
-                Text(stringResource(title), style = ChessTier.type.characterName.copy(color = colors.good, fontSize = 30.sp, lineHeight = 34.sp), textAlign = TextAlign.Center, onTextLayout = audit)
-                ChestBox(opened)
-                Column(
-                    Modifier.graphicsLayer { alpha = frame.cards[0]; scaleX = frame.titleScale; scaleY = frame.titleScale },
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    ChestItemArt(item, 96.dp)
-                    Text(chestItemName(item), style = ChessTier.type.action.copy(fontSize = 18.sp), color = colors.ink, textAlign = TextAlign.Center, onTextLayout = audit)
-                    Text(rarityLabel(item.rarity).uppercase(), style = ChessTier.type.plate, color = rarityColor(item.rarity, colors.ink, colors.accent, colors.good))
-                    if (opening.duplicate) Text(stringResource(Res.string.chest_duplicate, opening.xp), style = ChessTier.type.speech.copy(fontSize = 14.sp), color = colors.support, textAlign = TextAlign.Center, onTextLayout = audit)
-                    else Text(stringResource(Res.string.chest_new).uppercase(), Modifier.testTag(CHEST_NEW_TAG), style = ChessTier.type.plate, color = colors.good)
+    val origin = when (opening.trigger) {
+        ChestTrigger.WORKOUT -> Res.string.chest_origin_workout
+        ChestTrigger.THREE_STARS -> Res.string.chest_origin_stars
+        ChestTrigger.EXAM -> Res.string.chest_origin_exam
+    }
+    Box(modifier.fillMaxSize().background(colors.background).clickable(interactionSource = null, indication = null, onClick = {}).testTag(CHEST_TAG)) {
+        ScreenInsetsFrame(immersive = false, showsBottomBar = false) {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                // Landscape (or a very short window): tighter gaps and a smaller piece so the title and the table stay near the top.
+                val compact = maxHeight < COMPACT_HEIGHT
+                val artSize = if (compact) COMPACT_ART else ART_SIZE
+                DiamondConfetti(Modifier.align(Alignment.TopCenter), frame.confetti, kind.intensity)
+                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp)) {
+                    // Content scrolls; "Continuar" is a fixed footer, as in the insignia screen (#475).
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Spacer(Modifier.height(if (compact) 16.dp else 40.dp))
+                        Overline(stringResource(title), align = TextAlign.Center)
+                        Spacer(Modifier.height(if (compact) 12.dp else 32.dp))
+                        Box(Modifier.graphicsLayer { alpha = frame.cards[0]; scaleX = frame.titleScale; scaleY = frame.titleScale }.padding(end = ART_SHADOW, bottom = ART_SHADOW)) {
+                            ChestItemArt(item, if (item.kind == ChestKind.PIECES) artSize * 1.4f else artSize, elevated = item.kind == ChestKind.BOARD || item.kind == ChestKind.PIECES)
+                        }
+                        Spacer(Modifier.height(if (compact) 12.dp else 28.dp))
+                        Text(
+                            chestItemName(item), style = ChessTier.type.speech.copy(fontSize = 36.sp, lineHeight = 42.sp), color = colors.ink,
+                            textAlign = TextAlign.Center, onTextLayout = audit,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        if (opening.duplicate) BodyText(stringResource(Res.string.chest_duplicate, opening.xp), italic = true, align = TextAlign.Center, color = colors.support)
+                        else BodyText(stringResource(Res.string.chest_new_line), Modifier.testTag(CHEST_NEW_TAG), italic = true, align = TextAlign.Center, color = colors.support)
+                        if (item.kind == ChestKind.LINE) {
+                            Spacer(Modifier.height(12.dp))
+                            SpeechBubble(text = item.text.orEmpty(), hasMore = false, tailSide = TailSide.Start)
+                        }
+                        Spacer(Modifier.height(if (compact) 12.dp else 24.dp))
+                        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = frame.cards[0] }.height(IntrinsicSize.Min).hairline(colors.ink)) {
+                            StatCell(stringResource(Res.string.chest_rarity_label), rarityLabel(item.rarity), Modifier.weight(1f), small = true)
+                            Box(Modifier.width(HAIRLINE_WIDTH).fillMaxHeight().background(colors.ink))
+                            StatCell(stringResource(Res.string.chest_origin_label), stringResource(origin), Modifier.weight(1f), small = true)
+                        }
+                    }
+                    ChessButton(
+                        stringResource(Res.string.chest_continue), ButtonKind.Primary, onContinue,
+                        Modifier.fillMaxWidth().padding(top = 12.dp).testTag(CHEST_CONTINUE_TAG),
+                    )
                 }
-                Box(Modifier.padding(top = 8.dp)) { DsButton(stringResource(Res.string.chest_continue), onContinue, Modifier.fillMaxWidth().testTag(CHEST_CONTINUE_TAG), primary = true) }
             }
         }
     }
 }
 
-/** Seção "Do baú" da aba Colecionáveis: o que já saiu, com "NOVO" no que ainda não foi visto; tocar no item tira a marca. */
+/** The card of the COLEÇÕES section (board 8a) that opens the chest list: action title, line, and the plate "N DE 26 ›" (plus "NOVO" while there is something unseen). */
 @Composable
-fun ChestCollection(owned: Set<String>, fresh: Set<String>, onSeen: (String) -> Unit, modifier: Modifier = Modifier) {
+fun ChestEntryCard(owned: Set<String>, hasNew: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) = CollectionEntryCard(
+    stringResource(Res.string.chest_collection_title), stringResource(Res.string.chest_collection_desc),
+    stringResource(Res.string.collectibles_boards_progress, owned.count { id -> ChestCatalog.items.any { it.id == id } }, ChestCatalog.items.size),
+    stringResource(Res.string.chest_collection_open), onOpen, modifier.testTag(CHEST_COLLECTION_TAG),
+    mark = if (hasNew) stringResource(Res.string.chest_new).uppercase() else null, markTag = CHEST_NEW_TAG,
+)
+
+/**
+ * The chest list (tab-local like the insignia detail): header of the Academia, title and line like board 8a, then the seals of 8a:
+ * what came out of the chest is a card with the flat shadow, what did not is dashed. Tapping an owned item clears its "novo".
+ */
+@Composable
+fun ChestListScreen(owned: Set<String>, fresh: Set<String>, onSeen: (String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val colors = ChessTier.colors
-    val mine = ChestCatalog.items.filter { it.id in owned }
-    Column(modifier.fillMaxWidth().testTag(CHEST_COLLECTION_TAG), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val mine = ChestCatalog.items.count { it.id in owned }
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        TrainingHeader(stringResource(Res.string.chest_list_plate), onBack, stringResource(Res.string.nav_back))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(Res.string.chest_collection_title), style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
+            Text(stringResource(Res.string.chest_list_subtitle), style = ChessTier.type.speech, color = colors.support)
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(Res.string.chest_collection_title), style = ChessTier.type.plate, color = colors.ink)
-            Text(stringResource(Res.string.chest_collection_count, mine.size, ChestCatalog.items.size), style = ChessTier.type.plate, color = colors.ink)
+            Text(stringResource(Res.string.chest_section_items), style = ChessTier.type.plate, color = colors.ink)
+            Text(stringResource(Res.string.chest_collection_count, mine, ChestCatalog.items.size), style = ChessTier.type.plate, color = colors.ink)
         }
-        if (mine.isEmpty()) Text(stringResource(Res.string.chest_collection_empty), style = ChessTier.type.speech.copy(fontSize = 14.sp), color = colors.support)
-        mine.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { item -> ChestCard(item, item.id in fresh, { onSeen(item.id) }, Modifier.weight(1f)) }
-                if (row.size == 1) Box(Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth().testTag(CHEST_LIST_TAG), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ChestCatalog.items.chunked(PER_ROW).forEach { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { item -> ChestSeal(item, item.id in owned, item.id in fresh, onSeen, Modifier.weight(1f).fillMaxHeight()) }
+                    repeat(PER_ROW - row.size) { Box(Modifier.weight(1f)) }
+                }
             }
         }
+        if (mine == 0) Text(stringResource(Res.string.chest_collection_empty), style = ChessTier.type.speech.copy(fontSize = 14.sp), color = colors.support)
     }
 }
 
 @Composable
-private fun ChestCard(item: ChestItem, isNew: Boolean, onSeen: () -> Unit, modifier: Modifier) {
-    val colors = ChessTier.colors
-    Column(
-        modifier.heightIn(min = 120.dp).background(colors.bubble).border(1.dp, colors.ink).clickable(onClick = onSeen).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-    ) {
-        if (isNew) Text(stringResource(Res.string.chest_new).uppercase(), Modifier.testTag(CHEST_NEW_TAG).background(colors.good).padding(horizontal = 6.dp, vertical = 2.dp), style = ChessTier.type.plate.copy(fontSize = 10.sp), color = colors.background)
-        ChestItemArt(item, 64.dp)
-        Text(chestItemName(item), style = ChessTier.type.action.copy(fontSize = 13.sp), color = colors.ink, textAlign = TextAlign.Center)
-        Text(rarityLabel(item.rarity).uppercase(), style = ChessTier.type.plate.copy(fontSize = 10.sp), color = rarityColor(item.rarity, colors.ink, colors.accent, colors.good))
-    }
+private fun ChestSeal(item: ChestItem, owned: Boolean, isNew: Boolean, onSeen: (String) -> Unit, modifier: Modifier) {
+    val rarity = rarityLabel(item.rarity)
+    SealCard(
+        locked = !owned,
+        name = if (owned) chestItemName(item) else stringResource(Res.string.collectibles_unknown),
+        caption = if (isNew) stringResource(Res.string.chest_caption_new, rarity) else rarity,
+        modifier = if (isNew) modifier.testTag(CHEST_NEW_TAG) else modifier,
+        shadow = true,
+        onClick = if (owned) ({ onSeen(item.id) }) else null,
+    ) { if (owned) ChestItemArt(item, LIST_ART) else Badge(BadgeState.Locked, size = LIST_ART) }
 }

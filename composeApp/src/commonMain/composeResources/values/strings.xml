@@ -6,7 +6,6 @@
     <string name="nav_academy">Academia</string>
     <string name="nav_collectibles">Colecionáveis</string>
     <!-- Baú com recompensas variáveis (AC-TRE-31, #977): itens só visuais -->
-    <string name="chest_overline">Baú</string>
     <string name="chest_title_workout">Treino de hoje fechado!</string>
     <string name="chest_title_stars">Três estrelas!</string>
     <string name="chest_title_exam">Desafio vencido!</string>
@@ -20,10 +19,21 @@
     <string name="chest_kind_pieces">Peças de %1$s</string>
     <string name="chest_kind_portrait">Retrato de %1$s</string>
     <string name="chest_kind_line">Fala rara de %1$s</string>
+    <string name="chest_new_line">Novo na sua coleção</string>
+    <string name="chest_rarity_label">RARIDADE</string>
+    <string name="chest_origin_label">ORIGEM</string>
+    <string name="chest_origin_workout">Treino de hoje</string>
+    <string name="chest_origin_stars">Três estrelas</string>
+    <string name="chest_origin_exam">Desafio do andar</string>
     <string name="chest_collection_title">Do baú</string>
+    <string name="chest_collection_desc">Só para enfeitar, ganho nos treinos.</string>
+    <string name="chest_collection_open">Abrir a lista do baú</string>
+    <string name="chest_list_plate">COLECIONÁVEIS · BAÚ</string>
+    <string name="chest_list_subtitle">Nada aqui dá vantagem no jogo.</string>
+    <string name="chest_section_items">ITENS</string>
+    <string name="chest_caption_new">Novo · %1$s</string>
     <string name="chest_collection_count">%1$d de %2$d</string>
     <string name="chest_collection_empty">Feche o Treino de hoje, tire 3 estrelas numa lição ou vença o desafio do andar para abrir um baú. Os itens são só para enfeitar: não dão vantagem no jogo.</string>
-    <string name="nav_collectibles_new">Colecionáveis, tem item novo</string>
 
     <string name="nav_back">Voltar</string>
     <string name="nav_placeholder_trainings">Em breve: seu jogo livre.</string>

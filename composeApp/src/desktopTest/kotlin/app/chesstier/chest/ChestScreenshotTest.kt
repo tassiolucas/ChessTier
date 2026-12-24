@@ -10,13 +10,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import app.chesstier.journey.JourneyProgress
 import app.chesstier.runScreenTest
-import app.chesstier.ui.BottomBar
-import app.chesstier.ui.COLLECTIBLES_NEW_DOT_TAG
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalReduceMotion
-import app.chesstier.navigation.Destination
 import app.chesstier.ui.badge.CollectiblesScreen
 import app.chesstier.ui.chest.CHEST_CONTINUE_TAG
 import app.chesstier.ui.chest.CHEST_NEW_TAG
@@ -28,7 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
 
-/** AC-TRE-31 (#977): the chest that opens, the "novo" mark in Colecionáveis and the dot on the tab. */
+/** AC-TRE-31 (#977): the chest that opens, and the "novo" mark in the Colecionáveis chest card and list (the look: AC-LAY-19, ChestDesignSystemScreenshotTest). */
 @OptIn(ExperimentalTestApi::class)
 class ChestScreenshotTest {
     private val out = File("build/screenshots/chest").apply { mkdirs() }
@@ -45,9 +43,9 @@ class ChestScreenshotTest {
         waitForIdle()
         onNodeWithTag(CHEST_TAG, useUnmergedTree = true).assertExists()
         onNodeWithText("Peças de Igor").assertExists()
-        onNodeWithText("ÉPICO").assertExists()
+        onNodeWithText("Épico").assertExists()
         onNodeWithTag(CHEST_NEW_TAG, useUnmergedTree = true).assertExists()
-        onNodeWithText("Treino de hoje fechado!").assertExists()
+        onNodeWithText("TREINO DE HOJE FECHADO!").assertExists()
         shoot("aberto-novo-epico")
         onNodeWithTag(CHEST_CONTINUE_TAG, useUnmergedTree = true).performClick()
         assertEquals(1, closed)
@@ -76,17 +74,12 @@ class ChestScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithText("Do baú").assertExists()
-        assertEquals(1, onAllNodesWithTag(CHEST_NEW_TAG, useUnmergedTree = true).fetchSemanticsNodes().size, "only the unseen item carries NOVO")
-        onNodeWithText("Peças de Igor").performClick()
-        assertEquals(listOf(epicPieces.id), seen)
-    }
-
-    @Test fun ac_tre_31_the_tab_shows_a_dot_only_when_there_is_something_new() = runScreenTest {
-        var fresh = true
-        setContent { ChessTierTheme(night = false) { BottomBar(Destination.Home, {}, collectiblesNew = fresh) } }
+        onNodeWithText("Do baú").performScrollTo().assertExists()
+        assertEquals(1, onAllNodesWithTag(CHEST_NEW_TAG, useUnmergedTree = true).fetchSemanticsNodes().size, "the card says NOVO while something is unseen")
+        onNodeWithText("Do baú").performClick()
         waitForIdle()
-        assertEquals(1, onAllNodesWithTag(COLLECTIBLES_NEW_DOT_TAG, useUnmergedTree = true).fetchSemanticsNodes().size)
-        fresh = false
+        assertEquals(1, onAllNodesWithTag(CHEST_NEW_TAG, useUnmergedTree = true).fetchSemanticsNodes().size, "only the unseen item carries NOVO in the list")
+        onNodeWithText("Peças de Igor").performScrollTo().performClick()
+        assertEquals(listOf(epicPieces.id), seen)
     }
 }

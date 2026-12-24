@@ -621,7 +621,7 @@ fun ChessTierApp(
                         }
                     }
                 }
-                if (stack.showsBottomBar) BottomBar(stack.tab, onSelect = { stack = stack.selectTab(it) }, collectiblesNew = chestFresh.isNotEmpty())
+                if (stack.showsBottomBar) BottomBar(stack.tab, onSelect = { stack = stack.selectTab(it) })
             }
             app.chesstier.ui.dev.DevOverlay(facade)
             if (homeMenuOpen) {

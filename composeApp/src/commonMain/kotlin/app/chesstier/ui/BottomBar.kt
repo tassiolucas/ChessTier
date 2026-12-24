@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,9 +46,6 @@ private val TabItems = listOf(
     TabItem(Destination.Collectibles, Res.string.nav_collectibles, LineIconKind.Diamond),
 )
 
-/** Test tag of the dot on the Colecionáveis tab (AC-TRE-31). */
-const val COLLECTIBLES_NEW_DOT_TAG = "collectibles-new-dot"
-
 private const val MIN_LABEL_FIT = 0.5f
 private val LABEL_SIDE_PADDING = 2.dp
 
@@ -83,12 +76,6 @@ private fun FitLabel(text: String, color: Color) {
     }
 }
 
-/** The "novo" dot of the Colecionáveis tab: not interactive, so the accent is allowed here (own function, see NoAccentClickableTest). */
-@Composable
-private fun NewDot(modifier: Modifier) {
-    Box(modifier.size(8.dp).clip(CircleShape).background(ChessTier.colors.accent).testTag(COLLECTIBLES_NEW_DOT_TAG))
-}
-
 /** V2 bottom bar (board 2a, five equal columns since #286): 2px rule on top, line icon + uppercase label, ink stroke over the active tab. */
 @Composable
 fun BottomBar(
@@ -96,8 +83,6 @@ fun BottomBar(
     onSelect: (Destination.Tab) -> Unit,
     modifier: Modifier = Modifier,
     insets: WindowInsets = WindowInsets.navigationBars,
-    /** AC-TRE-31: um ponto na aba Colecionáveis quando há item novo do baú. */
-    collectiblesNew: Boolean = false,
 ) {
     val colors = ChessTier.colors
     Column(modifier.fillMaxWidth().background(colors.background)) {
@@ -112,12 +97,7 @@ fun BottomBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.fillMaxWidth().height(3.dp).background(if (active) colors.ink else colors.background))
-                    Box(Modifier.padding(top = 8.dp)) {
-                        LineIcon(item.icon, color, Modifier, size = 24.dp)
-                        if (collectiblesNew && item.tab == Destination.Collectibles) {
-                            NewDot(Modifier.align(Alignment.TopEnd))
-                        }
-                    }
+                    LineIcon(item.icon, color, Modifier.padding(top = 8.dp), size = 24.dp)
                     FitLabel(stringResource(item.label).uppercase(), color)
                 }
             }
