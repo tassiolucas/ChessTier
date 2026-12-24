@@ -100,6 +100,41 @@
    "manual": false
   },
   {
+   "id": "match-history",
+   "nome": "Histórico de partidas",
+   "aba": "Início",
+   "dev": "history",
+   "passos": [
+    "Início > Histórico de partidas (a linha aparece depois da primeira partida salva)"
+   ],
+   "expect": [
+    "Histórico"
+   ],
+   "estados": [
+    "sem partidas",
+    "com partidas"
+   ],
+   "ref": [],
+   "origem": "AC-PAR-06",
+   "fluxo": false,
+   "manual": false
+  },
+  {
+   "id": "match-replay",
+   "nome": "Partida do histórico, lance a lance",
+   "aba": "Início",
+   "dev": null,
+   "passos": [
+    "Histórico de partidas > tocar numa partida (precisa de uma partida salva)"
+   ],
+   "expect": [],
+   "estados": [],
+   "ref": [],
+   "origem": "AC-PAR-07",
+   "fluxo": false,
+   "manual": true
+  },
+  {
    "id": "board-picker",
    "nome": "Escolha do tabuleiro",
    "aba": "Início",

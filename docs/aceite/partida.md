@@ -43,3 +43,19 @@
 - **Roteiro:** unit
 - **Issue/PR:** #177
 - **Status conhecido:** em revisão; falta o QA no emulador.
+
+### AC-PAR-06: histórico de partidas com resultado, adversário, dia e os números do topo
+- **Pedido:** Tássio, 24/12/2026: "Quero implementar um histórico das partidas."
+- **Critério:** O Início mostra "Histórico de partidas" depois da primeira partida terminada (antes, a linha não aparece). A tela lista toda partida guardada (até 500), da mais nova para a mais antiga, agrupada por dia do aparelho ("Hoje", "Ontem", data), com o resultado em letra e cor (V, E, D), contra quem foi (lição N do tutor, desafio, jogo livre com o nível do motor), número de lances e a cor jogada. No topo: total, aproveitamento, vitórias, empates e derrotas, a sequência de vitórias atual e o recorde. Os filtros (todas, vitórias, empates, derrotas) trocam a lista e não mexem nos números do topo. Sem partida, a tela convida a jogar. Partida salva antes desta mudança entra no histórico (sem modo salvo, vale o que o registro já diz).
+- **Prova:** unit `MatchHistoryTest` (16), `HistoryDestinationTest` (5), `LaunchTargetTest`; tela `MatchHistoryScreenTest` (nomes `acPar06*`); gate de prints `match-history` (vazio pelo deeplink `history`, com partidas com o dia fixo).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** no PR; falta o QA no aparelho (jogar duas partidas, conferir a lista, os filtros e a virada do dia).
+
+### AC-PAR-07: partida do histórico abre lance a lance e leva à revisão dela
+- **Pedido:** Tássio, 24/12/2026: histórico das partidas (mesmo pedido do AC-PAR-06); o histórico só serve se der para rever a partida.
+- **Critério:** Tocar numa partida do histórico abre a partida na posição final, com a barra de lances para ir e voltar (notação em português) e o último lance marcado no tabuleiro, do lado em que a pessoa jogou. Embaixo, a entrada da revisão daquela partida: com lances-chave, o número deles e o botão de revisar (com o tutor, ou sem ele no jogo livre); partida limpa diz que é limpa; partida sem análise oferece "Tentar de novo". Partida curta de lição passa a guardar a posição de partida, então também abre lance a lance; as salvas antes disso, sem a posição, dizem que os lances não dão para rever em vez de mostrar um tabuleiro errado.
+- **Prova:** unit `MatchReplayTest` (5); tela `MatchHistoryScreenTest` (nomes `acPar07*`); gate de prints `match-replay`.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** no PR; falta o QA no aparelho (abrir uma partida de lição curta nova e uma antiga).
