@@ -39,8 +39,8 @@ object ChestCatalog {
     val items: List<ChestItem> = listOf(
         board("spatial", C), board("papercut", C), board("totoy", C), board("firi", C), board("celtic", C),
         board("rhosgfx", R), board("fantasy", R), board("kiwen", R), board("formas", R), board("tinteiro", R),
-        portrait("sarah", C), portrait("raffi", C), portrait("carol", C), portrait("roberto", R),
-        portrait("thiele", E), portrait("igor", E),
+        // Retrato só de tutor com arte no app (bust ou bust_hd); carol, roberto, thiele e igor voltam quando a arte existir.
+        portrait("sarah", C), portrait("raffi", C),
         pieces("raffi", R), pieces("carol", R), pieces("roberto", E), pieces("thiele", E), pieces("igor", E),
         line("sarah", 1, R, "Todo mestre já foi alguém que não sabia mover o cavalo."),
         line("raffi", 1, R, "Calma não é lentidão. É escolher o lance antes de a pressa escolher por você."),

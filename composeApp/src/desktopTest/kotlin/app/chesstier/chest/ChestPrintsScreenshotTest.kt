@@ -59,15 +59,15 @@ class ChestPrintsScreenshotTest {
     }
 
     @Test fun prints() {
-        shoot("recompensa-novo-epico") { ChestOpenCelebration(opening("pieces:igor", ChestTrigger.WORKOUT), {}) }
+        shoot("recompensa-epico") { ChestOpenCelebration(opening("pieces:igor", ChestTrigger.WORKOUT), {}) }
         shoot("recompensa-novo-comum-tabuleiro") { ChestOpenCelebration(opening("board:spatial", ChestTrigger.THREE_STARS), {}) }
-        shoot("recompensa-novo-raro-retrato") { ChestOpenCelebration(opening("portrait:roberto", ChestTrigger.EXAM), {}) }
-        shoot("recompensa-novo-fala") { ChestOpenCelebration(opening("line:raffi:1", ChestTrigger.WORKOUT), {}) }
+        shoot("recompensa-retrato") { ChestOpenCelebration(opening("portrait:raffi", ChestTrigger.EXAM), {}) }
+        shoot("recompensa-fala") { ChestOpenCelebration(opening("line:raffi:1", ChestTrigger.WORKOUT), {}) }
         shoot("recompensa-repetido", ) { ChestOpenCelebration(opening("board:spatial", ChestTrigger.THREE_STARS, dup = true), {}) }
         shoot("colecionaveis-cartao-vazio", tall = 1500, content = withBar { CollectiblesScreen(journey) })
-        shoot("colecionaveis-cartao-novo", tall = 1500, content = withBar { CollectiblesScreen(journey, chestOwned = setOf("pieces:igor", "board:spatial"), chestFresh = setOf("pieces:igor")) })
-        shoot("lista-vazia", tall = 1100, content = withBar { ChestListScreen(emptySet(), emptySet(), {}, {}) })
-        shoot("lista-com-itens", tall = 1100, content = withBar {
+        shoot("colecionaveis-cartao", tall = 1500, content = withBar { CollectiblesScreen(journey, chestOwned = setOf("pieces:igor", "board:spatial"), chestFresh = setOf("pieces:igor")) })
+        shoot("lista-vazia", tall = 1400, content = withBar { ChestListScreen(emptySet(), emptySet(), {}, {}) })
+        shoot("lista-com-itens", tall = 1400, content = withBar {
             ChestListScreen(setOf("pieces:igor", "board:spatial", "portrait:sarah", "line:raffi:1", "board:fantasy"), setOf("pieces:igor"), {}, {})
         })
     }

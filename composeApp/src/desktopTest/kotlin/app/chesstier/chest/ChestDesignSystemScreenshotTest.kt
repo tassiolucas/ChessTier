@@ -85,7 +85,7 @@ class ChestDesignSystemScreenshotTest {
         onNodeWithText(rareLine.text!!).assertExists()
     }
 
-    @Test fun `AC-LAY-19 the Colecionaveis chest is a card of COLECOES - title, line and the plate N DE 26`() = runScreenTest {
+    @Test fun `AC-LAY-19 the Colecionaveis chest is a card of COLECOES - title, line and the plate N DE 22`() = runScreenTest {
         setContent { ChessTierTheme(night = false) { CollectiblesScreen(JourneyProgress(JourneyProgress.initialFloors()), chestOwned = setOf(epicPieces.id)) } }
         waitForIdle()
         onNodeWithText("COLEÇÕES").performScrollTo().assertExists()

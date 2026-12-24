@@ -85,6 +85,7 @@ import app.chesstier.ui.HAIRLINE_WIDTH
 import app.chesstier.ui.PieceGlyph
 import app.chesstier.ui.ScreenInsetsFrame
 import app.chesstier.ui.TutorArt
+import app.chesstier.ui.TutorPlaceholder
 import app.chesstier.ui.badge.CollectionEntryCard
 import app.chesstier.ui.badge.SealCard
 import app.chesstier.ui.badge.StatCell
@@ -130,8 +131,8 @@ fun chestItemName(item: ChestItem): String {
 }
 
 /**
- * The art of the item, made of what the app already has: board colours, the tutor's pieces, the tutor's portrait, or, for a rare line,
- * the insignia diamond filled with the tutor's dark square (there is no line art). [elevated] adds the flat shadow of the reward moments.
+ * The art of the item, made of what the app already has: board colours, the tutor's pieces, the tutor's portrait (also for a rare line, which has no art of its own;
+ * a tutor without a portrait gets the placeholder). [elevated] adds the flat shadow of the reward moments.
  */
 @Composable
 fun ChestItemArt(item: ChestItem, size: Dp, modifier: Modifier = Modifier, elevated: Boolean = false) {
@@ -154,20 +155,17 @@ fun ChestItemArt(item: ChestItem, size: Dp, modifier: Modifier = Modifier, eleva
                 Box(Modifier.weight(1f)) { PieceGlyph('q', Modifier.fillMaxSize(), pieces = set) }
             }
         }
-        ChestKind.PORTRAIT -> {
-            val art = TutorArt.bustHd(item.ref) ?: Roster.byId(item.ref)?.let { TutorArt.bust(it.name) }
-            if (art != null) Image(painterResource(art), contentDescription = null, modifier = modifier.size(size))
-            else TutorSeal(item.ref, modifier, size) // no portrait yet for this tutor: the insignia diamond in the tutor's colour, nothing new drawn
-        }
-        ChestKind.LINE -> TutorSeal(item.ref, modifier, size)
+        ChestKind.PORTRAIT, ChestKind.LINE -> TutorPortrait(item.ref, modifier, size)
     }
 }
 
-/** The insignia diamond filled with the dark square of the tutor, as the kit draws an earned insignia. */
+/** The tutor's portrait the app already has (bust_hd, else bust); a tutor without art gets the [TutorPlaceholder] of the main. */
 @Composable
-private fun TutorSeal(tutorId: String, modifier: Modifier, size: Dp) {
-    val dark = Roster.byId(tutorId)?.let { Color(OpponentBoards.forOpponent(it).skin.day.dark) } ?: ChessTier.colors.ink
-    Badge(BadgeState.Earned(dark), modifier, size)
+private fun TutorPortrait(tutorId: String, modifier: Modifier, size: Dp) {
+    val tutor = Roster.byId(tutorId)
+    val art = TutorArt.bustHd(tutorId) ?: tutor?.let { TutorArt.bust(it.name) }
+    if (art != null) Image(painterResource(art), contentDescription = null, modifier = modifier.size(size))
+    else TutorPlaceholder(tutor?.name ?: tutorId, modifier.size(size))
 }
 
 private val ART_SHADOW = 8.dp
@@ -206,16 +204,16 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
                 val compact = maxHeight < COMPACT_HEIGHT
                 val artSize = if (compact) COMPACT_ART else ART_SIZE
                 DiamondConfetti(Modifier.align(Alignment.TopCenter), frame.confetti, kind.intensity)
-                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 24.dp)) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = if (compact) 12.dp else 24.dp)) {
                     // Content scrolls; "Continuar" is a fixed footer, as in the insignia screen (#475).
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Spacer(Modifier.height(if (compact) 16.dp else 40.dp))
+                        Spacer(Modifier.height(if (compact) 8.dp else 40.dp))
                         Overline(stringResource(title), align = TextAlign.Center)
-                        Spacer(Modifier.height(if (compact) 12.dp else 32.dp))
+                        Spacer(Modifier.height(if (compact) 8.dp else 32.dp))
                         Box(Modifier.graphicsLayer { alpha = frame.cards[0]; scaleX = frame.titleScale; scaleY = frame.titleScale }.padding(end = ART_SHADOW, bottom = ART_SHADOW)) {
                             ChestItemArt(item, if (item.kind == ChestKind.PIECES) artSize * 1.4f else artSize, elevated = item.kind == ChestKind.BOARD || item.kind == ChestKind.PIECES)
                         }
-                        Spacer(Modifier.height(if (compact) 12.dp else 28.dp))
+                        Spacer(Modifier.height(if (compact) 8.dp else 28.dp))
                         Text(
                             chestItemName(item), style = ChessTier.type.speech.copy(fontSize = 36.sp, lineHeight = 42.sp), color = colors.ink,
                             textAlign = TextAlign.Center, onTextLayout = audit,
@@ -227,7 +225,7 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
                             Spacer(Modifier.height(12.dp))
                             SpeechBubble(text = item.text.orEmpty(), hasMore = false, tailSide = TailSide.Start)
                         }
-                        Spacer(Modifier.height(if (compact) 12.dp else 24.dp))
+                        Spacer(Modifier.height(if (compact) 8.dp else 24.dp))
                         Row(Modifier.fillMaxWidth().graphicsLayer { alpha = frame.cards[0] }.height(IntrinsicSize.Min).hairline(colors.ink)) {
                             StatCell(stringResource(Res.string.chest_rarity_label), rarityLabel(item.rarity), Modifier.weight(1f), small = true)
                             Box(Modifier.width(HAIRLINE_WIDTH).fillMaxHeight().background(colors.ink))
@@ -236,7 +234,7 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
                     }
                     ChessButton(
                         stringResource(Res.string.chest_continue), ButtonKind.Primary, onContinue,
-                        Modifier.fillMaxWidth().padding(top = 12.dp).testTag(CHEST_CONTINUE_TAG),
+                        Modifier.fillMaxWidth().padding(top = if (compact) 8.dp else 12.dp).testTag(CHEST_CONTINUE_TAG),
                     )
                 }
             }
@@ -244,7 +242,7 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
     }
 }
 
-/** The card of the COLEÇÕES section (board 8a) that opens the chest list: action title, line, and the plate "N DE 26 ›" (plus "NOVO" while there is something unseen). */
+/** The card of the COLEÇÕES section (board 8a) that opens the chest list: action title, line, and the plate "N DE 22 ›" (plus "NOVO" while there is something unseen). */
 @Composable
 fun ChestEntryCard(owned: Set<String>, hasNew: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) = CollectionEntryCard(
     stringResource(Res.string.chest_collection_title), stringResource(Res.string.chest_collection_desc),
