@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -60,9 +61,11 @@ class TrainingLearnScreenshotTest {
         setContent {
             CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
                 ChessTierTheme(night = false) {
-                    PaperBackground {
-                        val view = remember(tick) { flow.view() }
-                        TrainingScreen(view, trainingContext(TrainingSubject("italiana", null, null, null), flow, null, null), null, actions)
+                    AppBoard {
+                        PaperBackground {
+                            val view = remember(tick) { flow.view() }
+                            TrainingScreen(view, trainingContext(TrainingSubject("italiana", null, null, null), flow, null, null), null, actions)
+                        }
                     }
                 }
             }
@@ -131,27 +134,29 @@ class TrainingLearnScreenshotTest {
         val picked = mutableListOf<Int>()
         setContent {
             ChessTierTheme(night = false) {
-                PaperBackground {
-                    val ctx = trainingContext(TrainingSubject("italiana", null, null, null), flow, null, null).copy(
-                        chapters = listOf(ChapterRow(1, 0, 3, 3), ChapterRow(2, 3, 2, 2)), chapter = 1, medal = Medal.SILVER,
-                    )
-                    TrainingScreen(
-                        flow.view(), ctx, null,
-                        TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, onPickChapter = { picked += it }),
-                    )
+                AppBoard {
+                    PaperBackground {
+                        val ctx = trainingContext(TrainingSubject("italiana", null, null, null), flow, null, null).copy(
+                            chapters = listOf(ChapterRow(1, 0, 3, 3), ChapterRow(2, 3, 2, 2)), chapter = 1, medal = Medal.SILVER,
+                        )
+                        TrainingScreen(
+                            flow.view(), ctx, null,
+                            TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, onPickChapter = { picked += it }),
+                        )
+                    }
                 }
             }
         }
         onNodeWithText("Lances 1 a 3 · atual").performScrollTo().assertIsDisplayed()
         onNodeWithText("Lances 4 a 5").performScrollTo().assertIsDisplayed()
-        onNodeWithTag("medal").assertTextEquals("DOMÍNIO: PRATA")
+        onNodeWithTag("medal").onChild().assertTextEquals("DOMÍNIO: PRATA") // the tag sits on the chip box; the text is its child
         onNodeWithTag("chapter-2").performScrollTo().performClick()
         assertEquals(listOf(2), picked)
     }
 
     @Test fun `AC-ACA-24 no chapters no card`() = runScreenTest {
         val flow = flowOf(pack({ "Plano de $it." }))
-        setContent { ChessTierTheme(night = false) { PaperBackground { TrainingScreen(flow.view(), trainingContext(TrainingSubject("italiana", null, null, null), flow, null, null), null, TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {})) } } }
+        setContent { ChessTierTheme(night = false) { AppBoard { PaperBackground { TrainingScreen(flow.view(), trainingContext(TrainingSubject("italiana", null, null, null), flow, null, null), null, TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {})) } } } }
         onNodeWithTag("chapters-card").assertDoesNotExist()
     }
 }

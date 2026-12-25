@@ -55,7 +55,7 @@ class AcademyDsPr997ScreenshotTest {
      * capturar; sem isso o print pega o primeiro quadro, com "Siga a seta" e nenhuma seta.
      */
     private fun render(w: Int, h: Int, font: Float, night: Boolean, settle: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit): Bitmap {
-        val scene = ImageComposeScene(w * 2, h * 2, Density(2f, font)) { ChessTierTheme(night = night) { PaperBackground { content() } } }
+        val scene = ImageComposeScene(w * 2, h * 2, Density(2f, font)) { ChessTierTheme(night = night) { AppBoard(night) { PaperBackground { content() } } } }
         scene.render(0); scene.render(250_000_000L)
         if (settle) for (ms in 500L..2_000L step 250L) scene.render(ms * 1_000_000L)
         val image = scene.render(if (settle) 2_500_000_000L else 1_000_000_000L)
@@ -135,6 +135,25 @@ class AcademyDsPr997ScreenshotTest {
         var n = 0
         for (y in 0 until withArrow.height) for (x in 0 until withArrow.width) if (withArrow.getColor(x, y) != without.getColor(x, y)) n++
         return n
+    }
+
+    /** AC-TAB-12: the print wears the player's Clássico (default preference), through the app's own ProvidePlayerBoard; never the hatched Jornal fallback. */
+    @Test fun `AC-TAB-12 the guided print wears the players Classico and no other board`() {
+        val flow = TrainingFlow(pack, checkNotNull(TrainingSession.of(pack)))
+        flow.start(); flow.rest()
+        val ctx = trainingContext(subject(), flow, null, null)
+        for (night in listOf(false, true)) {
+            var ambient: app.chesstier.ui.ChessStyle? = null
+            val bmp = render(360, 1250, 1f, night, SETTLE_ARROWS) {
+                ambient = app.chesstier.ui.LocalChessStyle.current
+                TrainingScreen(flow.view(), ctx, null, noActions)
+            }
+            val classico = app.chesstier.journey.OpponentBoards.GENERIC.skin.colors(night)
+            val board = checkNotNull(ambient).board
+            assertTrue(board.pattern != app.chesstier.ui.SquarePattern.Halftone, "hatched Jornal board (night=$night)")
+            assertTrue(board.light.toArgb() == Color(classico.light.toInt()).toArgb() && board.dark.toArgb() == Color(classico.dark.toInt()).toArgb(), "not the player's Clássico (night=$night)")
+            assertTrue(hasColor(bmp, Color(classico.dark.toInt())), "Clássico dark square missing from the print (night=$night)")
+        }
     }
 
     @Test fun `AC-LAY-18 AC-ANI-08 the guided print shows the arrow, not the first frame of its growth`() {
