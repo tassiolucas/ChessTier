@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AC-ACA-26: estrelas e medalhas dos treinos da Academia sem capítulos (finais, meio-jogo, aberturas curtas). -->
+    <string name="academy_training_stars_3">Sem erro e sem pedir o lance.</string>
+    <string name="academy_training_stars_2">Você não pediu o lance. Sem nenhum erro, vem a terceira estrela.</string>
+    <string name="academy_training_stars_1">Você pediu o lance. Sem pedir, já são duas estrelas.</string>
+    <string name="academy_mastery_up">Medalha nova</string>
+    <string name="academy_mastery_goal_finish">Termine o treino uma vez para o bronze.</string>
+    <string name="academy_mastery_goal_clean">Para a prata: um treino sem erro e sem pedir o lance.</string>
+    <string name="academy_mastery_goal_another_day">Para o ouro: repita sem erro em outro dia.</string>
+    <string name="academy_mastery_goal_mastered">Ouro: sem erro em dois dias diferentes. Ficou na cabeça.</string>
+</resources>

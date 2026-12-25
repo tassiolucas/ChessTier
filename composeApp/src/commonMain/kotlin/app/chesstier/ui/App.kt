@@ -261,6 +261,8 @@ fun ChessTierApp(
       val animationSpeed by facade.animationSpeed.speed.collectAsState()
       var homeMenuOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
       androidx.compose.runtime.CompositionLocalProvider(LocalReduceMotion provides reduceMotion, LocalReduceMotionNow provides rememberSystemReduceMotionNow(), LocalAppMuted provides facade.voiceMuted.collectAsState().value, LocalSlideMs provides animationSpeed.slideMs, app.chesstier.academy.LocalJourney provides journey,
+        // AC-ACA-26: estrelas e medalhas dos treinos sem capítulos, para a tela de fim e as listas.
+        app.chesstier.academy.training.LocalAcademyMastery provides androidx.compose.runtime.remember(facade) { app.chesstier.academy.training.AcademyMasteryEnv(facade.academyMastery.book, facade::recordAcademyTraining) },
         // AC-ACA-23: estrelas por capítulo e XP da pergunta do plano, no mesmo armazenamento do progresso.
         app.chesstier.academy.training.LocalAcademyLearning provides androidx.compose.runtime.remember(facade) {
             app.chesstier.academy.training.AcademyLearning(facade.chapters, facade::onChapterFinished, facade::onPlanQuizRight)

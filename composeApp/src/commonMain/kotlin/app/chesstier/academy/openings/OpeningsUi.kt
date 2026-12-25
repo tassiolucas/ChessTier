@@ -55,6 +55,7 @@ import androidx.compose.material3.Text
 import app.chesstier.ui.kit.MIN_TOUCH_TARGET
 import app.chesstier.ui.kit.NotationText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import app.chesstier.MoveHighlight
@@ -305,14 +306,20 @@ private fun Modifier.heightMin() = this.fillMaxWidth().defaultMinSize(minHeight 
 @Composable
 private fun FichaRow(f: Ficha, onClick: () -> Unit) {
     val line = PortugueseNotation.fromSan(f.pgn)
+    // AC-ACA-21: stars and medal of this opening's training, once it was finished at least once.
+    val mastery = app.chesstier.academy.training.LocalAcademyMastery.current?.book?.collectAsState()?.value?.of(MASTERY_TRACK, f.id)
     InkBox(onClick = onClick) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(f.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(levelsText(f), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
         }
         Text("${f.eco} · ${sideText(f.side)} · $line", style = MaterialTheme.typography.bodySmall.copy(color = ChessTier.colors.support))
+        mastery?.let { app.chesstier.academy.training.MasteryMark(it) }
     }
 }
+
+/** Track of the openings in the training packs and in the mastery book: the same word [TrainRoute] trains with. */
+internal const val MASTERY_TRACK = "openings"
 
 /** Ply (1-based, as the move bar counts) of the first move in [sans] written like [token] in Portuguese; null if it is not on the line. */
 internal fun plyOfMove(sans: List<String>, token: String): Int? {

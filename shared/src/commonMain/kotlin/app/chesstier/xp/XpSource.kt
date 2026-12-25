@@ -10,6 +10,8 @@ enum class XpSource(val amount: Int, val celebrated: Boolean = true) {
     PLAN_QUIZ(5, celebrated = false),
     PUZZLE(15),
     LESSON_WON(30),
+    /** Um treino da Academia sem capítulos levado até o fim (AC-ACA-26): menos que uma lição, porque pode ser refeito. */
+    TRAINING_DONE(20),
     WORKOUT_DONE(50),
     STREAK_KEPT(10),
     FREE_GAME_WIN(40),

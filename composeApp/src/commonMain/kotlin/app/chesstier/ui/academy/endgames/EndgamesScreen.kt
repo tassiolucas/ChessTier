@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -109,6 +110,10 @@ private fun LessonRow(lesson: EndgameLesson, done: Boolean, onClick: () -> Unit)
                 Text(tag, style = ChessTier.type.plate.copy(color = colors.ink))
             }
             Text(stringResource(lessonIdea.getValue(lesson.id)), style = ChessTier.type.speech.copy(color = colors.support))
+            // AC-ACA-21: stars and medal of this ending's training ("Treinar o final"), once it was finished at least once.
+            val packId = app.chesstier.training.session.TrainingThemes.packFor(app.chesstier.training.session.TrainingTrack.ENDGAMES, lesson.id)
+            val book = app.chesstier.academy.training.LocalAcademyMastery.current?.book?.collectAsState()?.value
+            if (packId != null && book != null) app.chesstier.academy.training.MasteryMark(book.of(ENDGAMES_TRACK, packId))
         }
         LineIcon(LineIconKind.Next, colors.ink, size = 18.dp)
     }
@@ -129,3 +134,6 @@ private fun PlayCard(onClick: () -> Unit) {
         LineIcon(LineIconKind.Next, colors.ink, size = 18.dp)
     }
 }
+
+/** Track of the endings in the training packs and in the mastery book: the same word [EndgamesRoute] trains with. */
+internal const val ENDGAMES_TRACK = "endgames"
