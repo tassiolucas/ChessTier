@@ -108,6 +108,8 @@ fun ChessTierApp(
     val profile by facade.profile.collectAsState()
     val recentGames by facade.recentGames.collectAsState()
     val badgeEarned by facade.badgeEarned.collectAsState()
+    val chestOwned by facade.chests.owned.collectAsState()
+    val chestFresh by facade.chests.fresh.collectAsState()
     LaunchedEffect(badgeEarned) {
         if (badgeEarned != null && stack.current != Destination.BadgeEarned) stack = stack.push(Destination.BadgeEarned)
     }
@@ -428,6 +430,7 @@ fun ChessTierApp(
                                     videosUnlocked = app.chesstier.badge.tutorVideoEntries(journey, seenVideos).count { it.unlocked },
                                     onOpenVideos = { stack = stack.push(Destination.TutorVideos) },
                                     onOpenBoards = { stack = stack.push(Destination.TutorBoards) },
+                                    chestOwned = chestOwned, chestFresh = chestFresh, onChestSeen = facade.chests::markSeen,
                                 )
                             }
                             Destination.Progress -> app.chesstier.ui.progress.KnowledgeProgressScreen(facade, onBack = goBack)
@@ -635,6 +638,9 @@ fun ChessTierApp(
             val levelUp by facade.xp.levelUp.collectAsState()
             xpGain?.takeIf { levelUp == null }?.let { app.chesstier.ui.home.XpGainToast(it, onDone = facade.xp::dismissGain) }
             levelUp?.let { app.chesstier.ui.home.LevelUpCelebration(it, onContinue = facade.xp::dismissLevelUp) }
+            // AC-TRE-31: o baú espera as outras celebrações (Elo, nível) e as telas de fim (insígnia, lição): só abre numa aba, para não tocar dois jingles juntos.
+            val chest by facade.chestOpening.collectAsState()
+            chest?.takeIf { celebrating == null && levelUp == null && stack.showsBottomBar }?.let { app.chesstier.ui.chest.ChestOpenCelebration(it, onContinue = facade::dismissChest) }
         }
       }
       }

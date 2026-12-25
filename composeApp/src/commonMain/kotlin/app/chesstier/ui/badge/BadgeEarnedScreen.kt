@@ -152,8 +152,9 @@ private fun StatBlocks(state: BadgeEarnedUiState, nextName: String?, frame: Cele
     }
 }
 
+/** One cell of the 2h / 8b table: plate label over an action value. Also the chest reward (AC-LAY-19). */
 @Composable
-private fun StatCell(label: String, value: String, modifier: Modifier, small: Boolean = false) {
+internal fun StatCell(label: String, value: String, modifier: Modifier, small: Boolean = false) {
     val colors = ChessTier.colors
     Column(modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = ChessTier.type.plate, color = colors.support)

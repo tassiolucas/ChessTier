@@ -1379,6 +1379,18 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: unit (ErrorHelpFollowsThePieceTest) e tela (ErrorHelpFollowsThePieceScreenshotTest) verdes, vermelho sem a correção; print em docs/evidence/ac-aul-47. Falta QA no aparelho."
   },
+  "AC-TRE-31": {
+    "issue": "#977",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: ChestTest, ChestFacadeTest e ChestScreenshotTest verdes; prints em docs/evidence/ac-tre-31 (tela cheia, sem ponto na aba). Falta QA no aparelho (animação e som)."
+  },
+  "AC-LAY-19": {
+    "issue": "#977",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: ChestDesignSystemScreenshotTest verde, vermelho sem a correção (7 testes); goldens de collectibles regravados; prints ao lado de 2h, 8b e 8a. Falta a aprovação do Dono."
+  },
   "AC-AUL-48": {
     "issue": "#994",
     "roteiro": "unit e desktop-print",
