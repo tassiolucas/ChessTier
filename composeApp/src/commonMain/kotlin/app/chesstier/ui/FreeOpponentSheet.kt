@@ -71,7 +71,7 @@ fun FreeOpponentSheet(
                 Text(stringResource(Res.string.free_opp_tutors_hint), style = ChessTier.type.plate.copy(color = colors.support))
                 tutors.forEach { tutor ->
                     OpponentRow(
-                        name = tutor.name, detail = null, elo = eloOf(FreeOpponent.Tutor(tutor.id)), bust = lessonBust(tutor.name), initial = tutor.name.first(),
+                        name = tutor.name, detail = null, elo = eloOf(FreeOpponent.Tutor(tutor.id)), bust = lessonBust(tutor.name), bustAlignment = bustThumbnailAlignment(tutor.id), initial = tutor.name.first(),
                         selected = selected == FreeOpponent.Tutor(tutor.id),
                     ) { onSelect(FreeOpponent.Tutor(tutor.id)) }
                 }
@@ -100,7 +100,7 @@ fun FreeOpponentSheet(
 }
 
 @Composable
-private fun OpponentRow(name: String, detail: String?, elo: Int, bust: org.jetbrains.compose.resources.DrawableResource?, initial: Char?, selected: Boolean, onClick: () -> Unit) {
+private fun OpponentRow(name: String, detail: String?, elo: Int, bust: org.jetbrains.compose.resources.DrawableResource?, initial: Char?, bustAlignment: androidx.compose.ui.Alignment = Alignment.TopCenter, selected: Boolean, onClick: () -> Unit) {
     val colors = ChessTier.colors
     val look = if (selected) Modifier.flatShadow(colors.ink, 3.dp).background(colors.ink) else Modifier.background(colors.bubble).hairline(colors.ink)
     val text = if (selected) colors.background else colors.ink
@@ -110,7 +110,7 @@ private fun OpponentRow(name: String, detail: String?, elo: Int, bust: org.jetbr
     ) {
         Box(Modifier.size(MIN_TOUCH_TARGET).clipToBounds().background(colors.support.copy(alpha = 0.18f)), Alignment.Center) {
             when {
-                bust != null -> Image(painterResource(bust), null, Modifier.size(MIN_TOUCH_TARGET), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+                bust != null -> Image(painterResource(bust), null, Modifier.size(MIN_TOUCH_TARGET), contentScale = ContentScale.Crop, alignment = bustAlignment)
                 initial != null -> TutorPlaceholder(name, Modifier.fillMaxSize())
                 else -> Text("♞", style = ChessTier.type.characterName.copy(color = colors.ink, fontSize = 24.sp))
             }
