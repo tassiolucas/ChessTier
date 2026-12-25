@@ -315,3 +315,10 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #978
 - **Status conhecido:** pedido novo.
+### AC-TRE-34: tempos do ciclo aparecem como minutos e segundos
+- **Pedido:** defeito achado em 24/12/2026, ao escrever um relógio para as Táticas: os tempos do ciclo Woodpecker saíam como "3:%2$02d", porque o formato com zero à esquerda não é trocado pelo texto de recurso.
+- **Critério:** todo tempo das Táticas (ciclo feito, meta do próximo ciclo) aparece como m:ss, com dois dígitos nos segundos ("3:05").
+- **Prova:** unit `TacticsClockTest`; tela `TacticsPlayTest`.
+- **Roteiro:** unit e desktop
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** corrigido no PR. O id é 34 porque os PRs #998 e #999, abertos, usam do 31 ao 33.

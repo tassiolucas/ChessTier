@@ -803,6 +803,12 @@
     "status": "pendente",
     "ultima_evidencia": "KeyMomentPickerTest e ReviewExplainerTest: vermelho sem a correção, verde com ela; print free-match/revisao-chance-aproveitada no gate."
   },
+  "AC-REV-13": {
+    "issue": "#1000",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR #1000: MoveBarActiveChipTest (vermelho sem a correção, verde com ela) e prints em retrato e paisagem; falta a aprovação do Dono."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
@@ -1355,6 +1361,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-24: PuzzleRushDesignSystemScreenshotTest e prints ao lado do Penpot (PR #999); falta a aprovação do Dono."
   },
+  "AC-LAY-20": {
+    "issue": "#1000",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR #1000: MatchDesignSystemScreenshotTest e prints ao lado do Penpot; falta a aprovação do Dono."
+  },
   "AC-REL-15": {
     "issue": "#943",
     "roteiro": "desktop-print",
@@ -1439,6 +1451,42 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: unit (ErrorHelpFollowsThePieceTest) e tela (ErrorHelpFollowsThePieceScreenshotTest) verdes, vermelho sem a correção; print em docs/evidence/ac-aul-47. Falta QA no aparelho."
   },
+  "AC-PAR-06": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-PAR-07": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-AUL-49": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-AUL-50": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-AUL-51": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-TRE-34": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
   "AC-AUL-48": {
     "issue": "#994",
     "roteiro": "unit e desktop-print",
@@ -1450,5 +1498,11 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: IntroVideoErrorVeilScreenshotTest verde; vermelho sem o véu; prints em docs/evidence/ac-vid-11. Falta QA."
+  },
+  "AC-AUL-52": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: LessonCardsNeverCutTest vermelho sem a correção e verde com ela; falta o CI do PR e o QA no aparelho."
   }
 }

@@ -182,3 +182,15 @@
 - **Issue/PR:** #978 (PR #999)
 - **Status conhecido:** em andamento (PR #999); aguarda a aprovação do Dono.
 
+
+### AC-LAY-20: as telas do histórico seguem o Design System do Penpot, sem estilo novo
+- **Pedido:** Dono, 24/12/2026: "Quero que pegue o padrão que está no Penpot e vamos adequar essas telas ao Design System do Penpot. Não quero nenhuma estilização, nem tabuleiro, nada novo. Quero o que já estamos seguindo como padrão."
+- **Critério:**
+  - A lista de partidas se chama "Revisar partidas" (título da tela e linha do Início, como em 5d e 7a). O cabeçalho é a seta de voltar com a plaquinha centralizada na mesma linha, e o título abaixo (5b, 6e).
+  - Os números são a faixa de células do 6h (número e rótulo, linhas de 2 px, sem sombra), sem barra colorida, sem bolinha de cor e sem quadrado de letra. O filtro é o seletor segmentado do 6e, numa linha só, mesmo em 640×360 e com fonte 1,3. As linhas são as do Início (título de ação com o adversário, fala "Vitória · 4 lances · de brancas", › à direita, linha de 1 px).
+  - A partida lance a lance usa o mesmo cabeçalho, o título, a fala com resultado, lances e cor, o tabuleiro de sempre, a barra de lances e os botões do kit (um primário). No Início há uma só linha "Revisar partidas" com "Última: vitória contra Sarah · 31 lances".
+  - Só vale o que já existe: sem cor fixa, fonte ou tamanho novo, canto arredondado, sombra difusa, emoji ou glifo de ícone, e laranja só fora de botão, título e texto corrido.
+- **Prova:** unit de tela `MatchDesignSystemScreenshotTest` (vermelho sem a adequação, verde com ela) e prints ao lado das referências do Penpot (retrato, paisagem 640×360, fonte 1,3 e noite); goldens `match-history` e `match-replay` regravadas.
+- **Roteiro:** desktop-print
+- **Issue/PR:** PR #1000
+- **Status conhecido:** no PR; falta a aprovação do Dono.

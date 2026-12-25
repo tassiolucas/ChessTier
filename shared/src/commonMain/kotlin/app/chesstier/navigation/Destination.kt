@@ -134,6 +134,15 @@ sealed interface Destination {
         override val key = "academy-opening-train:$id"
     }
 
+    /** Histórico de partidas (AC-PAR-06): every finished game, with the numbers of the header and a filter by result. */
+    data object MatchHistory : FullScreen { override val key = "match-history" }
+
+    /** One game of the history stepped through move by move (AC-PAR-07); [recordId] is the saved game's id. */
+    data class MatchReplay(val recordId: String) : FullScreen {
+        init { require(recordId.isNotBlank()) { "recordId must not be blank" } }
+        override val key = "match-replay:$recordId"
+    }
+
     /** Conquest screen shown after the first win of a floor challenge; its state lives in the facade. */
     data object BadgeEarned : FullScreen { override val key = "badge-earned" }
 
@@ -223,6 +232,8 @@ sealed interface Destination {
             key == "welcome" -> Welcome
             key == "free-setup" -> FreeSetup
             key == "progress" -> Progress
+            key == "match-history" -> MatchHistory
+            key.startsWith("match-replay:") -> key.removePrefix("match-replay:").takeIf { it.isNotBlank() }?.let(::MatchReplay)
             key.startsWith("academy-area:") -> parseAcademyArea(key)
             key == "academy-openings" -> OpeningsList
             key.startsWith("academy-opening:") -> key.removePrefix("academy-opening:").takeIf { it.isNotBlank() }?.let(::OpeningFicha)

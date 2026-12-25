@@ -166,6 +166,61 @@ class HomeUiStateTest {
         assertTrue(oneDone.showTraining)
     }
 
+    private val sarah = checkNotNull(app.chesstier.journey.Roster.byId("sarah"))
+    private val raffi = checkNotNull(app.chesstier.journey.Roster.byId("raffi"))
+    private val sarahDone = LessonProgress(completed = TutorLessons.STOPS)
+
+    @Test
+    fun `AC-AUL-49 a new profile starts the lessons and an entered one continues with Sarah`() {
+        assertEquals(LessonCta.Start, HomeUiState.from(profile, JourneyProgress(), null).lessonCta)
+        assertEquals(LessonCta.Continue(sarah, 1), HomeUiState.from(profile, JourneyProgress(), null, lessonsEntered = true).lessonCta)
+        assertEquals(LessonCta.Continue(sarah, 5), HomeUiState.from(profile, JourneyProgress(), null, LessonProgress(completed = 4)).lessonCta)
+    }
+
+    @Test
+    fun `AC-AUL-49 the fifteen lessons done turn the main button into the tutor's challenge`() {
+        assertEquals(LessonCta.Challenge(sarah), HomeUiState.from(profile, JourneyProgress(), null, sarahDone).lessonCta)
+    }
+
+    @Test
+    fun `AC-AUL-49 from floor two on the main button and the chapter follow the tutor of the floor, not Sarah`() {
+        val floorTwo = journey(FloorProgress.Won, FloorProgress.Unlocked)
+        val fresh = HomeUiState.from(profile, floorTwo, null, sarahDone, floorTrail = LessonProgress())
+        assertEquals(LessonCta.Continue(raffi, 1), fresh.lessonCta)
+        assertEquals(1, fresh.trailStop)
+        assertEquals(0, fresh.trailDone)
+        val mid = HomeUiState.from(profile, floorTwo, null, sarahDone, floorTrail = LessonProgress(completed = 6, positionsSolved = 2))
+        assertEquals(LessonCta.Continue(raffi, 7), mid.lessonCta)
+        assertEquals(7, mid.trailStop)
+        assertEquals(6, mid.trailDone)
+        assertEquals(LessonCta.Challenge(raffi), HomeUiState.from(profile, floorTwo, null, sarahDone, floorTrail = sarahDone).lessonCta)
+    }
+
+    @Test
+    fun `AC-AUL-49 a new floor keeps the tutor card and the free training on screen`() {
+        // Raffi's trail is untouched, but the person practised the whole of Sarah's: nothing they had disappears.
+        val state = HomeUiState.from(profile, journey(FloorProgress.Won, FloorProgress.Unlocked), null, sarahDone, floorTrail = LessonProgress())
+        assertTrue(state.showTutorCard)
+        assertTrue(state.showTraining)
+    }
+
+    @Test
+    fun `AC-AUL-49 every floor has its own tutor on the main button`() {
+        app.chesstier.journey.Roster.all.forEach { tutor ->
+            val floors = List(tutor.floor - 1) { FloorProgress.Won } + FloorProgress.Unlocked + List(12 - tutor.floor) { FloorProgress.Locked }
+            val state = HomeUiState.from(profile, JourneyProgress(floors), null, sarahDone, floorTrail = LessonProgress(completed = 2).takeIf { tutor.floor > 1 })
+            val expected = if (tutor.floor == 1) LessonCta.Challenge(tutor) else LessonCta.Continue(tutor, 3)
+            assertEquals(expected, state.lessonCta, "floor ${tutor.floor}")
+        }
+    }
+
+    @Test
+    fun `AC-AUL-51 with the twelve floors won the journey is done`() {
+        val state = HomeUiState.from(profile, JourneyProgress(List(12) { FloorProgress.Won }), null, sarahDone, floorTrail = sarahDone)
+        assertEquals(LessonCta.JourneyDone, state.lessonCta)
+        assertEquals(12, state.earnedCount)
+    }
+
     @Test
     fun `tutor card appears once the lessons were entered or progress exists`() {
         assertTrue(HomeUiState.from(profile, JourneyProgress(), null, lessonsEntered = true).showTutorCard)

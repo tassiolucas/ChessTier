@@ -450,6 +450,38 @@
 - **Issue/PR:** #968
 - **Status conhecido:** corrigido no PR do #968; falas em texto (strings do #956), sem áudio novo.
 
+### AC-AUL-49: do andar 2 em diante o Início continua a lição do tutor do andar
+- **Pedido:** Tássio, 24/12/2026: "Quero terminar de desenvolver até o último Treinador mesmo sem ter vídeos nem imagens." Levantamento do pedido: no andar 2 o Início mostrava o Raffi com "Lição 4 de 15" (o progresso da Sarah) e o botão "Continuar: Lição 4 da Sarah".
+- **Critério:** O botão principal e o card do andar leem o progresso do tutor do andar atual: "Continuar: Lição N do/da <tutor>" abre a próxima lição dele; com as 15 feitas, o botão vira "Desafio do/da <tutor>" e o card diz que o desafio está aberto. O artigo acompanha o tutor (da Sarah, do Raffi). Quem já passou do andar 1 nunca vê "Iniciar Lições".
+- **Prova:** unit `HomeUiStateTest` (nomes com AC-AUL-49); tela `HomePlayButtonsTest.acAul49FromFloorTwoOnTheMainButtonNamesTheTutorOfTheFloor`; golden `home/com-progresso` regravada de propósito (antes: Raffi com a lição da Sarah; depois: "Continuar: Lição 1 do Raffi").
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** no PR; falta o QA no aparelho com perfil no andar 2.
+
+### AC-AUL-50: toda lição de todo tutor tem a sua linha de dica na lista
+- **Pedido:** Tássio, 24/12/2026: terminar o jogo até o último treinador antes dos conteúdos. Levantamento: só Sarah e Raffi tinham a linha de dica embaixo do título de cada lição; nos andares 3 a 12 a lista mostrava o título com uma linha vazia.
+- **Critério:** As 15 lições dos 12 tutores têm a sua linha de dica, escrita a partir do título da lição e da fala de abertura do tutor: minúscula, sem ponto final, e as partidas dizem se são "partida curta" ou "partida completa". Nenhuma lição de um mesmo tutor repete a linha de outra. Tutor desconhecido fica sem linha, nunca com a de outro tutor.
+- **Prova:** tela `LessonStopSubtitlesTest` (as 180 chaves existem, seguem o formato e não se repetem no mesmo tutor).
+- **Roteiro:** desktop
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** no PR; textos provisórios nossos, para revisão de conteúdo junto das falas (#127).
+
+### AC-AUL-51: a jornada vai até o último tutor e o Início diz quando ela acabou
+- **Pedido:** Tássio, 24/12/2026: "terminar de desenvolver até o último Treinador mesmo sem ter vídeos nem imagens para a gente poder avançar no desenvolvimento do jogo e poder terminar ele antes mesmo dos conteúdos."
+- **Critério:** Com o que o jogo já tem (sem vídeo e sem arte nova), os 12 andares se percorrem em sequência: em cada um, o Início nomeia o tutor do andar, as 15 lições abrem o desafio, a vitória entrega a insígnia e abre o andar seguinte. Depois do último (Fabiano), o botão principal vira "Jornada concluída: rever os andares" e leva ao mapa, e o card do andar diz "Os 12 andares vencidos". Desafio perdido mantém o andar e o botão continua oferecendo o desafio.
+- **Prova:** unit `JourneyToTheLastTutorTest` (percorre os 12 andares pelas regras) e `HomeUiStateTest` (AC-AUL-51); tela `HomePlayButtonsTest.acAul51JourneyDoneSendsTheMainButtonToTheMap`.
+- **Roteiro:** unit e desktop
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** no PR; falta jogar a jornada no aparelho (o Dev Mode abre os andares). Vídeo e arte dos 10 tutores seguem no #127.
+
+### AC-AUL-52: nenhuma dica nem título da lista de lições aparece cortado, quebrado ou com reticências
+- **Pedido:** Tássio, 24/12/2026: "Regularizar pelo menos a formatação para não haver problema com a truncagem do texto no card."
+- **Critério:** Nas listas de lições dos andares 3 a 12 (as 150 dicas e os títulos), nenhum texto do card aparece cortado, com reticências ou com palavra quebrada no meio, em celular pequeno (320x568 e 568x320), em retrato e paisagem, com fonte 1,0 e 1,3: o card cresce com o texto. Quando a palavra mais longa do texto não cabe ao lado do botão/estrelas/nível, essa coluna desce para baixo do texto. Fonte, tamanhos, cores e espaçamentos são os que já existem (o rótulo "PARTIDA COMPLETA" ganha 4 dp de ar até o título).
+- **Prova:** tela `LessonCardsNeverCutTest` (`AC-AUL-52`: percorre as 150 dicas nos três estados de linha nos 4 casos e usa a medida do gate de prints) e goldens `trail-sarah` e `trail-raffi` regravadas de propósito (4 dp sob o rótulo do tipo da lição). Prints da pior dica em `docs/screenshots/aul-52-dicas-sem-corte`.
+- **Roteiro:** desktop
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** no PR; falta o QA no aparelho pequeno.
+
 ### AC-AUL-48: a dica do rei "longe demais" só aparece quando o lance é de fato longe
 - **Pedido:** QA do lote #993 (22/12/2026), Lição 2 posição 1: a fala "Essa casa está longe demais para ele" aparecia ao mover o rei para uma casa vizinha (g7→h8). A fala tem de olhar a distância do lance.
 - **Critério:** errar com o rei para uma casa vizinha nunca mostra "longe demais"; mostra uma fala própria de passo de uma casa (duas variantes, alternando). "Longe demais" só segue um lance de mais de uma casa. Vale para Android e iOS (código comum).

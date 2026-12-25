@@ -22,6 +22,7 @@ GROUPS = ["Inicio", "JogoLivre", "Licoes", "Academia"]
 AREA_DIRS = {
     "home": ["Inicio"],
     "progress": ["Inicio"],
+    "history": ["Inicio"],  # histórico e partida lance a lance: abertos do Início, ninguém de outra aba importa
     "academy": ["Academia"],
     "badge": ["Inicio", "Licoes", "Academia"],  # home, mapa e Academia/aberturas importam badge
     "map": ["Inicio", "Licoes", "Academia"],    # intro e Academia/aberturas importam map

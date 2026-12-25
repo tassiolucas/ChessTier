@@ -36,6 +36,7 @@ import app.chesstier.ui.ChessTier
 import app.chesstier.ui.LineIcon
 import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.kit.DsButton
+import app.chesstier.ui.kit.SegmentedTabs
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 
@@ -131,26 +132,17 @@ fun TacticsHubTitle() {
 
 @Composable
 private fun GroupFilter(selected: TacticsGroup, onSelect: (TacticsGroup) -> Unit) {
-    Row(Modifier.fillMaxWidth().border(2.dp, ChessTier.colors.ink)) {
-        TacticsGroup.entries.forEach { g ->
-            val on = g == selected
-            Box(
-                Modifier.weight(1f).heightIn(min = 48.dp)
-                    .background(if (on) ChessTier.colors.ink else ChessTier.colors.bubble)
-                    .clickable(role = Role.Tab, onClick = { onSelect(g) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    when (g) {
-                        TacticsGroup.MOTIVES -> stringResource(Res.string.academy_tactics_group_motives)
-                        TacticsGroup.MATES -> stringResource(Res.string.academy_tactics_group_mates)
-                        TacticsGroup.PHASE -> stringResource(Res.string.academy_tactics_group_phase)
-                    },
-                    style = ChessTier.type.action.copy(color = if (on) ChessTier.colors.bubble else ChessTier.colors.ink),
-                )
+    val groups = TacticsGroup.entries
+    SegmentedTabs(
+        groups.map {
+            when (it) {
+                TacticsGroup.MOTIVES -> stringResource(Res.string.academy_tactics_group_motives)
+                TacticsGroup.MATES -> stringResource(Res.string.academy_tactics_group_mates)
+                TacticsGroup.PHASE -> stringResource(Res.string.academy_tactics_group_phase)
             }
-        }
-    }
+        },
+        groups.indexOf(selected), { onSelect(groups[it]) },
+    )
 }
 
 /** Test tag of the Corrida de puzzles shortcut of the hub. */

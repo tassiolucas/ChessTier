@@ -252,6 +252,9 @@ class TrainingFacade(
         gainXp(listOfNotNull(app.chesstier.xp.XpSource.WORKOUT_DONE, app.chesstier.xp.XpSource.STREAK_KEPT.takeIf { streak.current >= 2 }))
     })
 
+    /** Zone of the device's local day: the streak turns over by it and the history groups its games by it (AC-PAR-06). */
+    val dayOffset: app.chesstier.engagement.UtcOffset = utcOffset
+
     /** Paga XP por uma ação; o Dev Mode não paga (como no Elo). */
     private fun gainXp(source: app.chesstier.xp.XpSource, times: Int = 1) = gainXp(List(times.coerceAtLeast(0)) { source })
 
@@ -2682,7 +2685,7 @@ class TrainingFacade(
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         newDirector()
-        _recentGames.value = progress.recentGames(20)
+        _recentGames.value = progress.recentGames(HISTORY_LIMIT)
         setJourney(progress.getJourney())
         app.chesstier.lessons.TutorLessons.all.filter { it.lessons.isNotEmpty() }.forEach { setTrail(it.tutorId, progress.getLessonProgress(it.tutorId)) }
         _lessonPositions.value = progress.getLessonPositions()
@@ -3135,6 +3138,7 @@ class TrainingFacade(
                 val freeSetup = freeMatch
                 lastFreeSetup = freeSetup ?: lastFreeSetup
                 val freeSettled = freeSetup != null
+                val settledStartFen = gameStartFen // AC-PAR-07: where this game began, taken before a new game can replace it
                 endedFreeMatch = freeSettled // antes de zerar o modo vivo: a tela de fim e os selos da análise seguem livres
                 trailMatch = null
                 freeMatch = null
@@ -3187,6 +3191,10 @@ class TrainingFacade(
                         free = freeSettled,
                         analysisAvailable = analysisAvailable,
                         endReason = reason.ifEmpty { null },
+                        // AC-PAR-06/07: the history tells a lesson from a challenge and replays lesson games from their own start.
+                        mode = app.chesstier.history.MatchKind.of(freeSettled, settledFloor != null, trailSettled != null, proofOpponent != null).key,
+                        lessonNumber = trailSettled?.second?.number,
+                        startFen = settledStartFen,
                     ),
                     countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
@@ -3220,7 +3228,7 @@ class TrainingFacade(
                     }
                 }
                 _profile.value = progress.getProfile()
-                _recentGames.value = progress.recentGames(20)
+                _recentGames.value = progress.recentGames(HISTORY_LIMIT)
                 settleChallenge(settledFloor, score, ratingBeforeGame)
                 if (freeSettled) app.chesstier.xp.XpSource.ofFreeGame(score)?.let { gainXp(it) } // AC-TRE-24: vitória vale mais
                 // A partida livre não dá nem tira Elo (AC-JOG-10, decisão do Dono em 30/11, #757): nada de applyElo nem celebração.
@@ -3249,6 +3257,9 @@ class TrainingFacade(
 
     private companion object {
         val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
+
+        /** AC-PAR-06: the history shows every game the repository keeps (it caps at 500), not only the last few. */
+        const val HISTORY_LIMIT = 500
         const val MAX_FEED = 100
         /** A puzzle line is a few moves long; the cap only keeps a corrupt one from looping. */
         const val MAX_QA_SOLVE_STEPS = 30

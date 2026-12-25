@@ -51,7 +51,7 @@ sealed interface LaunchAction {
  * `home`, `help`, `lessons`, `lessons/1`, `lessons/trail`, `lessons/trail/<tutor id>`, `lessons/first-steps`,
  * `free-play`, `free-play/setup`, `free-play/review`, `collectibles`, `collectibles/boards`, `collectibles/videos`,
  * `academy`, `academy/tactics`, `academy/openings`, `academy/area/<middlegame|endgames>`,
- * `academy/daily`, `academy/cycle`, `academy/<theme key>`, `progress` (Meu progresso, #60),
+ * `academy/daily`, `academy/cycle`, `academy/rush` (corrida de puzzles, AC-TRE-31), `academy/<theme key>`, `progress` (Meu progresso, #60), `history` and `history/<game id>` (Histórico de partidas, AC-PAR-06/07),
  * `review` (free training, #568), `lesson/<N>` and `puzzle/<N>` (puzzle stop N of Sarah's trail, straight in; `solve=1` also plays the right moves of its first position),
  * `lesson-match/<N>` (game stop N; `fen=` starts it from that position, `fen=startpos` from the initial one, debug), `free-match` (free match, set up by the caller), `review/last` (last saved game).
  * The last three also need a [LaunchAction], see [action].
@@ -104,6 +104,12 @@ object LaunchTarget {
             "academy" -> academy(parts.drop(1))
             "help" -> BackStack().push(Destination.Help).takeIf { parts.size == 1 }
             "progress" -> BackStack().push(Destination.Progress).takeIf { parts.size == 1 }
+            // AC-PAR-06/07: the history, or one of its games (the id of the saved record) opened over it.
+            "history" -> when (parts.size) {
+                1 -> BackStack().push(Destination.MatchHistory)
+                2 -> parts[1].takeIf { it.isNotBlank() }?.let { BackStack().push(Destination.MatchHistory).push(Destination.MatchReplay(it)) }
+                else -> null
+            }
             else -> null
         }
     }

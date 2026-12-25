@@ -27,6 +27,24 @@ sealed interface BadgeSlot {
 /** Floors whose lessons are open, and how many of them are under way. */
 data class TrainingsSummary(val opponentNames: List<String>, val inProgress: Int)
 
+/**
+ * What the main button of Início does (AC-LAY-17, AC-AUL-49). It follows the tutor of the floor the player is on:
+ * the next lesson, then the challenge once the 15 lessons are done, whoever the tutor is.
+ */
+sealed interface LessonCta {
+    /** A new profile: the lessons were never entered. */
+    data object Start : LessonCta
+
+    /** The next lesson ([number], 1-based) of [tutor]. */
+    data class Continue(val tutor: Opponent, val number: Int) : LessonCta
+
+    /** Every lesson of [tutor] is done: the challenge is what is left on this floor. */
+    data class Challenge(val tutor: Opponent) : LessonCta
+
+    /** The twelve floors are won (AC-AUL-51): the journey is over and stays open to be replayed. */
+    data object JourneyDone : LessonCta
+}
+
 enum class LastGameOutcome { Win, Draw, Loss }
 
 /** [opponentName] is null for games saved without a journey opponent. */
@@ -53,6 +71,8 @@ data class HomeUiState(
     val lessonsEntered: Boolean = false,
     /** Mistakes still to learn in the Treino livre (#569). */
     val mistakesPending: Int = 0,
+    /** The main button (AC-AUL-49). */
+    val lessonCta: LessonCta = LessonCta.Start,
 ) {
     /** "Revisar partidas" needs a game to review. */
     val showReview: Boolean get() = lastGame != null
@@ -66,11 +86,28 @@ data class HomeUiState(
     val earnedCount: Int get() = badges.count { it is BadgeSlot.Earned }
 
     companion object {
-        fun from(profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?, trail: LessonProgress = LessonProgress(), lessonsEntered: Boolean = false, mistakesPending: Int = 0): HomeUiState {
+        /**
+         * [trail] is Sarah's progress (it tells whether the person ever practised). [floorTrail] is the progress with the tutor of the
+         * current floor from floor 2 on (AC-AUL-49); null means [trail] is that progress, as on floor 1.
+         */
+        fun from(
+            profile: PlayerProfile, journey: JourneyProgress, lastGame: GameRecord?, trail: LessonProgress = LessonProgress(),
+            lessonsEntered: Boolean = false, mistakesPending: Int = 0, floorTrail: LessonProgress? = null,
+        ): HomeUiState {
             val floor = journey.currentFloor
             val opponent = checkNotNull(Roster.forFloor(floor)) { "no opponent for floor $floor" }
             val progress = journey.floor(floor)
             val meter = app.chesstier.journey.EloRules.meter(profile.estimatedRating, journey)
+            val shown = floorTrail ?: trail
+            // Whoever reached floor 2 beat Sarah: the lessons were entered and practised, whatever the new tutor's trail says.
+            val entered = lessonsEntered || floor > 1
+            val practised = trail.completed + trail.positionsSolved + (floorTrail?.let { it.completed + it.positionsSolved } ?: 0)
+            val cta = when {
+                journey.floors.all { it == FloorProgress.Won } -> LessonCta.JourneyDone
+                shown.completed >= TutorLessons.STOPS -> LessonCta.Challenge(opponent)
+                entered || practised > 0 -> LessonCta.Continue(opponent, shown.completed + 1)
+                else -> LessonCta.Start
+            }
             return HomeUiState(
                 playerName = app.chesstier.data.effectiveName(profile.name),
                 elo = meter.elo,
@@ -78,11 +115,12 @@ data class HomeUiState(
                 badges = badgeSlots(journey),
                 trainings = trainingsSummary(journey),
                 lastGame = lastGame?.let(::lastGameOf),
-                trailStop = trail.completed.plus(1).coerceAtMost(TutorLessons.STOPS),
-                trailDone = trail.completed,
-                puzzlesSolved = trail.completed + trail.positionsSolved,
-                lessonsEntered = lessonsEntered,
+                trailStop = shown.completed.plus(1).coerceAtMost(TutorLessons.STOPS),
+                trailDone = shown.completed,
+                puzzlesSolved = practised,
+                lessonsEntered = entered,
                 mistakesPending = mistakesPending,
+                lessonCta = cta,
                 chapterRevealed = (progress ?: FloorProgress.Locked) != FloorProgress.Locked,
                 meter = meter,
             )

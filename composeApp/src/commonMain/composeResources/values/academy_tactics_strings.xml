@@ -111,6 +111,5 @@
     <string name="academy_tactics_play_loading_progress">Carregando puzzles… %1$d de %2$d</string>
     <string name="academy_tactics_cycle_done_ok">Ciclo %1$d concluído em %2$s. Próxima meta: %3$s.</string>
     <string name="academy_tactics_cycle_done_retry">Ciclo incompleto: acerte todos sem dica para liberar o próximo.</string>
-    <string name="academy_tactics_clock">%1$d:%2$02d</string>
     <string name="academy_tactics_back">Voltar</string>
 </resources>
