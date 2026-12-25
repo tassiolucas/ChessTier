@@ -1331,6 +1331,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-20: MP3 PASSOS.intro_zero.1 gerado e publicado no R2 (sarah/2, 758 falas), manifest na fixture; falta o Tássio ouvir no aparelho."
   },
+  "AC-VOZ-20": {
+    "issue": "#789",
+    "roteiro": "unit (SistemaLondonNameTest, OpeningNameReachTest, OpeningNamesFamiliesTest) e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: nome, livros, ficha e migração do perfil no PR do #789; falta o Gestor gerar o clipe NOME.37 com o texto novo."
+  },
   "AC-AUL-45": {
     "issue": "#963",
     "roteiro": "unit e desktop-print",

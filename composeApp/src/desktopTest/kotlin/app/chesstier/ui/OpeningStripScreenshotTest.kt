@@ -23,7 +23,7 @@ class OpeningStripScreenshotTest {
 
     @Test
     fun stripInDayAndNight() {
-        val main = Recognition("D02", "Sistema Londres", "londres", LineKind.MAIN)
+        val main = Recognition("D02", "Sistema London", "londres", LineKind.MAIN)
         val variant = Recognition("D02", "Variante do Bispo Cedo", "londres", LineKind.VARIATION)
         for (night in listOf(false, true)) {
             val scene = ImageComposeScene(720, 520, Density(2f)) {

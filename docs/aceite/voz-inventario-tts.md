@@ -86,8 +86,8 @@ A frase do momento de ensino (`TeachingMoments.build`) já sai do catálogo da S
 - Custo: **2.668 caracteres** de texto falado (3.942 se a tag `[thoughtful]` de cada fala contar), de 1.334 a 3.942 créditos conforme o fator do modelo; cerca de 0,02 a 0,04 do mês do Creator.
 - No app: `CatalogKeys.openingName` usa o `NOME.NN` longo se existir; senão, a fala curta **só se `pronto` for verdadeiro**; senão, a frase pronta `ABERTURA.livro.N` com o nome no texto menor (como hoje).
 - Para ligar a voz depois do OK do Tássio: gerar com `generate_pack.py --eventos` (já lê a seção `nomes`), publicar o pacote, trocar `"pronto": false` por `true` no `pt-BR.json` (o teste confere que cada `pronto` tem clipe no pacote `sarah/1`).
-- QA do PR #766: eram 110 falas; 12 saíram por repetir clipe que já existe (`NOME.09` Caro-Kann, `10` Nimzo-Índia, `11` Semi-Eslava, `13` Benoni, `15` Grünfeld, `16` Índia da Dama, `22` Quatro Cavalos, `27` Viena, `34` Torre, `36` Centro, `37` Londres) ou por ser o mesmo nome escrito de outro jeito ("King's Pawn Opening"). O nome do livro completo chega ao clipe longo pela seção `apelidos` do `pt-BR.json`. `OpeningNameReachTest` falha se alguma fala `NOME.*` ficar sem linha do livro que chegue nela.
-- Um nome, uma fonte: o livro embutido dizia "Sistema London" e o completo "Sistema de Londres"; agora os dois dizem "Sistema de Londres" e falam o mesmo clipe.
+- QA do PR #766: eram 110 falas; 12 saíram por repetir clipe que já existe (`NOME.09` Caro-Kann, `10` Nimzo-Índia, `11` Semi-Eslava, `13` Benoni, `15` Grünfeld, `16` Índia da Dama, `22` Quatro Cavalos, `27` Viena, `34` Torre, `36` Centro, `37` London) ou por ser o mesmo nome escrito de outro jeito ("King's Pawn Opening"). O nome do livro completo chega ao clipe longo pela seção `apelidos` do `pt-BR.json`. `OpeningNameReachTest` falha se alguma fala `NOME.*` ficar sem linha do livro que chegue nela.
+- Um nome, uma fonte: o livro embutido e o completo diziam "Sistema de Londres"; o Dono decidiu (#789) "Sistema London" no app inteiro, e os dois dizem isso e falam o mesmo clipe (`NOME.37`).
 
 ## Opiniões sem clipe (AC-VOZ-15, #756)
 

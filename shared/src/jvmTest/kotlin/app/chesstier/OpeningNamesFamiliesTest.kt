@@ -16,8 +16,8 @@ class OpeningNamesFamiliesTest {
         assertEquals("Abertura Catalã", OpeningNames.translate("Catalan Opening"))
         assertEquals("Defesa Escandinava", OpeningNames.translate("Scandinavian Defense"))
         assertEquals("Defesa Nimzowitsch, Variante Escandinava", OpeningNames.translate("Nimzowitsch Defense: Scandinavian Variation"))
-        assertEquals("Sistema de Londres", OpeningNames.translate("London System"))
-        assertEquals("Sistema Acelerado de Londres", OpeningNames.translate("Indian Defense: Accelerated London System").substringAfter(", "))
+        assertEquals("Sistema London", OpeningNames.translate("London System"))
+        assertEquals("Sistema London Acelerado", OpeningNames.translate("Indian Defense: Accelerated London System").substringAfter(", "))
     }
 
     @Test

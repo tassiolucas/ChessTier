@@ -214,7 +214,8 @@ class LocalProgressRepository(
     }
 
     private var stats: app.chesstier.memory.PlayerStats =
-        load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
+        (load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats())
+            .let(app.chesstier.memory.OpeningRenames::migrate) // #789: perfis salvos com o nome antigo do Sistema London passam ao nome novo
 
     override suspend fun getStats(): app.chesstier.memory.PlayerStats = mutex.withLock { stats }
 
