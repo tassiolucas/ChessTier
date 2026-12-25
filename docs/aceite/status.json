@@ -1487,6 +1487,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
   },
+  "AC-TRE-35": {
+    "issue": "PR #1003 (QA)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: PuzzleBankTest, PuzzleBankAssetTest, PuzzleBankLoaderTest verdes; vermelhos sem a correção (23.864 replays na leitura). Falta o CI do PR e o QA no aparelho."
+  },
   "AC-AUL-48": {
     "issue": "#994",
     "roteiro": "unit e desktop-print",

@@ -2,20 +2,62 @@ package app.chesstier.puzzle
 
 import app.chesstier.chess.replayMoves
 import app.chesstier.insight.Concept
+import kotlin.concurrent.Volatile
 import kotlin.math.abs
 
-/** A validated puzzle. [fen] is the position with the player to move; [solution] starts with the player's move. */
-class Puzzle(
+/**
+ * A puzzle. [fen] is the position with the player to move; [solution] starts with the player's move.
+ * A row read from the shipped asset ([PuzzleBank.parse]) keeps only its columns: [fen] (the opponent's first move
+ * applied to the row's position) is computed on first use, so only the puzzle that is picked pays for it.
+ */
+class Puzzle private constructor(
     val id: String,
-    val fen: String,
-    val solution: List<String>,
+    private val sourceFen: String,
+    private val movesText: String?,
+    solution: List<String>?,
     val rating: Int,
     val concepts: Set<Concept>,
     /** The opponent's move that built [fen], when the source has it (Lichess rows); the screen plays it first (#480). */
-    val lead: PuzzleLead? = null,
-    /** The puzzle's own Lichess theme tags (#694), as in the source row. */
-    val themes: List<String> = emptyList(),
-)
+    val lead: PuzzleLead?,
+    private val themesText: String?,
+    themes: List<String>?,
+    resolvedFen: String?,
+) {
+    constructor(
+        id: String,
+        fen: String,
+        solution: List<String>,
+        rating: Int,
+        concepts: Set<Concept>,
+        lead: PuzzleLead? = null,
+        /** The puzzle's own Lichess theme tags (#694), as in the source row. */
+        themes: List<String> = emptyList(),
+    ) : this(id, fen, null, solution, rating, concepts, lead, null, themes, fen)
+
+    // Caches written once with a value that is always the same, so a race between threads only repeats the work.
+    @Volatile private var fenCache: String? = resolvedFen
+    @Volatile private var solutionCache: List<String>? = solution
+    @Volatile private var themesCache: List<String>? = themes
+
+    val fen: String
+        get() = fenCache ?: run {
+            val setup = movesText!!.substringBefore(' ')
+            checkNotNull(replayMoves(listOf(setup), sourceFen)) { "puzzle $id: lance do adversário ilegal ($setup)" }
+                .game.fen().also { fenCache = it }
+        }
+
+    val solution: List<String>
+        get() = solutionCache ?: movesText!!.substringAfter(' ').split(' ').also { solutionCache = it }
+
+    val themes: List<String>
+        get() = themesCache ?: themesText!!.split(' ').filter { it.isNotEmpty() }.also { themesCache = it }
+
+    internal companion object {
+        /** A row of the trusted asset: columns only, no board. The caller has checked the columns (see [PuzzleBank.parse]). */
+        fun trusted(id: String, fen: String, moves: String, rating: Int, concepts: Set<Concept>, themes: String) =
+            Puzzle(id, fen, moves, null, rating, concepts, null, themes, null, null)
+    }
+}
 
 /** The opponent's move that sets the puzzle up: the board shows [fenBefore], plays [move], and lands on the puzzle's fen. */
 class PuzzleLead(val fenBefore: String, val move: app.chesstier.chess.Move)
@@ -49,24 +91,21 @@ class PuzzleBank(val puzzles: List<Puzzle>) {
 
     companion object {
         /**
-         * Boundary: rows are `id<TAB>fen<TAB>moves<TAB>rating<TAB>themes` (Lichess layout, moves[0] is the
-         * opponent's). Rows that are malformed, illegal or without a known concept are dropped.
+         * Boundary for the asset the app ships (ours, trusted; `PuzzleBankAssetTest` replays every row of it):
+         * rows are `id<TAB>fen<TAB>moves<TAB>rating<TAB>themes` (Lichess layout, moves[0] is the opponent's).
+         * Only the columns are checked here (count, rating, a known concept, at least two moves); no move is replayed,
+         * the board of a puzzle is built when it is picked (like `LessonPack.parseTrusted`).
          */
         fun parse(tsv: String): PuzzleBank = PuzzleBank(tsv.lineSequence().mapNotNull(::parseRow).toList())
 
         private fun parseRow(line: String): Puzzle? {
             val cols = line.split('\t')
             if (cols.size < 5) return null
-            val (id, fen, moves, ratingText, themes) = cols
-            val rating = ratingText.toIntOrNull() ?: return null
+            val id = cols[0]; val fen = cols[1]; val moves = cols[2]; val themes = cols[4]
+            val rating = cols[3].toIntOrNull() ?: return null
             val concepts = themes.split(' ').mapNotNull(LichessThemes::concept).toSet()
-            val uci = moves.split(' ')
-            if (id.isEmpty() || concepts.isEmpty() || uci.size < 2) return null
-            val setup = replayMoves(uci.take(1), fen) ?: return null
-            val start = setup.game.fen()
-            val solution = uci.drop(1)
-            if (replayMoves(solution, start) == null) return null
-            return Puzzle(id, start, solution, rating, concepts, themes = themes.split(' ').filter { it.isNotEmpty() })
+            if (id.isEmpty() || concepts.isEmpty() || ' ' !in moves) return null
+            return Puzzle.trusted(id, fen, moves, rating, concepts, themes)
         }
     }
 }

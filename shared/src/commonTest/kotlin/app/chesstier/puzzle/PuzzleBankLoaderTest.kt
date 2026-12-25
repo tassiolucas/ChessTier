@@ -16,7 +16,7 @@ import kotlin.test.assertSame
 @OptIn(ExperimentalCoroutinesApi::class)
 class PuzzleBankLoaderTest {
     private val tsv = "p1\t6k1/5ppp/8/8/8/8/1R6/R3K3 b - - 0 1\tg8h8 a1a8\t800\tmate mateIn1\n" +
-        "bad\tnot a fen\tg8h8 a1a8\t800\tmate\n"
+        "bad\t6k1/5ppp/8/8/8/8/1R6/R3K3 b - - 0 1\tg8h8 a1a8\tabc\tmate\n"
 
     @Test
     fun startReturnsAtOnceAndTheBankAppearsOnlyAfterTheWorkerRuns() = runTest {

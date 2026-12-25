@@ -2,6 +2,7 @@ package app.chesstier.puzzle
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.chess.replayMovesCalls
 import app.chesstier.insight.Concept
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,17 +35,33 @@ class PuzzleBankTest {
         assertEquals('w', ChessGame.fromFen(p.fen).fen().split(" ")[1][0])
     }
 
-    @Test fun parseDropsInvalidRows() {
+    /** AC-TRE-35: a leitura só separa colunas; a validação dos lances é do teste do asset real. */
+    @Test fun parseDropsStructurallyBrokenRowsOnly() {
         val bad = listOf(
-            "x1\tnot a fen\tb2b1 a1b1\t1000\tfork",
-            "x2\t$startFen\tb2b1 a1h8\t1000\tfork",
             "x3\t$startFen\tb2b1 a1b1\tabc\tfork",
             "x4\t$startFen\tb2b1\t1000\tfork",
             "x5\t$startFen\tb2b1 a1b1\t1000\trookEndgame",
+            "\t$startFen\tb2b1 a1b1\t1000\tfork",
             "x6",
         )
         val bank = PuzzleBank.parse((bad + row("ok", 1000, "fork")).joinToString("\n"))
         assertEquals(listOf("ok"), bank.puzzles.map { it.id })
+    }
+
+    /** AC-TRE-35: ler o banco não refaz nenhum lance; só o puzzle escolhido calcula o fen, uma vez. */
+    @Test fun loadReplaysNothingAndOnlyThePickedPuzzleBuildsItsBoard() {
+        val tsv = (1..200).joinToString("\n") { row("p$it", 500 + it, "fork") }
+        val before = replayMovesCalls
+        val bank = PuzzleBank.parse(tsv)
+        assertEquals(200, bank.puzzles.size)
+        assertEquals(0L, replayMovesCalls - before, "replays durante a leitura")
+        val picked = assertNotNull(bank.next(Concept.FORK, 650, emptySet()))
+        assertEquals(0L, replayMovesCalls - before, "escolher não calcula tabuleiro")
+        val fen = picked.fen
+        assertEquals(1L, replayMovesCalls - before, "só o escolhido refaz o lance do adversário")
+        assertEquals(fen, picked.fen)
+        assertEquals(listOf("a1b1"), picked.solution)
+        assertEquals(1L, replayMovesCalls - before, "o fen fica guardado")
     }
 
     private fun bank() = PuzzleBank.parse(

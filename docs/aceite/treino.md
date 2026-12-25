@@ -322,3 +322,15 @@
 - **Roteiro:** unit e desktop
 - **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
 - **Status conhecido:** corrigido no PR. O id é 34 porque os PRs #998 e #999, abertos, usam do 31 ao 33.
+
+### AC-TRE-35: abrir o app não refaz os lances dos 11.932 puzzles
+- **Pedido:** defeito do QA do #1003 (25/12/2026): no aparelho lento, a leitura do banco na abertura ocupava um núcleo por 1 a 2 min, enchia o heap e contribuía para ANR.
+- **Critério:**
+  - Em produção a leitura do `puzzles.tsv` só separa colunas, converte rating e temas; nenhum lance é refeito (0 `replayMoves` durante o load). O `fen` (com o lance do adversário) é calculado só para o puzzle escolhido, uma vez.
+  - O conjunto de puzzles visíveis é o mesmo de antes, e para o mesmo (conceito, rating, resolvidos) a escolha dá o mesmo id, fen e solução.
+  - A validação completa (lance legal, linha inteira, rating, tema, id único) é teste sobre o asset real e falha se alguma linha for inválida.
+  - `isLoading`/`awaitLoaded`/`awaitBank`/`failure` do `PuzzleBankLoader` mantêm o contrato; o load segue em `initialize()` (custo desprezível).
+- **Prova:** unit `PuzzleBankTest.loadReplaysNothingAndOnlyThePickedPuzzleBuildsItsBoard`; sobre o asset real `PuzzleBankAssetTest` (`readingTheRealAssetReplaysNothing`, `everyRowOfTheRealAssetIsValidAndKept`, `newReadingPicksExactlyWhatTheOldOneDid`).
+- **Roteiro:** unit
+- **Issue/PR:** PR #1003 (QA)
+- **Status conhecido:** corrigido no PR. Nenhuma linha do asset era descartada pela validação antiga (11.932 de 11.932), então o asset e o gerador não mudaram.
