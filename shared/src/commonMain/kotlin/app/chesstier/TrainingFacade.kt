@@ -242,6 +242,9 @@ class TrainingFacade(
     val notationProgress = app.chesstier.academy.notation.NotationProgressStore(boardStore)
     val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
 
+    /** Melhor placar da Corrida de puzzles (AC-TRE-32), junto do progresso local. */
+    val rushRecord = app.chesstier.academy.tactics.RushRecord(boardStore)
+
     /** Treino de hoje, meta do dia e ofensiva (#951), no mesmo armazenamento local do progresso. */
     /** XP e nível da conta (AC-TRE-23, AC-TRE-24), junto do progresso local. */
     val xp = app.chesstier.xp.XpLedger(boardStore)

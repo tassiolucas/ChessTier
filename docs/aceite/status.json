@@ -1349,6 +1349,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-24: AcademyDsPr997ScreenshotTest verde; vermelho sem a adequação; prints anexados ao PR. Falta aprovação do Dono."
   },
+  "AC-LAY-19": {
+    "issue": "#978",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: PuzzleRushDesignSystemScreenshotTest e prints ao lado do Penpot (PR #999); falta a aprovação do Dono."
+  },
   "AC-REL-15": {
     "issue": "#943",
     "roteiro": "desktop-print",
@@ -1408,6 +1414,24 @@
     "roteiro": "unit",
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: EngagementFacadeTest cobre os 2 passos e a meta; falta QA no aparelho."
+  },
+  "AC-TRE-31": {
+    "issue": "#978",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: PuzzleRushTest, RushLadderTest e PuzzleRushScreenshotTest (relógio injetado). Falta QA no aparelho."
+  },
+  "AC-TRE-32": {
+    "issue": "#978",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: RushRecordTest e PuzzleRushScreenshotTest (celebração, Reduzir movimento). Falta QA no aparelho."
+  },
+  "AC-TRE-33": {
+    "issue": "#978",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: PuzzleRushScreenshotTest e goldens da Início regravados; prints antes/depois em docs/screenshots/978-corrida-de-puzzles. Falta QA no aparelho."
   },
   "AC-AUL-47": {
     "issue": "#968",

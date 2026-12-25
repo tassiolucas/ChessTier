@@ -51,6 +51,8 @@ import app.chesstier.match.MatchPose
 import app.chesstier.ui.match.matchPortrait
 import org.jetbrains.compose.resources.painterResource
 import app.chesstier.resources.Res
+import app.chesstier.resources.academy_rush_card_body
+import app.chesstier.resources.academy_rush_title
 import app.chesstier.resources.home_badges_count
 import app.chesstier.resources.home_badges_title
 import app.chesstier.resources.home_chapter_plate
@@ -111,6 +113,8 @@ class HomeHubActions(
     val onStartFreePlay: () -> Unit = {},
     /** Abre o Treino de hoje (#951, AC-TRE-19). */
     val onToday: () -> Unit = {},
+    /** Abre a Corrida de puzzles (AC-TRE-33). */
+    val onRush: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -164,7 +168,7 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
                     ReviewAvailability.UNAVAILABLE -> { cleanNotice = false; unavailableNotice = true }
                 }
             },
-            onToday = actions.onToday,
+            onToday = actions.onToday, onRush = actions.onRush,
         )
     }
     val onRetry: () -> Unit = {
@@ -177,11 +181,11 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel)
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel, rushEntry = true)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null, rushEntry: Boolean = false) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -197,7 +201,7 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
         PlayButtons(state, actions)
-        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
+        if (state.showTraining || state.showReview || rushEntry) LinkList(state, actions, rushEntry, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
     }
 }
 
@@ -333,13 +337,15 @@ private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot
 }
 
 @Composable
-private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit) {
+private fun LinkList(state: HomeUiState, actions: HomeHubActions, rushEntry: Boolean, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
         if (state.showTraining) {
             LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
         }
+        // AC-TRE-33: a Corrida de puzzles tem entrada na Início, na mesma linha dos outros atalhos.
+        if (rushEntry) LinkRow(stringResource(Res.string.academy_rush_title), stringResource(Res.string.academy_rush_card_body), actions.onRush, Modifier.testTag(RUSH_ROW_TAG))
         state.lastGame?.let { last ->
             LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
             if (analysisUnavailable) {
@@ -385,5 +391,8 @@ private fun reviewSubtitle(last: LastGame): String {
         else -> stringResource(Res.string.home_review_last, outcome, last.moves)
     }
 }
+
+/** Test tag of the Corrida de puzzles row of the Início. */
+const val RUSH_ROW_TAG = "rush-row"
 
 private fun neighborhood(id: String): StringResource = OpponentTexts.neighborhood.getValue(id)

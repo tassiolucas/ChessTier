@@ -283,3 +283,35 @@
 - **Roteiro:** unit
 - **Issue/PR:** #976 (PR #970)
 - **Status conhecido:** já era assim; o teste agora trava.
+
+### AC-TRE-31: Corrida de puzzles: 3 minutos, 3 vidas, pontuação, subindo de dificuldade
+- **Pedido:** "Corrida de puzzles: 3 minutos, 3 vidas, puzzles na faixa do nível em táticas do jogador subindo de dificuldade, pontuação" (Tássio, 2026-12-23, engajamento fase 2, #978)
+- **Critério:**
+  - A corrida dura 3 minutos (relógio injetável nos testes) e termina também ao perder a 3ª vida; um lance errado tira 1 vida e passa para o próximo puzzle; não há dica nem "ver solução".
+  - Os puzzles saem da faixa do nível em táticas da pessoa (de 250 abaixo a 450 acima), sem repetir os já resolvidos, em ordem crescente de rating: cada um é mais difícil ou igual ao anterior.
+  - Pontuação: 10 pontos por puzzle resolvido, mais 5 por cada acerto seguido antes dele (até +25); errar zera a sequência.
+  - Depois do fim do tempo, da última vida ou do último puzzle, nenhum lance conta.
+  - Girar a tela ou trocar fonte/tema não reinicia a corrida: ela continua do mesmo ponto e o relógio segue o mesmo.
+- **Prova:** unit (`RushLadderTest`, `PuzzleRushTest`) e teste de tela (`PuzzleRushScreenshotTest`).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #978
+- **Status conhecido:** implementado no PR do #978 (aguarda QA e CI). Não paga XP nem mexe no nível em táticas ou nos puzzles resolvidos (decisão do PR: o pedido não os cita). Os erros entram no Treino livre como as demais táticas.
+
+### AC-TRE-32: recorde pessoal guardado e celebração ao bater
+- **Pedido:** "recorde pessoal guardado, celebração ao bater o recorde" (Tássio, 2026-12-23, #978)
+- **Critério:**
+  - O melhor placar fica guardado no armazenamento local e sobrevive a fechar o app; valor corrompido ou negativo vira 0.
+  - Só um placar maior que o recorde (e maior que 0) é recorde novo; empate ou menor não muda nada.
+  - Bater o recorde mostra a celebração "Novo recorde!" na tela final; sem recorde novo mostra só o placar e o recorde atual. Reduzir movimento tira a animação (a mensagem fica) e o som da celebração obedece ao mudo.
+- **Prova:** unit (`RushRecordTest`) e teste de tela.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #978
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-33: entrada pela Início e por Academia > Táticas
+- **Pedido:** "entrada pela Início e pela Academia > Táticas" (Tássio, 2026-12-23, #978)
+- **Critério:** a Início tem uma linha "Corrida de puzzles" (a `LinkRow` dos outros atalhos) e a tela Academia > Táticas tem o cartão largo do Ciclo com o mesmo atalho (o recorde aparece na faixa da intro, AC-LAY-19); os dois abrem a mesma corrida e voltar leva à tela de origem.
+- **Prova:** teste de tela e print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #978
+- **Status conhecido:** pedido novo.

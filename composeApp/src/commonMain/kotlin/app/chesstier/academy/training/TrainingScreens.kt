@@ -282,15 +282,7 @@ private fun PackPhase.doneSub() = when (this) {
 @Composable
 private fun StepsRow() {
     val steps = listOf(Res.string.academy_training_step_guided, Res.string.academy_training_step_alone, Res.string.academy_training_step_hardest, Res.string.academy_training_step_pile)
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(ChessTier.colors.bubble).border(2.dp, ChessTier.colors.ink)) {
-        steps.forEachIndexed { i, label ->
-            Column(Modifier.weight(1f).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text((i + 1).toString(), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 22.sp, lineHeight = 24.sp))
-                Overline(stringResource(label), color = ChessTier.colors.ink, align = TextAlign.Center)
-            }
-            if (i < steps.lastIndex) Box(Modifier.width(2.dp).fillMaxHeight().padding(vertical = 6.dp).background(ChessTier.colors.ink))
-        }
-    }
+    CellStrip(steps.mapIndexed { i, label -> StripCell((i + 1).toString(), stringResource(label)) })
 }
 
 @Composable
