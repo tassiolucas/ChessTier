@@ -135,6 +135,7 @@ import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
 import app.chesstier.resources.match_challenge_notice
+import app.chesstier.resources.match_challenge_notice_fem
 import app.chesstier.resources.match_free_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
@@ -350,7 +351,10 @@ fun PlayScreen(
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
         noticeKind == MatchNotice.Kind.Free -> stringResource(Res.string.match_free_notice, opponent.name, facade.freeElo ?: opponent.eloMin)
         noticeKind == MatchNotice.Kind.Challenge ->
-            stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
+            stringResource(
+                if (opponent.feminine) Res.string.match_challenge_notice_fem else Res.string.match_challenge_notice,
+                opponent.name, opponent.eloMin, opponent.eloMax,
+            )
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
         else -> stringResource(Res.string.match_bubble_idle)

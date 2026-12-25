@@ -234,7 +234,8 @@
     <string name="match_bubble_idle">Sua vez.</string>
     <string name="match_bubble_review">Vamos olhar esse lance.</string>
     <string name="match_free_notice">Jogo livre contra %1$s · Elo %2$d fixo, a força não muda. Não vale Elo nem andar.</string>
-    <string name="match_challenge_notice">Desafio contra %1$s · nível %2$d–%3$d · a força se ajusta conforme a partida. Vença para conquistar o andar.</string>
+    <string name="match_challenge_notice">Desafio contra o %1$s · nível %2$d–%3$d · ele ajusta a força conforme a partida. Vença para conquistar o andar.</string>
+    <string name="match_challenge_notice_fem">Desafio contra a %1$s · nível %2$d–%3$d · ela ajusta a força conforme a partida. Vença para conquistar o andar.</string>
     <string name="match_bubble_thinking">Hmm…</string>
     <string name="match_viewing_history">Revendo a partida. Volte ao último lance para jogar.</string>
     <string name="match_new_white">Brancas</string>

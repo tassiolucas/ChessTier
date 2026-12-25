@@ -2739,7 +2739,8 @@ class TrainingFacade(
     private fun currentSpec(): OpponentSpec =
         freeMatch?.let { app.chesstier.game.freeOpponentSpec(it.engine, it.elo) } ?: opponentFor(gameElo())
 
-    private fun engineSettings() = settingsFor(currentSpec())
+    /** Only the floor challenge errs like a person (AC-PAR-06); free games and lessons keep the plain weakening. */
+    private fun engineSettings() = settingsFor(currentSpec()).copy(humanErrors = adaptiveBand != null)
 
     /** Moves the engine to the strength the player's last moves earned, before it replies (never mid-search). */
     private suspend fun applyAdaptiveStrength() {
