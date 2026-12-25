@@ -5,6 +5,8 @@ import app.chesstier.journey.Roster
 import app.chesstier.match.MatchPose
 import app.chesstier.resources.Res
 import app.chesstier.resources.allDrawableResources
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
@@ -34,6 +36,12 @@ class TutorArtCatalog(private val find: (String) -> DrawableResource?) {
 
     fun badge(key: String): DrawableResource? = find(key)
 }
+
+/**
+ * Where a square thumbnail anchors the (wider) bust: the top, centered, for every tutor. Raffi's official bust has the crab on the right shoulder, which
+ * the centered crop cuts off (claw tip), so his window slides right until head (x 112-250 of 409) and crab (263-354) fit whole (AC-AUL-53).
+ */
+fun bustThumbnailAlignment(opponentId: String): Alignment = if (opponentId == "raffi") BiasAlignment(0.48f, -1f) else Alignment.TopCenter
 
 /** The app's catalog: every drawable the build packed, by name. */
 @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
