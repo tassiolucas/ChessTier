@@ -46,7 +46,7 @@ class SarahVoiceVersionTest {
         val config = VoicePackConfig("https://v.test", voiceVersions = mapOf("sarah" to SARAH_VOICE_VERSION))
         assertEquals(2, SARAH_VOICE_VERSION)
         assertEquals(2, config.versionOf("sarah"))
-        assertEquals(1, config.versionOf("phael"))
+        assertEquals(1, config.versionOf("raffi"))
     }
 
     @Test
@@ -59,8 +59,8 @@ class SarahVoiceVersionTest {
         assertEquals(listOf("https://v.test/sarah/2/manifest.json"), net.urls)
         assertTrue(repo.isActive("sarah"), "o manifest da v2 não foi aceito")
         assertTrue("sarah/2/manifest.json" in disk.files, "o manifest tem de ir para o cache da v2: ${disk.files.keys}")
-        repo.prepare("phael")
-        assertTrue("https://v.test/phael/1/manifest.json" in net.urls, "os outros coaches seguem na v1: ${net.urls}")
+        repo.prepare("raffi")
+        assertTrue("https://v.test/raffi/1/manifest.json" in net.urls, "os outros coaches seguem na v1: ${net.urls}")
     }
 
     @Test

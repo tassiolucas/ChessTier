@@ -15,6 +15,12 @@ const val NEW_PROFILE_COACH_ID = "sarah"
 /** Coach de perfis salvos sem o campo `coachId` (quem nunca escolheu um coach): migram para a Sarah, a primeira tutora (#548, #629, #643). */
 const val LEGACY_COACH_ID = NEW_PROFILE_COACH_ID
 
+/** Coaches cancelados pelo Dono em 25/12/2026 (#88, #89, #99): quem os tinha salvos abre com a Sarah. */
+val REMOVED_COACH_IDS = setOf("lia", "phael")
+
+/** O id que vale hoje: os cancelados viram [NEW_PROFILE_COACH_ID]; os demais passam como estão. */
+fun canonicalCoachId(id: String): String = if (id in REMOVED_COACH_IDS) NEW_PROFILE_COACH_ID else id
+
 @Serializable
 data class PlayerProfile(
     /** Vazio = sem nome cadastrado (o coach não usa vocativo). */

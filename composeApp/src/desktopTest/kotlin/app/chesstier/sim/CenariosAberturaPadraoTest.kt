@@ -12,7 +12,7 @@ class CenariosAberturaPadraoTest {
     private val oponente = listOf("e7e5", "b8c6", "g8f6")
 
     @Test
-    fun partidaLivreNomeiaEDizAIdeiaDaItaliana() = simular("abertura-padrao-livre", coach = "phael", momentoDeEnsino = true, oponente = oponente) {
+    fun partidaLivreNomeiaEDizAIdeiaDaItaliana() = simular("abertura-padrao-livre", coach = "sarah", momentoDeEnsino = true, oponente = oponente) {
         abrirJogar(); novaPartida(PlayerColor.WHITE)
         pausa(2_000)
         tocar("e2e4"); esperar("e5") { lances.size == 2 }
@@ -21,7 +21,7 @@ class CenariosAberturaPadraoTest {
         tocar("f1c4"); esperar("Nf6") { lances.size == 6 }
         pausa(1_500)
         facade.coachFeed.value.reversed().forEach { nota("coach: $it") }
-        // AC-TUT-06 + AC-VOZ-07 (#690): nome e ideia na voz da Sarah (catálogo NOME.01 + ideia), não o texto do Phael ("bispo em c4").
+        // AC-TUT-06 + AC-VOZ-07 (#690): nome e ideia na voz da Sarah (catálogo NOME.01 + ideia), não o texto do banco ("bispo em c4").
         conferir("a coach nomeia a Italiana") { disse("Italiana") }
         conferir("a coach diz a ideia da abertura") { disse("mirar o ponto fraco do rei") }
     }
@@ -31,7 +31,7 @@ class CenariosAberturaPadraoTest {
     // CommentaryDirectorTest.ac_tut_06_*: no sim ele não falou o nome em 3 tentativas (causa não achada, ver o PR).
     @Test
     fun silicianaEhNomeadaNoLanceQueEntraNaFamilia() =
-        simular("abertura-siciliana", coach = "phael", momentoDeEnsino = true, oponente = listOf("c7c5", "d7d6")) {
+        simular("abertura-siciliana", coach = "sarah", momentoDeEnsino = true, oponente = listOf("c7c5", "d7d6")) {
             abrirJogar(); novaPartida(PlayerColor.WHITE); pausa(2_000)
             tocar("e2e4"); esperar("c5") { lances.size == 2 }
             conferir("antes do 2.Cf3 não nomeia a Siciliana") { !disse("Siciliana") }
@@ -41,7 +41,7 @@ class CenariosAberturaPadraoTest {
 
     @Test
     fun francesaEhNomeadaNoLanceQueEntraNaFamilia() =
-        simular("abertura-francesa", coach = "phael", momentoDeEnsino = true, oponente = listOf("e7e6", "d7d5")) {
+        simular("abertura-francesa", coach = "sarah", momentoDeEnsino = true, oponente = listOf("e7e6", "d7d5")) {
             abrirJogar(); novaPartida(PlayerColor.WHITE); pausa(2_000)
             tocar("e2e4"); esperar("e6") { lances.size == 2 }
             conferir("antes do 2.d4 não nomeia a Francesa") { !disse("Francesa") }

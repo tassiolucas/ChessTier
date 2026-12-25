@@ -28,10 +28,10 @@ object MistakeOriginLabel {
         }
     }
 
-    /** "a Sarah", "o Phael"; a name that is not a known tutor (an engine, "Maia 1100") stays bare. */
+    /** "a Sarah", "o Raffi"; a name that is not a known tutor (an engine, "Maia 1100") stays bare. */
     private fun withArticle(name: String): String {
         val feminine = Roster.all.firstOrNull { it.name == name }?.feminine
-            ?: (CoachPersonas.all + CoachPersonas.Sarah).firstOrNull { it.name == name }?.feminine
+            ?: CoachPersonas.tutors.firstOrNull { it.name == name }?.feminine
             ?: return name
         return "${if (feminine) "a" else "o"} $name"
     }

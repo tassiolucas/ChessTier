@@ -42,7 +42,7 @@ interface VoicePackSource {
     suspend fun fetchBytes(url: String): ByteArray?
 }
 
-/** Cache em disco (porta). `name` é um nome relativo simples, ex. `phael/1/manifest.json`. */
+/** Cache em disco (porta). `name` é um nome relativo simples, ex. `sarah/1/manifest.json`. */
 interface VoicePackStore {
     fun read(name: String): ByteArray?
 

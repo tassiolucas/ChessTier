@@ -103,14 +103,14 @@ class PositiveReasonsTest {
 
 class ReasonsSpeechTest {
     private val bank = PhraseBank.parse(
-        """{"coach":"lia","versao":1,"frases":{"EXPLAIN_WHY":{
+        """{"coach":"sarah","versao":1,"frases":{"EXPLAIN_WHY":{
             "PLAYER_ONE":["Esse lance {why}."],
             "PLAYER_TWO":["O lance {why}, nessa ordem."],
             "OPPONENT_ONE":["Repare: o lance dele {why}."],
             "OPPONENT_TWO":["Repare: o lance dele {why}, os dois."],
             "_":["Esse lance dá ao adversário uma resposta forte."]}}}""",
     )
-    private val ctx = WriterContext("", CoachPersonas.Lia)
+    private val ctx = WriterContext("", CoachPersonas.Sarah)
     /** O comentarista não fala mais o porquê de lance bom (#561); o redator continua pronto para a I12 decidir. */
     private fun explain(insight: app.chesstier.insight.MoveInsight) = UtteranceSpec(
         Intent.EXPLAIN_WHY, insight, why = insight.explanations.first(),

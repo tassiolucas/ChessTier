@@ -34,7 +34,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private val lia = CoachPersonas.Lia
+private val sarah = CoachPersonas.Sarah
 private val bruno = CoachPersona("bruno", "Bruno", feminine = false, voice = CoachVoice())
 
 private fun insight(piece: PieceType = PieceType.KNIGHT, to: String = "f3") = MoveInsight(
@@ -61,7 +61,7 @@ private fun spec(
 
 private fun bank(json: String) = PhraseBank.parse(json)
 
-private fun ctx(coach: CoachPersona = lia, recent: List<String> = emptyList()) = WriterContext("Tássio", coach, recent)
+private fun ctx(coach: CoachPersona = sarah, recent: List<String> = emptyList()) = WriterContext("Tássio", coach, recent)
 
 class PecasTest {
     @Test
@@ -148,7 +148,7 @@ class TemplateWriterTest {
 
     @Test
     fun coachGenderChangesOnlyTheCoachWords() = runTest {
-        val fem = TemplateWriter(agreementBank, Random(1)).write(UtteranceSpec(Intent.START), ctx(lia))
+        val fem = TemplateWriter(agreementBank, Random(1)).write(UtteranceSpec(Intent.START), ctx(sarah))
         val masc = TemplateWriter(agreementBank, Random(1)).write(UtteranceSpec(Intent.START), ctx(bruno))
         assertEquals("Pronta e animada.", fem)
         assertEquals("Pronto e animado.", masc)
@@ -266,11 +266,11 @@ class TemplateWriterTest {
         var loads = 0
         val w = BankLoadingWriter(Random(1)) { id ->
             loads++
-            if (id == "lia") nameBank else null
+            if (id == "sarah") nameBank else null
         }
         assertEquals(0, loads)
-        val a = w.write(UtteranceSpec(Intent.PRAISE), ctx(lia))
-        w.write(UtteranceSpec(Intent.PRAISE), ctx(lia))
+        val a = w.write(UtteranceSpec(Intent.PRAISE), ctx(sarah))
+        w.write(UtteranceSpec(Intent.PRAISE), ctx(sarah))
         assertEquals(1, loads)
         assertNotNull(a)
         // Coach sem banco: o redator provisório responde.
@@ -295,7 +295,7 @@ class NamelessPlayerTest {
     )
 
     private suspend fun say(name: String, concept: Concept?, bank: PhraseBank = vocativeBank, seed: Int = 1): String? =
-        TemplateWriter(bank, Random(seed)).writeOrNull(spec(Intent.PRAISE, concept, name = true), WriterContext(name, lia))
+        TemplateWriter(bank, Random(seed)).writeOrNull(spec(Intent.PRAISE, concept, name = true), WriterContext(name, sarah))
 
     @Test
     fun blankOrDefaultNameMeansNoVocativeAndCorrectPunctuation() = runTest {
@@ -330,17 +330,17 @@ class NamelessPlayerTest {
         val basic = BasicCoachWriter()
         val s = UtteranceSpec(Intent.TAKEBACK, addressByName = true)
         for (name in listOf("", "Jogador")) {
-            assertEquals("Sem problemas. Pense de novo com calma.", basic.write(s, WriterContext(name, lia)))
+            assertEquals("Sem problemas. Pense de novo com calma.", basic.write(s, WriterContext(name, sarah)))
         }
-        assertEquals("Tássio, sem problemas. Pense de novo com calma.", basic.write(s, WriterContext("Tássio", lia)))
+        assertEquals("Tássio, sem problemas. Pense de novo com calma.", basic.write(s, WriterContext("Tássio", sarah)))
     }
 
     @Test
     fun bankLoadingWriterWarnsOnceWhenACoachHasNoBank() = runTest {
         val warnings = mutableListOf<String>()
-        val w = BankLoadingWriter(Random(1), warn = { warnings += it }) { id -> if (id == "lia") vocativeBank else null }
-        w.write(UtteranceSpec(Intent.PRAISE), WriterContext("", lia))
-        assertTrue(warnings.isEmpty(), "lia tem banco: $warnings")
+        val w = BankLoadingWriter(Random(1), warn = { warnings += it }) { id -> if (id == "sarah") vocativeBank else null }
+        w.write(UtteranceSpec(Intent.PRAISE), WriterContext("", sarah))
+        assertTrue(warnings.isEmpty(), "sarah tem banco: $warnings")
         repeat(3) { assertNotNull(w.write(UtteranceSpec(Intent.TAKEBACK), WriterContext("", bruno))) }
         assertEquals(1, warnings.size, warnings.toString())
         assertTrue("bruno" in warnings.single(), warnings.single())
@@ -350,7 +350,7 @@ class NamelessPlayerTest {
     fun bankLoadingWriterWarnsWhenTheBankFailsToLoad() = runTest {
         val warnings = mutableListOf<String>()
         val w = BankLoadingWriter(Random(1), warn = { warnings += it }) { error("sem recurso") }
-        assertNotNull(w.write(UtteranceSpec(Intent.START), WriterContext("", lia)))
+        assertNotNull(w.write(UtteranceSpec(Intent.START), WriterContext("", sarah)))
         assertEquals(1, warnings.size, warnings.toString())
     }
 

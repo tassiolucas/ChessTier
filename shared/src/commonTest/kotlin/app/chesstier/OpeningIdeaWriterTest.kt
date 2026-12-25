@@ -29,7 +29,7 @@ class OpeningIdeaWriterTest {
         {"family":"Sicilian Defense","white":"Brancas: atacar no centro com d4.","black":"Pretas: jogo no flanco da dama.","breaks":"Ruptura d5.","mistakes":"Erro."}]}"""
     private val ideas = OpeningIdeas.parse(json)
     private val base = CoachWriter { spec, _ -> "Isso é a ${spec.focus?.detail}." }
-    private val ctx = WriterContext(playerName = "", coach = CoachPersonas.Phael)
+    private val ctx = WriterContext(playerName = "", coach = CoachPersonas.Sarah)
 
     private fun opening(name: String?, playerIsWhite: Boolean = true): UtteranceSpec {
         val mover = if (playerIsWhite) Side.WHITE else Side.BLACK

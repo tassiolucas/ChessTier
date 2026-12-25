@@ -12,28 +12,28 @@ import kotlin.test.assertTrue
 
 class CoachProfileTest {
     @Test
-    fun registeredCoachesHaveUniqueIdsAndIncludePhaelAndLia() {
-        val ids = CoachPersonas.all.map { it.id }
+    fun registeredTutorsHaveUniqueIds() {
+        val ids = CoachPersonas.tutors.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
-        assertEquals(setOf("lia", "phael"), ids.toSet())
+        assertEquals(app.chesstier.journey.Roster.all.map { it.id }, ids) // um tutor por andar do registro
     }
 
     @Test
-    fun phaelIsMasculineAndLiaIsFeminine() {
-        assertFalse(CoachPersonas.Phael.feminine)
-        assertTrue(CoachPersonas.Lia.feminine)
-        assertEquals(CoachPersonas.Phael, CoachPersonas.byId("phael"))
+    fun sarahIsFeminineAndRaffiIsMasculine() {
+        assertTrue(CoachPersonas.Sarah.feminine)
+        assertFalse(CoachPersonas.Raffi.feminine)
+        assertEquals(CoachPersonas.Raffi, CoachPersonas.byId("raffi"))
     }
 
     @Test
-    fun unknownOrMissingCoachIdFallsBackToLia() {
-        assertEquals(CoachPersonas.Lia, CoachPersonas.byId("nobody"))
-        assertEquals(CoachPersonas.Lia, CoachPersonas.byId(null))
+    fun unknownOrMissingCoachIdFallsBackToSarah() {
+        assertEquals(CoachPersonas.Sarah, CoachPersonas.byId("nobody"))
+        assertEquals(CoachPersonas.Sarah, CoachPersonas.byId(null))
     }
 
     @Test
-    fun phaelIsStrictEnoughToTeachAfterANonBlunderMistake() {
-        assertTrue(CoachPersonas.Phael.voice.strictness >= 0.5f)
+    fun sarahIsStrictEnoughToTeachAfterANonBlunderMistake() {
+        assertTrue(CoachPersonas.Sarah.voice.strictness >= 0.5f)
     }
 
     @Test
@@ -44,10 +44,10 @@ class CoachProfileTest {
     }
 
     @Test
-    fun savedProfileWithLiaKeepsLia() = runTest {
+    fun savedProfileWithAnotherTutorKeepsIt() = runTest {
         val store = InMemoryKeyValueStore()
-        LocalProgressRepository(store).saveProfile(PlayerProfile(coachId = "lia"))
-        assertEquals("lia", LocalProgressRepository(store).getProfile().coachId)
+        LocalProgressRepository(store).saveProfile(PlayerProfile(coachId = "raffi"))
+        assertEquals("raffi", LocalProgressRepository(store).getProfile().coachId)
     }
 
     @Test
@@ -63,10 +63,10 @@ class CoachProfileTest {
     fun switchingCoachPersistsAcrossRestart() = runTest {
         val store = InMemoryKeyValueStore()
         val repo = LocalProgressRepository(store)
-        repo.saveProfile(repo.getProfile().copy(coachId = "lia"))
-        assertEquals("lia", LocalProgressRepository(store).getProfile().coachId)
+        repo.saveProfile(repo.getProfile().copy(coachId = "raffi"))
+        assertEquals("raffi", LocalProgressRepository(store).getProfile().coachId)
         val again = LocalProgressRepository(store)
-        again.saveProfile(again.getProfile().copy(coachId = "phael"))
-        assertEquals("phael", LocalProgressRepository(store).getProfile().coachId)
+        again.saveProfile(again.getProfile().copy(coachId = "sarah"))
+        assertEquals("sarah", LocalProgressRepository(store).getProfile().coachId)
     }
 }

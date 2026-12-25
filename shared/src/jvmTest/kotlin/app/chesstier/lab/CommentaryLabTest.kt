@@ -72,12 +72,12 @@ class CommentaryLabTest {
     @Test
     fun theReportListsAllPliesOfEachTutorAndEndsWithTheSection36Goals() = runTest {
         val sarah = CommentaryLab.format(CommentaryLab.report(game, Golden.recordedEngine(), CoachPersonas.Sarah, coachDir))
-        val phael = CommentaryLab.format(CommentaryLab.report(game, Golden.recordedEngine(), CoachPersonas.Phael, coachDir))
-        for (out in listOf(sarah, phael)) {
+        val raffi = CommentaryLab.format(CommentaryLab.report(game, Golden.recordedEngine(), CoachPersonas.Raffi, coachDir))
+        for (out in listOf(sarah, raffi)) {
             assertEquals(game.moves.size, out.lines().count { Regex("""^\d+\.(\.\.)?\S+ \| (eu|ele) \|""").containsMatchIn(it) })
             assertTrue("metas da seção 3.6" in out && "L97oJWw4:" in out)
         }
-        assertTrue("## Sarah" in sarah && "## Phael" in phael)
+        assertTrue("## Sarah" in sarah && "## Raffi" in raffi)
         assertTrue(sarah.lines().filter { " | NAME_OPENING | " in it }.any { it.contains("P6") }, "evento e intenção na linha")
     }
 

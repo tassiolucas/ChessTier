@@ -15,7 +15,7 @@ import spike_elevenlabs as spike  # noqa: E402
 
 SECRET = "sk_super_secret_key_123"
 ENV = {spike.ENV_KEY: SECRET}
-BANK = {"coach": "lia", "versao": 1, "frases": {
+BANK = {"coach": "sarah", "versao": 1, "frases": {
     "START": {"_": ["Peças no lugar.", "Boa partida, {nome}!", "@warm Mova a {peca} para {casa}.",
                     "{g:Pronta|Pronto}?", "Peças no lugar."]},
     "GAME_OVER": {"vitoria": {"WARM": ["Você [[venceu]]!"], "_": ["O {nome} venceu."]}}}}
@@ -54,7 +54,7 @@ class Env:
         self.bank_path = self.root / "bank.json"
         self.set_bank(bank)
         self.out = self.root / "out"
-        self.folder = self.out / "lia" / "1"
+        self.folder = self.out / "sarah" / "1"
         self.sleeps = []
 
     def set_bank(self, bank):
@@ -63,7 +63,7 @@ class Env:
     def run(self, *args, env=ENV, client=None, voice=("--voice-id", "v1", "--model", "m1")):
         out, err = io.StringIO(), io.StringIO()
         services = gp.Services(make_client=lambda key: client, media=FakeMedia(), sleep=self.sleeps.append)
-        argv = ["lia", "--bank", str(self.bank_path), "--out", str(self.out),
+        argv = ["sarah", "--bank", str(self.bank_path), "--out", str(self.out),
                 "--voice-file", str(self.root / "none.json"), *voice, *args]
         code = gp.main(argv, env=env, services=services, out=out, err=err)
         return code, out.getvalue(), err.getvalue()
@@ -74,22 +74,22 @@ class Env:
 
 class PlanTest(unittest.TestCase):
     def test_hash_is_sha256_of_coach_version_and_clean_text(self):
-        self.assertEqual(gp.speech_hash("lia", 1, "Boa partida!"),
-                         "6555fc3300a5a90dc52cb1713233ca5bbe09a956da9e17efc340f955e263ef8f")
-        self.assertNotEqual(gp.speech_hash("lia", 2, "Boa partida!"), gp.speech_hash("lia", 1, "Boa partida!"))
+        self.assertEqual(gp.speech_hash("sarah", 1, "Boa partida!"),
+                         "c016c561956900daa92b5201ae6ff4c065d959af27e6a4a38a8b350f6ccd086b")
+        self.assertNotEqual(gp.speech_hash("sarah", 2, "Boa partida!"), gp.speech_hash("sarah", 1, "Boa partida!"))
 
     def test_plan_classifies_and_dedupes(self):
         _, phrases = gp.load_bank(Env(self).bank_path)
-        plan = gp.build_plan(phrases, "lia", 1)
+        plan = gp.build_plan(phrases, "sarah", 1)
         self.assertEqual((plan.total, plan.outside, plan.duplicates), (7, 3, 1))
         self.assertEqual([u.text for u in plan.utterances], TEXTS)
         self.assertEqual((plan.count(gp.KIND_NO_SLOT), plan.count(gp.KIND_VOCATIVE_FREE)), (2, 1))
 
     def test_only_filters_by_intent_case_insensitive(self):
         _, phrases = gp.load_bank(Env(self).bank_path)
-        self.assertEqual([u.text for u in gp.build_plan(phrases, "lia", 1, "game_over").utterances], ["Você venceu!"])
+        self.assertEqual([u.text for u in gp.build_plan(phrases, "sarah", 1, "game_over").utterances], ["Você venceu!"])
         with self.assertRaises(spike.SpikeError):
-            gp.build_plan(phrases, "lia", 1, "NOPE")
+            gp.build_plan(phrases, "sarah", 1, "NOPE")
 
 
 class DryRunTest(unittest.TestCase):
@@ -113,7 +113,7 @@ class DryRunTest(unittest.TestCase):
 
     def test_real_lia_bank(self):
         out, err = io.StringIO(), io.StringIO()
-        code = gp.main(["lia", "--dry-run", "--out", tempfile.gettempdir() + "/never_created_pack",
+        code = gp.main(["sarah", "--dry-run", "--out", tempfile.gettempdir() + "/never_created_pack",
                         "--voice-file", "nope.json"], env={}, out=out, err=err)
         self.assertEqual(code, 0, err.getvalue())
         self.assertRegex(out.getvalue(), r"Falas no banco: \d{3,}")  # o banco da Lia cresce; a contagem exata não é o que o teste prova
@@ -133,7 +133,7 @@ class CoachIdRuleTest(unittest.TestCase):
             self.reject(bad)
 
     def test_accepts_valid_ids(self):
-        for good in ["lia", "phael", "coach-2", "a1"]:
+        for good in ["sarah", "sarah", "coach-2", "a1"]:
             self.assertTrue(gp.COACH_ID_PATTERN.fullmatch(good), good)
 
 
@@ -144,9 +144,9 @@ class GenerationTest(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(client.texts, TEXTS)
         manifest = env.manifest()
-        self.assertEqual((manifest["schema"], manifest["coachId"], manifest["voiceVersion"]), (1, "lia", 1))
+        self.assertEqual((manifest["schema"], manifest["coachId"], manifest["voiceVersion"]), (1, "sarah", 1))
         self.assertIn("generatedAt", manifest)
-        digest = gp.speech_hash("lia", 1, "Boa partida!")
+        digest = gp.speech_hash("sarah", 1, "Boa partida!")
         entry = manifest["lines"][digest]
         self.assertEqual((entry["text"], entry["intent"], entry["key"], entry["kind"], entry["durationMs"], entry["model"]),
                          ("Boa partida!", "START", "_", "vocative_free", 1234, "m1"))
@@ -179,13 +179,13 @@ class GenerationTest(unittest.TestCase):
         client = FakeClient()
         env.run("--yes", "--voice-version", "2", client=client)
         self.assertEqual(client.texts, TEXTS)
-        self.assertTrue((env.out / "lia" / "2" / "manifest.json").exists())
-        self.assertTrue((env.out / "lia" / "1" / "manifest.json").exists())
+        self.assertTrue((env.out / "sarah" / "2" / "manifest.json").exists())
+        self.assertTrue((env.out / "sarah" / "1" / "manifest.json").exists())
 
     def test_truncated_mp3_is_regenerated(self):
         env = Env(self)
         env.run("--yes", client=FakeClient())
-        victim = env.folder / f"{gp.speech_hash('lia', 1, 'Boa partida!')}.mp3"
+        victim = env.folder / f"{gp.speech_hash('sarah', 1, 'Boa partida!')}.mp3"
         victim.write_bytes(b"x")
         client = FakeClient()
         env.run("--yes", client=client)
@@ -202,12 +202,12 @@ class GenerationTest(unittest.TestCase):
     def test_voice_settings_are_forwarded(self):
         env, client = Env(self), FakeClient()
         record = env.root / "voice.json"
-        record.write_text(json.dumps({"coach": "lia", "voice_id": "vr", "model_id": "mr",
+        record.write_text(json.dumps({"coach": "sarah", "voice_id": "vr", "model_id": "mr",
                                       "voice_settings": {"stability": 0.5}}), encoding="utf-8")
         code, _, err = env.run("--yes", "--voice-file", str(record), client=client, voice=())
         self.assertEqual(code, 0, err)
         self.assertEqual(client.settings[0], {"stability": 0.5})
-        self.assertEqual(env.manifest()["lines"][gp.speech_hash("lia", 1, "Boa partida!")]["model"], "mr")
+        self.assertEqual(env.manifest()["lines"][gp.speech_hash("sarah", 1, "Boa partida!")]["model"], "mr")
 
 
 class InterruptionTest(unittest.TestCase):
@@ -234,7 +234,7 @@ class InterruptionTest(unittest.TestCase):
         env = Env(self)
         env.folder.mkdir(parents=True)
         path = env.folder / "manifest.json"
-        for content in ("{not json", json.dumps({"schema": 2, "coachId": "lia", "voiceVersion": 1, "lines": {}}),
+        for content in ("{not json", json.dumps({"schema": 2, "coachId": "sarah", "voiceVersion": 1, "lines": {}}),
                         json.dumps({"schema": 1, "coachId": "outra", "voiceVersion": 1, "lines": {}}), "[]"):
             path.write_text(content, encoding="utf-8")
             client = FakeClient()
@@ -485,7 +485,7 @@ SPEC = """
 | Tutor | Tema | Acerto | Alerta | Calma | Car. |
 |---|---|---|---|---|---:|
 | Sarah (andar 1) | Gatos | A1. · A2. · A3. · A4. | B1. · B2. · B3. · B4. | C1. · C2. · C3. · C4. | 20 |
-| Phael (coach) | Nerd | X. · X. · X. · X. | X. · X. · X. · X. | X. · X. · X. · X. | 1 |
+| Sarah (coach) | Nerd | X. · X. · X. · X. | X. · X. · X. · X. | X. · X. · X. · X. | 1 |
 """
 EVENTS_BANK = {"coach": "sarah", "frases": {}, "eventos": [
     {"id": "ALERTA.mate1.1", "texto": "Cuidado com o [[mate]]."},
@@ -674,7 +674,7 @@ class EventsTest(unittest.TestCase):
 
     def test_bank_of_another_coach_or_without_eventos_fails(self):
         env = EventsEnv(self)
-        env.set_bank({"coach": "lia", "frases": {}, "eventos": []})
+        env.set_bank({"coach": "outra", "frases": {}, "eventos": []})
         code, _, err = env.run_events("--dry-run")
         self.assertEqual(code, gp.EXIT_ERROR)
         env.set_bank({"coach": "sarah", "frases": {}})

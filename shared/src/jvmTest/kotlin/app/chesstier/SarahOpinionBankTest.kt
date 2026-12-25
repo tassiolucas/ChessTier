@@ -29,7 +29,7 @@ class SarahOpinionBankTest {
     fun usesOnlyKnownSlotsAndNoOtherCoachVoice() {
         for (e in bank.entries()) {
             assertTrue(SlotSyntax.slotsIn(e.phrase.text).all(SlotSyntax::isKnown), "${e.intent}/${e.key}: ${e.phrase.text}")
-            assertTrue(!Regex("""\b(pra|cê|né)\b""").containsMatchIn(e.phrase.text), "voz do Phael: ${e.phrase.text}")
+            assertTrue(!Regex("""\b(pra|cê|né)\b""").containsMatchIn(e.phrase.text), "voz coloquial: ${e.phrase.text}")
         }
     }
 }
