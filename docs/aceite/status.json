@@ -1438,5 +1438,11 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: IntroVideoErrorVeilScreenshotTest verde; vermelho sem o véu; prints em docs/evidence/ac-vid-11. Falta QA."
+  },
+  "AC-AUL-52": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: LessonCardsNeverCutTest vermelho sem a correção e verde com ela; falta o CI do PR e o QA no aparelho."
   }
 }

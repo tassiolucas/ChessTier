@@ -105,13 +105,11 @@ fun LessonRow(
     Column(modifier.fillMaxWidth().then(surface).then(tap).padding(12.dp)) {
     if (labelsOnTop) {
         if (highlightLabel != null) Text(highlightLabel, style = ChessTier.type.plate.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = colors.accent)
-        if (kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
+        if (kindLabel.isNotEmpty()) Text(kindLabel, Modifier.padding(bottom = LABEL_GAP), style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
     }
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    // AC-AUL-52: number, text and the column on the right (button, stars, level) share a line while the longest word of the text fits
+    // beside them; when it does not (small phone, font 1,3) the right column drops under the text, so the card grows and nothing is cut.
+    SideOrStacked(gap = 12.dp) {
         // The number sits with the icon: puzzle stops show a square frame, game stops a filled one.
         val frame = if (kind == LessonRowKind.Puzzle) Modifier.hairline(ink) else Modifier.background(ink)
         Box(Modifier.size(NUMBER_FRAME).then(frame), contentAlignment = Alignment.Center) {
@@ -119,8 +117,8 @@ fun LessonRow(
             val numberColor = if (kind == LessonRowKind.Puzzle) ink else colors.background
             Text(text, style = ChessTier.type.plate.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = numberColor)
         }
-        Column(Modifier.weight(1f)) {
-            if (!labelsOnTop && kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
+        Column {
+            if (!labelsOnTop && kindLabel.isNotEmpty()) Text(kindLabel, Modifier.padding(bottom = LABEL_GAP), style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
             Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
             if (subtitle.isNotBlank()) Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
         }
@@ -132,6 +130,44 @@ fun LessonRow(
             if (showLevel) Text(level.dots(), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
         }
     }
+    }
+}
+
+/** Space between the kind label and the title (4 dp, a step the app already uses). */
+private val LABEL_GAP = 4.dp
+
+/**
+ * Three children: number, text, right column. Side by side (centered, the text takes what is left) when the longest word of the
+ * text fits; otherwise the number and text share the first line and the right column goes below, to the end.
+ */
+@Composable
+private fun SideOrStacked(gap: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { measurables, constraints ->
+        val (numberM, textM, endM) = measurables
+        val g = gap.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val number = numberM.measure(loose)
+        val end = endM.measure(loose)
+        val textMin = textM.minIntrinsicWidth(Int.MAX_VALUE)
+        val side = number.width + g + textMin + g + end.width <= constraints.maxWidth
+        val width = constraints.maxWidth
+        if (side) {
+            val text = textM.measure(loose.copy(maxWidth = (width - number.width - end.width - 2 * g).coerceAtLeast(0)))
+            val h = maxOf(number.height, text.height, end.height)
+            layout(width, h) {
+                number.placeRelative(0, (h - number.height) / 2)
+                text.placeRelative(number.width + g, (h - text.height) / 2)
+                end.placeRelative(width - end.width, (h - end.height) / 2)
+            }
+        } else {
+            val text = textM.measure(loose.copy(maxWidth = (width - number.width - g).coerceAtLeast(0)))
+            val first = maxOf(number.height, text.height)
+            layout(width, first + g + end.height) {
+                number.placeRelative(0, (first - number.height) / 2)
+                text.placeRelative(number.width + g, (first - text.height) / 2)
+                end.placeRelative(width - end.width, first + g)
+            }
+        }
     }
 }
 
