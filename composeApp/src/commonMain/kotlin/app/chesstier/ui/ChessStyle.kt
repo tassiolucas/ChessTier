@@ -4,6 +4,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import app.chesstier.journey.CommonBoardSet
+import app.chesstier.journey.CommonBoards
 import app.chesstier.journey.OpponentBoard
 
 /**
@@ -77,18 +79,6 @@ interface PieceSet {
 }
 
 object ChessStyles {
-    val Jornal = ChessStyle(
-        id = "jornal",
-        name = "Jornal",
-        board = BoardTheme(
-            light = Color(0xFFF4EBD9),
-            dark = Color(0xFFE6D8BE),
-            pattern = SquarePattern.Halftone,
-            frame = FrameStyle.DoubleRule,
-        ),
-        pieces = InkPieceSet(paperOutline = Color(0xFFF7EEDD)),
-    )
-
     val Classico = ChessStyle(
         id = "classico",
         name = "Clássico",
@@ -117,7 +107,7 @@ object ChessStyles {
         pieces = InkPieceSet(paperOutline = Color(0xFFE9E6DD)),
     )
 
-    val all: List<ChessStyle> = listOf(Jornal, Classico, Ardosia)
+    val all: List<ChessStyle> = listOf(Classico, Ardosia)
 
     /** Style owned by an opponent: its four board colors (day or night) and its pieces; ink frame of 2dp. */
     fun forOpponent(board: OpponentBoard, night: Boolean, ink: Color, pieces: PieceSet): ChessStyle {
@@ -130,8 +120,17 @@ object ChessStyles {
         )
     }
 
-    fun byId(id: String?): ChessStyle = all.firstOrNull { it.id == id } ?: Jornal
+    /** Pieces of a floor whose art is pending: the vector classic set (also what [rememberPieceSet] gives [app.chesstier.journey.PieceArtSet.GENERIC]). */
+    fun genericPieces(): PieceSet = InkPieceSet(paperOutline = Color(0x00000000))
+
+    /**
+     * The Clássico every player starts with, by day: exactly what [ProvidePlayerBoard] yields for the default preference
+     * ([CommonBoardSet.DEFAULT]). The fallback of [LocalChessStyle] and of [byId], so no board outside the game's sets ever shows (AC-TAB-12).
+     */
+    val Default: ChessStyle = forOpponent(CommonBoards.of(CommonBoardSet.DEFAULT), night = false, ink = DayColors.ink, pieces = genericPieces())
+
+    fun byId(id: String?): ChessStyle = all.firstOrNull { it.id == id } ?: Default
 }
 
 /** Estilo atual (fornecido pelo App a partir da preferência do jogador). */
-val LocalChessStyle = staticCompositionLocalOf { ChessStyles.Jornal }
+val LocalChessStyle = staticCompositionLocalOf { ChessStyles.Default }

@@ -50,7 +50,7 @@ fun PainelChessnut(chessnut: SimulatedChessnutBoard, modifier: Modifier = Modifi
     val conectado = chessnut.connected.value
     val leds = chessnut.leds
     ChessTierTheme {
-        androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides ChessStyles.Jornal) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalChessStyle provides ChessStyles.Default) {
             Column(
                 modifier.fillMaxHeight().background(Color(0xFF3B342E)).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),

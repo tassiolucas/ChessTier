@@ -23,7 +23,6 @@ class BoardPaletteInksTest {
     @Test
     fun appStyleSquaresMatchTheOnesTheSharedContrastTestChecks() {
         val expected = mapOf(
-            "jornal" to (0xFFF4EBD9 to 0xFFE6D8BE),
             "classico" to (0xFFEFE2C6 to 0xFFB58863),
             "ardosia" to (0xFFE4E2DA to 0xFF8C9590),
         )

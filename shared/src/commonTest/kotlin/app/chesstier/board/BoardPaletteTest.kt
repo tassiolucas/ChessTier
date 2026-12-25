@@ -9,12 +9,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** #529: every board (common sets, the 12 tutors, the 3 app styles) gets highlight tokens with 3:1 on both its squares. */
+/** #529: every board (common sets, the 12 tutors, the 2 app styles) gets highlight tokens with 3:1 on both its squares. */
 class BoardPaletteTest {
     companion object {
-        /** Squares of the app's own styles (Jornal, Clássico, Ardósia), mirrored from ChessStyles. */
+        /** Squares of the app's own styles (Clássico, Ardósia), mirrored from ChessStyles. */
         val APP_STYLES = mapOf(
-            "jornal" to SquareColors(0xFFF4EBD9, 0xFFE6D8BE),
             "classico" to SquareColors(0xFFEFE2C6, 0xFFB58863),
             "ardosia" to SquareColors(0xFFE4E2DA, 0xFF8C9590),
         )
