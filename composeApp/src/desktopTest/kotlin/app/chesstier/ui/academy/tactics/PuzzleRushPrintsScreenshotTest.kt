@@ -15,7 +15,6 @@ import app.chesstier.journey.JourneyProgress
 import app.chesstier.lessons.LessonProgress
 import app.chesstier.puzzle.LessonPosition
 import app.chesstier.ui.ChessTierTheme
-import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubContent
 import java.io.File
@@ -48,7 +47,7 @@ class PuzzleRushPrintsScreenshotTest {
         variants.filter { it.label in only }.forEach { v ->
             // The scene runs on a virtual clock: delays (the 900 ms "Errou" card) end only when the test advances it, never by wall time.
             val clock = TestCoroutineScheduler()
-            val scene = ImageComposeScene(v.w * 2, (if (v.h > v.w) tall ?: v.h else v.h) * 2, Density(2f, v.font), coroutineContext = StandardTestDispatcher(clock)) { ChessTierTheme(night = v.night) { PaperBackground { content() } } }
+            val scene = ImageComposeScene(v.w * 2, (if (v.h > v.w) tall ?: v.h else v.h) * 2, Density(2f, v.font), coroutineContext = StandardTestDispatcher(clock)) { ChessTierTheme(night = v.night) { AppPaper(v.night) { content() } } }
             scene.render(0); clock.runCurrent(); scene.render(250_000_000L)
             clock.advanceTimeBy(shotAfterMs); clock.runCurrent()
             val image = scene.render(250_000_000L + shotAfterMs * 1_000_000L)

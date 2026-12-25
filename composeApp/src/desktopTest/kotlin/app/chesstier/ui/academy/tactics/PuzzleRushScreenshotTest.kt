@@ -19,7 +19,6 @@ import app.chesstier.puzzle.LessonPosition
 import app.chesstier.runScreenTest
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalReduceMotion
-import app.chesstier.ui.PaperBackground
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -40,7 +39,7 @@ class PuzzleRushScreenshotTest {
         mainClock.autoAdvance = false
         val content: @androidx.compose.runtime.Composable () -> Unit = {
             CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
-                ChessTierTheme(night = false) { PaperBackground { PuzzleRushContent(pool, RushRecord(store), { now }, held, onBack, onAgain) } }
+                ChessTierTheme(night = false) { AppPaper { PuzzleRushContent(pool, RushRecord(store), { now }, held, onBack, onAgain) } }
             }
         }
         setContent { if (alive?.value != false) content() }
@@ -132,7 +131,7 @@ class PuzzleRushScreenshotTest {
         var opened = 0
         setContent {
             ChessTierTheme(night = false) {
-                PaperBackground {
+                AppPaper {
                     TacticsHubContent(1200, TacticsGroup.MOTIVES, "", emptyMap(), {}, {}, {}, {}, onRush = { opened++ })
                 }
             }

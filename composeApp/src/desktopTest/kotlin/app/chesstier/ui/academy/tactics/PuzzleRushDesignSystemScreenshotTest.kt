@@ -1,6 +1,10 @@
 package app.chesstier.ui.academy.tactics
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -24,7 +28,6 @@ import app.chesstier.puzzle.LessonPosition
 import app.chesstier.runScreenTest
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.LocalReduceMotion
-import app.chesstier.ui.PaperBackground
 import app.chesstier.ui.home.HomeHubActions
 import app.chesstier.ui.home.HomeHubContent
 import app.chesstier.ui.home.RUSH_ROW_TAG
@@ -48,12 +51,14 @@ class PuzzleRushDesignSystemScreenshotTest {
     private val store = InMemoryKeyValueStore()
     private val held = RushHeld()
 
+    private var ambient: app.chesstier.ui.ChessStyle? = null
+
     private fun ComposeUiTest.host(best: Int = 0, onBack: () -> Unit = {}, onAgain: () -> Unit = {}) {
         if (best > 0) store.putString("puzzle_rush_best", best.toString())
         mainClock.autoAdvance = false
         setContent {
             CompositionLocalProvider(LocalReduceMotion provides true) {
-                ChessTierTheme(night = false) { PaperBackground { PuzzleRushContent(pool, RushRecord(store), { now }, held, onBack, onAgain) } }
+                ChessTierTheme(night = false) { AppPaper { ambient = app.chesstier.ui.LocalChessStyle.current; PuzzleRushContent(pool, RushRecord(store), { now }, held, onBack, onAgain) } }
             }
         }
         mainClock.advanceTimeBy(250)
@@ -97,6 +102,20 @@ class PuzzleRushDesignSystemScreenshotTest {
         onNodeWithTag(RUSH_FEEDBACK_TAG).assertTextEquals("Certo! +10")
     }
 
+    /** AC-TAB-12: the run wears the player's Clássico (default preference), through the app's own ProvidePlayerBoard; never the hatched Jornal fallback. */
+    @Test fun `AC-TAB-12 the game wears the players Classico and no other board`() = runScreenTest {
+        host(); start()
+        val board = checkNotNull(ambient).board
+        val classico = app.chesstier.journey.OpponentBoards.GENERIC.skin.day
+        assertTrue(board.pattern != app.chesstier.ui.SquarePattern.Halftone, "hatched Jornal board")
+        assertEquals(classico.dark.toInt(), board.dark.toArgb())
+        assertEquals(classico.light.toInt(), board.light.toArgb())
+        val pixels = onRoot().captureToImage().toPixelMap()
+        val dark = board.dark
+        val seen = (0 until pixels.height step 3).any { y -> (0 until pixels.width step 3).any { x -> pixels[x, y] == dark } }
+        assertTrue(seen, "the Clássico dark square is on the printed screen")
+    }
+
     @Test fun `AC-LAY-18 the end is the 6n layout - title in ink, points and record cards, primary and secondary`() = runScreenTest {
         host(best = 70)
         held.result = RushResult(70, 3, RushEnd.TIME, 70, newRecord = true)
@@ -114,7 +133,7 @@ class PuzzleRushDesignSystemScreenshotTest {
         var opened = 0
         setContent {
             ChessTierTheme(night = false) {
-                PaperBackground { TacticsHubContent(1200, TacticsGroup.MOTIVES, "", emptyMap(), {}, {}, {}, {}, onRush = { opened++ }) }
+                AppPaper { TacticsHubContent(1200, TacticsGroup.MOTIVES, "", emptyMap(), {}, {}, {}, {}, onRush = { opened++ }) }
             }
         }
         onNodeWithTag(RUSH_ENTRY_TAG).performScrollTo().performClick()
@@ -129,7 +148,7 @@ class PuzzleRushDesignSystemScreenshotTest {
         val state = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 300), JourneyProgress(), null, LessonProgress(), lessonsEntered = true)
         setContent {
             ChessTierTheme(night = false) {
-                PaperBackground { HomeHubContent(state, HomeHubActions({}, {}, {}, {}, onRush = { opened++ }), rushEntry = true) }
+                AppPaper { HomeHubContent(state, HomeHubActions({}, {}, {}, {}, onRush = { opened++ }), rushEntry = true) }
             }
         }
         onNodeWithTag(RUSH_ROW_TAG).performScrollTo().performClick()
