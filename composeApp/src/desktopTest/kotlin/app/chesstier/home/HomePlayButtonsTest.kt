@@ -81,7 +81,35 @@ class HomePlayButtonsTest {
         val taps = mutableListOf<String>()
         val actions = HomeHubActions({}, { taps += "map" }, {}, {}, onContinueLesson = { taps += "lesson" })
         withHome(state(LessonProgress(completed = 15), entered = true), actions) {
-            onNodeWithTag("home-play-lessons").assertTextEquals("Lições da Sarah").performClick()
+            onNodeWithTag("home-play-lessons").assertTextEquals("Desafio da Sarah").performClick() // AC-AUL-49: the 15 done, the challenge is what is left
+        }
+        assertEquals(listOf("map"), taps)
+    }
+
+    private fun floor(n: Int) = JourneyProgress(List(n - 1) { app.chesstier.journey.FloorProgress.Won } + app.chesstier.journey.FloorProgress.Unlocked + List(12 - n) { app.chesstier.journey.FloorProgress.Locked })
+
+    private fun stateOn(floor: Int, floorTrail: LessonProgress) =
+        HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 900), floor(floor), null, LessonProgress(completed = 15), floorTrail = floorTrail)
+
+    @Test
+    fun acAul49FromFloorTwoOnTheMainButtonNamesTheTutorOfTheFloor() {
+        withHome(stateOn(2, LessonProgress(completed = 6)), HomeHubActions({}, {}, {}, {}), shot = "inicio-andar-2") {
+            onNodeWithTag("home-play-lessons").assertTextEquals("Continuar: Lição 7 do Raffi")
+        }
+        withHome(stateOn(3, LessonProgress()), HomeHubActions({}, {}, {}, {})) {
+            onNodeWithTag("home-play-lessons").assertTextEquals("Continuar: Lição 1 da Carol")
+        }
+        withHome(stateOn(12, LessonProgress(completed = 15)), HomeHubActions({}, {}, {}, {}), shot = "inicio-andar-12-desafio") {
+            onNodeWithTag("home-play-lessons").assertTextEquals("Desafio do Fabiano")
+        }
+    }
+
+    @Test
+    fun acAul51JourneyDoneSendsTheMainButtonToTheMap() {
+        val taps = mutableListOf<String>()
+        val done = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 3000), JourneyProgress(List(12) { app.chesstier.journey.FloorProgress.Won }), null, LessonProgress(completed = 15), floorTrail = LessonProgress(completed = 15))
+        withHome(done, HomeHubActions({}, { taps += "map" }, {}, {}, onContinueLesson = { taps += "lesson" }), shot = "inicio-jornada-concluida") {
+            onNodeWithTag("home-play-lessons").assertTextEquals("Jornada concluída: rever os andares").performClick()
         }
         assertEquals(listOf("map"), taps)
     }

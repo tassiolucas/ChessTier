@@ -104,3 +104,13 @@
 - **Roteiro:** unit, desktop-print e maestro
 - **Issue/PR:** #831
 - **Status conhecido:** em revisão (PR da #831).
+
+### AC-REV-13: o chip do lance atual aparece sempre inteiro na faixa de lances, em retrato e em paisagem
+- **Pedido:** Dono, 25/12/2026, no PR #1000: na partida lance a lance em paisagem a faixa fica estreita e o chip do lance atual (ex.: "Dxf7#") aparece cortado pelo esmaecido da borda; em retrato está certo.
+- **Critério:**
+  1. O chip do lance atual fica inteiro dentro da área visível da faixa, fora do esmaecido das bordas, em retrato e em paisagem, no primeiro lance, no meio e no último, também com nomes longos ("Cbxd7+", "exd8=D#").
+  2. Muda só a rolagem ou o espaço da faixa: fonte, cores, espaçamento do Design System, tabuleiro e outras telas ficam como estão.
+- **Prova:** desktop `MoveBarActiveChipTest` (vermelho sem a correção, verde com ela); prints da partida lance a lance em retrato e paisagem, último lance e um do meio.
+- **Roteiro:** desktop-print
+- **Issue/PR:** PR #1000
+- **Status conhecido:** no PR; falta a aprovação do Dono.

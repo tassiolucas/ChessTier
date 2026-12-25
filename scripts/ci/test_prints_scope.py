@@ -28,6 +28,9 @@ class PrintsScopeTest(unittest.TestCase):
     def test_home_e_progress_rodam_so_inicio(self):
         self.assertEqual((True, ["Inicio"]), ps.scope([UI + "home/HomeHubScreen.kt", UI + "progress/KnowledgeProgressScreen.kt"]))
 
+    def test_historico_de_partidas_roda_so_inicio(self):
+        self.assertEqual((True, ["Inicio"]), ps.scope([UI + "history/MatchHistoryScreen.kt", UI + "history/MatchReplayScreen.kt"]))
+
     def test_duas_areas_somam_na_ordem_do_gate(self):
         self.assertEqual((True, ["Inicio", "Academia"]), ps.scope([UI + "academy/MiddlegameRoute.kt", UI + "home/EloTank.kt"]))
 

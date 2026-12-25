@@ -11,6 +11,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import app.chesstier.ui.academy.WELCOME_HELP_TAG
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import app.chesstier.runScreenTest
@@ -23,36 +25,28 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * #481 (QA, 360×640, font 1.3×): the sheet's middle must scroll to the end. "E O ELO?" and its text are below the fold
- * below the fold at the top (scroll value 0, content overflows) and visible after; the footer buttons stay on screen the whole time.
+ * AC-ACA-25 (#979): a folha "Como funciona" tem 3 linhas e o atalho "Mais na Ajuda"; o texto longo mora na Ajuda. Em 360×640 com fonte 1,3×
+ * tudo cabe e os botões fixos seguem na tela. (Antes, #481: a folha longa rolava até "E O ELO?".)
  */
 @OptIn(ExperimentalTestApi::class)
 class AcademyWelcomeScrollTest {
-    private val eloHeader = "E O ELO?"
-    private val eloBody = "Cada treino concluído soma pontos ao seu Elo."
-
     @Test
-    fun scrollingTheSheetReachesTheEloSection() = runScreenTest {
-        val scroll = ScrollState(0)
+    fun `AC-ACA-25 the sheet has three lines and a shortcut to the Help`() = runScreenTest {
+        var helpOpened = 0
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 1.3f)) {
                 ChessTierTheme(night = false) {
                     Box(Modifier.size(360.dp, 640.dp)) {
-                        AcademyWelcomeSheet(AcademyWelcomeUi(visible = true), onToggle = {}, onConfirm = {}, scroll = scroll)
+                        AcademyWelcomeSheet(AcademyWelcomeUi(visible = true), onToggle = {}, onConfirm = {}, onOpenHelp = { helpOpened++ })
                     }
                 }
             }
         }
         waitForIdle()
-        assertTrue(scroll.maxValue > 0, "the sheet must overflow at 360x640")
-        assertEquals(0, scroll.value, "starts at the top, with the Elo section still below the fold")
-
-        onNodeWithTag(WELCOME_SCROLL_TAG, useUnmergedTree = true).performScrollToNode(hasText(eloBody))
-        waitForIdle()
-
-        onNodeWithText(eloHeader).assertIsDisplayed()
-        onNodeWithText(eloBody).assertIsDisplayed()
-        assertTrue(scroll.maxValue - scroll.value <= 8, "the Elo text is the last item: only the 8dp bottom padding may remain (${scroll.value}/${scroll.maxValue})")
+        listOf("Jogue:", "Responda:", "Revise:").forEach { onNodeWithText(it, substring = true).assertIsDisplayed() }
+        onNodeWithText("E O ELO?").assertDoesNotExist()
+        onNodeWithTag(WELCOME_HELP_TAG).assertIsDisplayed().performClick()
+        assertEquals(1, helpOpened)
         onNodeWithText("Entendi").assertIsDisplayed()
         onNodeWithText("Não exibir mais").assertIsDisplayed()
     }

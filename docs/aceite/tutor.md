@@ -124,3 +124,16 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #900
 - **Status conhecido:** em PR.
+
+### AC-TUT-14: Lia e Phael cancelados; a Sarah é o tutor padrão e nenhum tutor herda as falas pessoais dela
+- **Pedido:** Tássio, 25/12/2026: "o Dono cancelou os tutores Phael e Lia" (issues #88, #89 e #99).
+- **Critério:**
+  - Não existe mais persona, personagem, retrato, banco de falas, pacote de voz nem preset de voz da Lia ou do Phael; o tutor Raphael fica.
+  - O tutor padrão é a Sarah em todo default e fallback (`CoachPersonas.byId`, `CoachCharacters.byId`, `LocalCoach`, diretor de falas do `TrainingFacade`, perfil novo).
+  - Perfil salvo com `lia` ou `phael` abre com a Sarah, sem crash e sem perder Elo, partidas, nome nem opções.
+  - Cada tutor do registro (`Roster`) tem persona e banco próprios; tutor sem persona própria fala com o texto neutro do redator básico (ou em silêncio), nunca com as falas pessoais da Sarah (gatos, nome dela).
+  - Nada muda em layout, fonte, espaçamento ou tabuleiro.
+- **Prova:** unit (`TutoresCanceladosTest`, `CoachProfileTest`, `MainSaveMigrationTest`; vermelho sem a correção, verde com ela) e print das telas que citam o tutor (retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #88, #89, #99
+- **Status conhecido:** em PR.

@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
@@ -87,6 +88,10 @@ class TrainingActions(
     val onTrainAgain: () -> Unit,
     /** The board finished moving on its own; the next instruction may show. */
     val onSettled: () -> Unit,
+    /** The student picked option [it] of the plan question (AC-ACA-22). */
+    val onQuiz: (Int) -> Unit = {},
+    /** The student picked chapter [it] of the opening (AC-ACA-23). */
+    val onPickChapter: (Int) -> Unit = {},
     /** A mistake brought back by a configuration change stays until the student acts: no automatic retry (#609). */
     val holdMistake: Boolean = false,
 )
@@ -96,6 +101,12 @@ data class TrainingContext(
     val title: String, val subtitle: String, val white: Boolean, val levels: String?,
     val eloBefore: Int?, val eloAfter: Int?, val reviewDays: Int?,
     val kind: PackPhase = PackPhase.OPENING, val groupLabel: String? = null,
+    /** Right answers in a row, shown as a discreet "xN" (AC-TRE-26). */
+    val combo: app.chesstier.stars.Combo = app.chesstier.stars.Combo(),
+    /** The chapters of the opening (empty when the line is one chapter or the pack is not an opening), the one in training, and the mastery medal. */
+    val chapters: List<ChapterRow> = emptyList(), val chapter: Int = 1, val medal: app.chesstier.training.learn.Medal? = null,
+    /** Stars earned in this run, for the end screen of a chapter. */
+    val chapterStars: Int = 0,
 )
 
 @Composable
@@ -125,7 +136,7 @@ fun TrainingScreen(view: TrainingView, ctx: TrainingContext, interaction: BoardI
 private fun TrainingViews(view: TrainingView, ctx: TrainingContext, interaction: BoardInteraction?, a: TrainingActions, header: String, held: HeldScreen) {
     when (view) {
         is TrainingView.Intro -> IntroScreen(view, ctx, a)
-        is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, ctx.white, interaction, a) }
+        is TrainingView.Run -> Screen(header, a) { RunScreen(view, ctx.kind, ctx.white, ctx.combo, interaction, a) }
         is TrainingView.Hardest -> Screen(header, a) { HardestScreen(view, ctx.kind, ctx.white, interaction, a) }
         is TrainingView.Card -> Screen(header, a) { CardScreen(view, ctx.white, interaction, a) }
         is TrainingView.Settling -> Screen(header, a) { SettlingScreen(view, ctx.white, held.view, a) }
@@ -204,6 +215,7 @@ private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: Training
             BodyText(v.why, size = 16)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { v.tags.forEach { ConceptChip(it.cap()) } }
         }
+        if (ctx.chapters.isNotEmpty()) ChaptersCard(ctx.chapters, ctx.chapter, ctx.medal, a.onPickChapter)
         StepsRow()
         TrainingButton(stringResource(ctx.kind.startLabel()), a.onStart, Modifier.fillMaxWidth(), primary = true)
         BodyText(stringResource(ctx.kind.footer(), v.moves, v.minutes), size = 12, align = TextAlign.Center, color = ChessTier.colors.support, modifier = Modifier.fillMaxWidth())
@@ -270,15 +282,7 @@ private fun PackPhase.doneSub() = when (this) {
 @Composable
 private fun StepsRow() {
     val steps = listOf(Res.string.academy_training_step_guided, Res.string.academy_training_step_alone, Res.string.academy_training_step_hardest, Res.string.academy_training_step_pile)
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(ChessTier.colors.bubble).border(2.dp, ChessTier.colors.ink)) {
-        steps.forEachIndexed { i, label ->
-            Column(Modifier.weight(1f).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text((i + 1).toString(), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 22.sp, lineHeight = 24.sp))
-                Overline(stringResource(label), color = ChessTier.colors.ink, align = TextAlign.Center)
-            }
-            if (i < steps.lastIndex) Box(Modifier.width(2.dp).fillMaxHeight().padding(vertical = 6.dp).background(ChessTier.colors.ink))
-        }
-    }
+    CellStrip(steps.mapIndexed { i, label -> StripCell((i + 1).toString(), stringResource(label)) })
 }
 
 @Composable
@@ -289,30 +293,38 @@ internal fun Counters(counts: Map<PileSlot, Int>) = Row(Modifier.fillMaxWidth(),
 }
 
 @Composable
-private fun RunScreen(v: TrainingView.Run, kind: PackPhase, white: Boolean, interaction: BoardInteraction?, a: TrainingActions) {
+private fun RunScreen(v: TrainingView.Run, kind: PackPhase, white: Boolean, combo: app.chesstier.stars.Combo, interaction: BoardInteraction?, a: TrainingActions) {
     ProgressDots(v.step - 1, v.total)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Overline(stringResource(kind.stepCounter(), v.step, v.total))
+        app.chesstier.ui.lessons.ComboBadge(combo)
         Overline(stringResource(if (v.phase == RunPhase.GUIDED) Res.string.academy_training_phase_guided else Res.string.academy_training_phase_alone))
     }
     TrainingBoard(v.played ?: v.fen, white, v.arrows, interaction.takeIf { v.mistake == null })
     when {
         v.mistake != null -> Mistake(v.mistake!!, a)
-        v.why != null -> {
-            WhyCard(v.why!!, kind, withTitle = true)
-            if (v.phase == RunPhase.GUIDED) InstructionStrip(stringResource(Res.string.academy_training_follow_arrow))
+        v.why != null -> WhyCard(v.why!!, kind, withTitle = true)
+        else -> {
+            // Play before reading (AC-ACA-21): what the last move taught shows under the board, the next instruction right below.
+            v.learned?.let { LearnedCard(it, white, a.onQuiz) }
+            InstructionStrip(stringResource(if (v.phase == RunPhase.GUIDED) Res.string.academy_training_follow_arrow else Res.string.academy_training_your_turn))
         }
-        else -> InstructionStrip(stringResource(Res.string.academy_training_your_turn))
     }
 }
 
 @Composable
 private fun WhyCard(why: MoveWhy, kind: PackPhase, withTitle: Boolean) = HardCard(Modifier.fillMaxWidth()) {
+    // The why in one line; plan, reply and concepts stay behind "ver mais" (AC-ACA-21).
+    var expanded by rememberSaveable(why.san) { mutableStateOf(false) }
+    val line = app.chesstier.training.learn.WhyLine.of(why.why)
     if (withTitle) Overline(stringResource(kind.whyMove(), san(why.san)))
-    BodyText(why.why)
-    why.plan?.let { Divider(); Overline(stringResource(Res.string.academy_training_plan)); BodyText(it, size = 15) }
-    why.reply?.let { Overline(stringResource(Res.string.academy_training_reply)); BodyText(it, size = 15) }
-    if (why.tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { why.tags.take(2).forEach { ConceptChip(it.cap()) } }
+    BodyText(if (expanded) why.why else line.text)
+    if (expanded) {
+        why.plan?.let { Divider(); Overline(stringResource(Res.string.academy_training_plan)); BodyText(it, size = 15) }
+        why.reply?.let { Overline(stringResource(Res.string.academy_training_reply)); BodyText(it, size = 15) }
+        if (why.tags.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { why.tags.take(2).forEach { ConceptChip(it.cap()) } }
+    }
+    if (line.truncated || !why.plan.isNullOrBlank() || !why.reply.isNullOrBlank() || why.tags.isNotEmpty()) SeeMore(expanded) { expanded = !expanded }
 }
 
 @Composable
@@ -560,6 +572,12 @@ private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingAc
             Overline(stringResource(ctx.kind.doneOverline(), ctx.title), color = ChessTier.colors.support)
             Text(stringResource(Res.string.academy_training_done_title), modifier = Modifier.graphicsLayer { scaleX = frame.titleScale; scaleY = frame.titleScale }, style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 42.sp, lineHeight = 46.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
             BodyText(stringResource(ctx.kind.doneSub(), v.moves), size = 15, color = ChessTier.colors.support)
+        }
+        if (ctx.chapters.isNotEmpty()) HardCard(Modifier.fillMaxWidth().entering(0), shadow = 4.dp) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Overline(stringResource(Res.string.academy_learn_done_chapter, ctx.chapter))
+                StarSquares(ctx.chapterStars)
+            }
         }
         HardCard(Modifier.fillMaxWidth().entering(0), shadow = 4.dp) {
             BodyText(stringResource(if (v.errors == 0) Res.string.academy_training_done_note else Res.string.academy_training_done_note_errors), size = 16)

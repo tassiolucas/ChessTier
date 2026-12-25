@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Offline voice pack generator for a coach (issue #92).
 
-    python generate_pack.py lia --dry-run            # counts and cost only; no API, no key
-    python generate_pack.py phael --yes --limit 10   # really generates 10 lines
-    python generate_pack.py phael --yes              # generates what is missing
+    python generate_pack.py sarah --dry-run            # counts and cost only; no API, no key
+    python generate_pack.py sarah --yes --limit 10   # really generates 10 lines
+    python generate_pack.py sarah --yes              # generates what is missing
 
 Output: out_pack/<coachId>/<voiceVersion>/<hash>.mp3 + manifest.json, where
 hash = sha256("<coachId>|<voiceVersion>|<clean text>"). The API key is read only from the
@@ -165,7 +165,7 @@ class Voice:
 
 
 def read_voice_record(path: Path, coach_id: str) -> tuple[dict, Optional[str]]:
-    """Voice record of [coach_id] from phael-voice.json, plus a warning when it cannot be used."""
+    """Voice record of [coach_id] from sarah-voice.json, plus a warning when it cannot be used."""
     if not path.exists():
         return {}, f"{path.name} não existe ainda (voz da #91 não registrada)."
     try:
@@ -614,9 +614,9 @@ def parse_args(argv: Optional[list[str]]) -> argparse.Namespace:
     parser.add_argument("--limit", type=int, help="gera no máximo N falas novas")
     parser.add_argument("--only", help="só uma intenção (ex.: START)")
     parser.add_argument("--voice-version", type=int, default=1)
-    parser.add_argument("--voice-id", help="sobrescreve o voice_id de phael-voice.json")
-    parser.add_argument("--model", help="sobrescreve o model_id de phael-voice.json")
-    parser.add_argument("--voice-file", type=Path, default=None, help="registro da voz (padrão: <coach>-voice.json, ou phael-voice.json)")
+    parser.add_argument("--voice-id", help="sobrescreve o voice_id de sarah-voice.json")
+    parser.add_argument("--model", help="sobrescreve o model_id de sarah-voice.json")
+    parser.add_argument("--voice-file", type=Path, default=None, help="registro da voz (padrão: <coach>-voice.json, ou sarah-voice.json)")
     parser.add_argument("--bank", type=Path, help="banco de frases (padrão: o do coach no composeApp)")
     parser.add_argument("--out", type=Path, default=HERE / "out_pack")
     parser.add_argument("--eventos", action="store_true",
@@ -668,7 +668,7 @@ def main(argv: Optional[list[str]] = None, env: Optional[dict] = None,
         validate_args(args)
         if args.voice_file is None:
             own = HERE / f"{args.coach_id}-voice.json"
-            args.voice_file = own if own.exists() else HERE / "phael-voice.json"
+            args.voice_file = own if own.exists() else HERE / "sarah-voice.json"
         bank_path = args.bank or default_bank_path(args.coach_id)
         if args.eventos:
             return main_events(args, bank_path, env, services, out, err, say)

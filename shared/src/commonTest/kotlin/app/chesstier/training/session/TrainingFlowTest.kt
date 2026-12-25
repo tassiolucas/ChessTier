@@ -40,12 +40,13 @@ class TrainingFlowTest {
         assertEquals(3, v.moves); assertEquals(listOf("centro", "preparação"), v.tags); assertEquals("Centro rápido.", v.why)
     }
 
-    @Test fun guidedDrawsTheGreenArrowAndShowsTheWhy() {
+    /** AC-ACA-21 (#979): jogar antes de ler. O Guiado desenha só a seta; o porquê vem depois do lance certo. */
+    @Test fun guidedDrawsTheGreenArrowButHoldsTheWhyUntilTheMoveIsPlayed() {
         val f = flow().also { it.start() }
         val v = assertIs<TrainingView.Run>(f.view())
         assertEquals(RunPhase.GUIDED, v.phase); assertEquals(1, v.step); assertEquals(3, v.total)
         assertEquals(listOf(TrainingArrow("e2", "e4", TrainingArrowKind.RIGHT)), v.arrows)
-        assertEquals("e4", v.why?.san)
+        assertNull(v.why); assertNull(v.learned)
     }
 
     @Test fun aloneHidesTheLineUntilAMistakeThenDrawsBothArrows() {

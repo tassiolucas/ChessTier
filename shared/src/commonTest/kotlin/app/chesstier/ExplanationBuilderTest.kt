@@ -125,14 +125,14 @@ class ExplanationBuilderTest {
 
 class ExplanationSpeechTest {
     private val bank = PhraseBank.parse(
-        """{"coach":"lia","versao":1,"frases":{"EXPLAIN_WHY":{
+        """{"coach":"sarah","versao":1,"frases":{"EXPLAIN_WHY":{
             "REPLY_CAPTURE":["Isso deixa {reply} pegar {target} em {target_casa}."],
             "REPLY_CHECKMATE":["Agora {reply} vai a {reply_casa} e é xeque-mate."],
             "BETTER":["O melhor era {best} em {best_casa}, porque {reason}."],
             "_":["Esse lance dá ao adversário uma resposta forte."]}}}""",
     )
 
-    private val ctx = WriterContext("", CoachPersonas.Lia)
+    private val ctx = WriterContext("", CoachPersonas.Sarah)
 
     private suspend fun fala(spec: UtteranceSpec) = TemplateWriter(bank, Random(1)).writeOrNull(spec, ctx)
 

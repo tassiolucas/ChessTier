@@ -14,8 +14,8 @@ class VoicePackParityTest {
     @Test
     fun contractHashVector() {
         assertEquals(
-            "6555fc3300a5a90dc52cb1713233ca5bbe09a956da9e17efc340f955e263ef8f",
-            voiceLineHash("lia", 1, "Boa partida!"),
+            "c016c561956900daa92b5201ae6ff4c065d959af27e6a4a38a8b350f6ccd086b",
+            voiceLineHash("sarah", 1, "Boa partida!"),
         )
     }
 
@@ -34,10 +34,10 @@ class VoicePackParityTest {
     @Test
     fun manifestInPipelineFormatParsesAndIgnoresUnknownFields() {
         assertEquals(1, VoicePackManifest.SCHEMA)
-        val hash = voiceLineHash("phael", 1, "Tabuleiro pronto. Boa partida!")
-        val json = """{"schema":1,"coachId":"phael","voiceVersion":1,"model":"tts-x","createdAt":"2026-11-07T00:00:00Z",
+        val hash = voiceLineHash("raffi", 1, "Tabuleiro pronto. Boa partida!")
+        val json = """{"schema":1,"coachId":"raffi","voiceVersion":1,"model":"tts-x","createdAt":"2026-11-07T00:00:00Z",
             "lines":{"$hash":{"text":"Tabuleiro pronto. Boa partida!","intent":"start","key":"k1","kind":"phrase","bytes":12345,"durationMs":2100}}}"""
-        val manifest = assertNotNull(VoicePackManifest.parse(json, "phael", 1))
+        val manifest = assertNotNull(VoicePackManifest.parse(json, "raffi", 1))
         assertEquals(2100L, manifest.lines[hash])
         assertTrue(manifest.lines.size == 1)
     }

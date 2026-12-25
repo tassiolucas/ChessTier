@@ -219,7 +219,7 @@
 - **Pedido:** "XP por ação: lance certo em lição/treino, lição vencida, estrela, Treino de hoje concluído, puzzle, partida no Jogo livre (vitória vale mais), ofensiva mantida" (Tássio, 2026-12-19)
 - **Critério:**
   - Cada ação rende XP fixo: lance certo em lição ou treino 2, estrela 5, puzzle resolvido 15, lição vencida 30, Treino de hoje concluído 50, ofensiva mantida (meta do dia que estende a ofensiva) 10, partida no Jogo livre: vitória 40, empate 20, derrota 10.
-  - Lance errado não rende XP. Dev Mode não rende XP.
+  - Pergunta do plano no treino da Academia, resposta certa: 5 (AC-ACA-22). Lance errado não rende XP. Dev Mode não rende XP.
   - Cada ação rende uma vez só por ocorrência (o mesmo passo não paga duas vezes).
   - Refazer lição já concluída não paga lance certo nem puzzle: só rende XP quando MELHORA as estrelas (5 por estrela a mais, a diferença), uma vez por ocorrência (QA #967: anti-farm).
 - **Prova:** unit (tabela de valores e cada gancho: lição, treino, puzzle, estrela, Treino de hoje, partida livre).
@@ -245,7 +245,7 @@
 - **Prova:** unit (sobe e quebra, tom sobe e tem teto, WAV válido), teste de tela do indicador e print; a vibração e o som só o aparelho prova.
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #963
-- **Status conhecido:** pedido novo. Ligado à lição de puzzles (tela da lição) e ao fluxo do treino da Academia (estado `combo` do `TrainingFlow` pronto; indicador na tela do treino ainda não). Vibração vem de `LocalHapticFeedback` (sem `expect/actual` próprio); vale conferir no aparelho que o toque é perceptível.
+- **Status conhecido:** pedido novo. Ligado à lição de puzzles (tela da lição) e ao fluxo do treino da Academia (estado `combo` do `TrainingFlow` pronto; indicador na tela do treino entrou no #979). Vibração vem de `LocalHapticFeedback` (sem `expect/actual` próprio); vale conferir no aparelho que o toque é perceptível.
 
 ### AC-TRE-27: lance brilhante
 - **Pedido:** "Lance brilhante (o melhor lance quando era difícil) com destaque curto." (Tássio, 2026-12-19, engajamento fase 1, #963)
@@ -283,3 +283,54 @@
 - **Roteiro:** unit
 - **Issue/PR:** #976 (PR #970)
 - **Status conhecido:** já era assim; o teste agora trava.
+
+### AC-TRE-31: Corrida de puzzles: 3 minutos, 3 vidas, pontuação, subindo de dificuldade
+- **Pedido:** "Corrida de puzzles: 3 minutos, 3 vidas, puzzles na faixa do nível em táticas do jogador subindo de dificuldade, pontuação" (Tássio, 2026-12-23, engajamento fase 2, #978)
+- **Critério:**
+  - A corrida dura 3 minutos (relógio injetável nos testes) e termina também ao perder a 3ª vida; um lance errado tira 1 vida e passa para o próximo puzzle; não há dica nem "ver solução".
+  - Os puzzles saem da faixa do nível em táticas da pessoa (de 250 abaixo a 450 acima), sem repetir os já resolvidos, em ordem crescente de rating: cada um é mais difícil ou igual ao anterior.
+  - Pontuação: 10 pontos por puzzle resolvido, mais 5 por cada acerto seguido antes dele (até +25); errar zera a sequência.
+  - Depois do fim do tempo, da última vida ou do último puzzle, nenhum lance conta.
+  - Girar a tela ou trocar fonte/tema não reinicia a corrida: ela continua do mesmo ponto e o relógio segue o mesmo.
+- **Prova:** unit (`RushLadderTest`, `PuzzleRushTest`) e teste de tela (`PuzzleRushScreenshotTest`).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #978
+- **Status conhecido:** implementado no PR do #978 (aguarda QA e CI). Não paga XP nem mexe no nível em táticas ou nos puzzles resolvidos (decisão do PR: o pedido não os cita). Os erros entram no Treino livre como as demais táticas.
+
+### AC-TRE-32: recorde pessoal guardado e celebração ao bater
+- **Pedido:** "recorde pessoal guardado, celebração ao bater o recorde" (Tássio, 2026-12-23, #978)
+- **Critério:**
+  - O melhor placar fica guardado no armazenamento local e sobrevive a fechar o app; valor corrompido ou negativo vira 0.
+  - Só um placar maior que o recorde (e maior que 0) é recorde novo; empate ou menor não muda nada.
+  - Bater o recorde mostra a celebração "Novo recorde!" na tela final; sem recorde novo mostra só o placar e o recorde atual. Reduzir movimento tira a animação (a mensagem fica) e o som da celebração obedece ao mudo.
+- **Prova:** unit (`RushRecordTest`) e teste de tela.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #978
+- **Status conhecido:** pedido novo.
+
+### AC-TRE-33: entrada pela Início e por Academia > Táticas
+- **Pedido:** "entrada pela Início e pela Academia > Táticas" (Tássio, 2026-12-23, #978)
+- **Critério:** a Início tem uma linha "Corrida de puzzles" (a `LinkRow` dos outros atalhos) e a tela Academia > Táticas tem o cartão largo do Ciclo com o mesmo atalho (o recorde aparece na faixa da intro, AC-LAY-19); os dois abrem a mesma corrida e voltar leva à tela de origem.
+- **Prova:** teste de tela e print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #978
+- **Status conhecido:** pedido novo.
+### AC-TRE-34: tempos do ciclo aparecem como minutos e segundos
+- **Pedido:** defeito achado em 24/12/2026, ao escrever um relógio para as Táticas: os tempos do ciclo Woodpecker saíam como "3:%2$02d", porque o formato com zero à esquerda não é trocado pelo texto de recurso.
+- **Critério:** todo tempo das Táticas (ciclo feito, meta do próximo ciclo) aparece como m:ss, com dois dígitos nos segundos ("3:05").
+- **Prova:** unit `TacticsClockTest`; tela `TacticsPlayTest`.
+- **Roteiro:** unit e desktop
+- **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
+- **Status conhecido:** corrigido no PR. O id é 34 porque os PRs #998 e #999, abertos, usam do 31 ao 33.
+
+### AC-TRE-35: abrir o app não refaz os lances dos 11.932 puzzles
+- **Pedido:** defeito do QA do #1003 (25/12/2026): no aparelho lento, a leitura do banco na abertura ocupava um núcleo por 1 a 2 min, enchia o heap e contribuía para ANR.
+- **Critério:**
+  - Em produção a leitura do `puzzles.tsv` só separa colunas, converte rating e temas; nenhum lance é refeito (0 `replayMoves` durante o load). O `fen` (com o lance do adversário) é calculado só para o puzzle escolhido, uma vez.
+  - O conjunto de puzzles visíveis é o mesmo de antes, e para o mesmo (conceito, rating, resolvidos) a escolha dá o mesmo id, fen e solução.
+  - A validação completa (lance legal, linha inteira, rating, tema, id único) é teste sobre o asset real e falha se alguma linha for inválida.
+  - `isLoading`/`awaitLoaded`/`awaitBank`/`failure` do `PuzzleBankLoader` mantêm o contrato; o load segue em `initialize()` (custo desprezível).
+- **Prova:** unit `PuzzleBankTest.loadReplaysNothingAndOnlyThePickedPuzzleBuildsItsBoard`; sobre o asset real `PuzzleBankAssetTest` (`readingTheRealAssetReplaysNothing`, `everyRowOfTheRealAssetIsValidAndKept`, `newReadingPicksExactlyWhatTheOldOneDid`).
+- **Roteiro:** unit
+- **Issue/PR:** PR #1003 (QA)
+- **Status conhecido:** corrigido no PR. Nenhuma linha do asset era descartada pela validação antiga (11.932 de 11.932), então o asset e o gerador não mudaram.

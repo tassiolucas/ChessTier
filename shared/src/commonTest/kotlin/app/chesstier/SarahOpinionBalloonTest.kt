@@ -97,7 +97,7 @@ class SarahOpinionBalloonTest {
 
     @Test
     fun aCoachWithoutTheBankSpeaksWhatItShows() = runTest {
-        val run = play("phael")
+        val run = play("raffi")
         assertFalse(run.specs.any { it.intent in opinionIntents }, "only Sarah has the opinion bank")
         // Everything Phael shows after the first move is also spoken (the greeting stays text only, #265).
         val shownAfterGreeting = run.facade.coachFeed.value.filterNot { "conhecer" in it || "Boa partida" in it || "Vamos jogar" in it }

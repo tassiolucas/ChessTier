@@ -158,6 +158,13 @@ internal object GateScreens {
             GateScreen("progress", "com-progresso", link("progress"), lessonsDone = 3, journey = PROGRESS_JOURNEY),
         )
 
+        // AC-PAR-06, AC-PAR-07: the empty history opens by its deeplink; the one with games and the replay are composed with a fixed day.
+        add(
+            GateScreen("match-history", "vazio", link("history")),
+            GateScreen("match-history", "com-partidas", direct = { GateEngagement.History() }),
+        )
+        add(GateScreen("match-replay", "partida", direct = { GateEngagement.Replay() }))
+
         deep("free-play", "free-play", extra = listOf(GateScreen("free-play", "com-partida", link("free-play"), setup = scholarOpening, awaitsOpponent = true, reaches = SCHOLAR_REACH)))
         // AC-JOG-13 (#790 fase 2): "Começar a partida" abre a bottom sheet; Sarah (vídeo visto) e Raffi (vídeo visto) já foram apresentados.
         deep(

@@ -22,7 +22,7 @@ adb shell am start -n chesstier.app/app.chesstier.MainActivity -e target puzzle/
 | Parâmetro | Efeito | Valores |
 |---|---|---|
 | `name` | nome do perfil | texto (vazio = sem nome) |
-| `coach` | coach do perfil (`profile.coachId`: voz e escolha em Opções > Coach). Na jornada o personagem **em cena** é o do andar (Sarah no 1, Vitor no 6…), então `coach=lia` não troca o rosto da home; para outro personagem em cena, use `floor`/`elo` | id (`sarah`, `lia`, `phael`…) |
+| `coach` | coach do perfil (`profile.coachId`: voz e escolha em Opções > Coach). Na jornada o personagem **em cena** é o do andar (Sarah no 1, Vitor no 6…), então `coach=raffi` não troca o rosto da home; para outro personagem em cena, use `floor`/`elo` | id (`sarah`, `raffi`…; `lia` e `phael` foram cancelados e abrem com a Sarah) |
 | `elo` | Elo estimado do jogador. A tela mostra o Elo preso à faixa do andar atual, então sem `floor` o andar é o da faixa que contém o Elo (`elo=1500` = "TIER 6 · ELO 1500", andar do Vitor) | 0..3000 |
 | `floor` | andar da torre (os de baixo ficam vencidos); com `elo`, o Elo tem de caber na faixa do andar (senão a semente é recusada) | 1..12 |
 | `games` | `gamesPlayed`. Com `> 0` o diálogo "Primeira partida" não aparece (só `gamesPlayed == 0` o mostra) | 0..100000 |

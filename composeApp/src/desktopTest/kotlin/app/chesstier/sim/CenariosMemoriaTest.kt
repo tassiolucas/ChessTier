@@ -59,7 +59,7 @@ class CenariosMemoriaTest {
         tocar("e2e4")
         esperar("e5") { lances.size == 2 }
         tocar("d1h5")
-        esperar("a Lia lembra do erro recorrente na Dh5", timeoutMs = 10_000) {
+        esperar("a Sarah lembra do erro recorrente na Dh5", timeoutMs = 10_000) {
             falas.drop(antes).count { it.intent == Intent.RECURRING_MISTAKE } == 1
         }
     }

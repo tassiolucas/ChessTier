@@ -7,6 +7,7 @@ package app.chesstier.xp
 enum class XpSource(val amount: Int, val celebrated: Boolean = true) {
     CORRECT_MOVE(2, celebrated = false),
     STAR(5, celebrated = false),
+    PLAN_QUIZ(5, celebrated = false),
     PUZZLE(15),
     LESSON_WON(30),
     WORKOUT_DONE(50),

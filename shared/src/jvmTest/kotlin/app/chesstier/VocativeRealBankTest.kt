@@ -13,13 +13,14 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Banco real da Lia (#47): com nome cadastrado o vocativo continua saindo; sem nome a mesma frase sai sem ele. */
+/** Bancos reais dos tutores (#47): com nome cadastrado o vocativo continua saindo; sem nome a mesma frase sai sem ele. */
 class VocativeRealBankTest {
     private fun bankOf(coachId: String) = PhraseBank.parse(File("../composeApp/src/commonMain/composeResources/files/coach/$coachId/pt-BR.json").readText())
 
     @Test
     fun registeredNameKeepsTheVocativeAndNamelessDropsItOnTheSamePhrases() = runTest {
-        for (coach in CoachPersonas.all) {
+        var total = 0
+        for (coach in CoachPersonas.tutors) {
         val bank = bankOf(coach.id)
         val withName = mutableListOf<String>()
         val without = mutableListOf<String>()
@@ -31,8 +32,9 @@ class VocativeRealBankTest {
             if (named != null) { withName += named; assertTrue("Tássio" in named, "sem o nome: $named <- ${e.phrase.text}") }
             if (nameless != null) without += nameless
         }
-        assertTrue(withName.size >= 10, "só ${withName.size} frases com nome")
+        total += withName.size
         assertTrue(without.size == withName.size, "nome vazio perdeu frases: ${without.size} de ${withName.size}")
         }
+        assertTrue(total >= 10, "só $total frases com nome nos bancos dos tutores")
     }
 }

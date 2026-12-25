@@ -161,7 +161,7 @@ class CommentaryDirectorLegacyTest {
                 "a1d1 d6d5 e4d5 d8d5"
             ).split(' ')
         val queue = AnalysisQueue(MaterialAnalysisEngine())
-        val d = director(CoachPersonas.Lia.voice, seed = 7)
+        val d = director(CoachPersonas.Sarah.voice, seed = 7)
         val spoken = mutableListOf<UtteranceSpec>()
         for (n in 1..moves.size) {
             val analysis = assertNotNull(queue.analyseLastMove(moves.take(n)), "lance ${moves[n - 1]}")
@@ -250,7 +250,7 @@ class BasicCoachWriterTest {
     @Test
     fun everyIntentHasText() = runTest {
         val writer = BasicCoachWriter()
-        val ctx = WriterContext("Tássio", CoachPersonas.Lia)
+        val ctx = WriterContext("Tássio", CoachPersonas.Sarah)
         val ins = insight(5, Concept.FORK)
         // Cena, porquê e lição da revisão (#578) só existem no catálogo: o redator básico fica calado.
         val catalogOnly = setOf(Intent.REVIEW_SCENE, Intent.REVIEW_WHY, Intent.REVIEW_LESSON)
@@ -269,13 +269,13 @@ class BasicCoachWriterTest {
     @Test
     fun reviewMomentPartsStaySilentWithoutTheCatalog() = runTest {
         for (intent in listOf(Intent.REVIEW_SCENE, Intent.REVIEW_WHY, Intent.REVIEW_LESSON)) {
-            assertEquals(null, BasicCoachWriter().write(UtteranceSpec(intent, detail = "x"), WriterContext("Tássio", CoachPersonas.Lia)))
+            assertEquals(null, BasicCoachWriter().write(UtteranceSpec(intent, detail = "x"), WriterContext("Tássio", CoachPersonas.Sarah)))
         }
     }
 
     @Test
     fun praiseWithoutAConceptStaysSilent() = runTest {
-        assertEquals(null, BasicCoachWriter().write(UtteranceSpec(Intent.PRAISE), WriterContext("Tássio", CoachPersonas.Lia)))
+        assertEquals(null, BasicCoachWriter().write(UtteranceSpec(Intent.PRAISE), WriterContext("Tássio", CoachPersonas.Sarah)))
     }
 }
 

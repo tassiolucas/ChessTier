@@ -32,10 +32,10 @@ OUT = ROOT / "docs/voz"
 SCHEMA = 1
 BASE_COVERAGE = 0.80  # o pacote base cobre ~80% dos usos esperados das falas pré-geráveis
 
-# Ordem do andar (Roster); sarah é o andar 1. lia e phael são coaches escolhíveis, sem andar.
+# Ordem do andar (Roster); sarah é o andar 1. Lia e Phael foram cancelados em 25/12/2026; todo tutor tem andar.
 FLOOR_TUTORS = ["sarah", "raffi", "carol", "roberto", "lygia", "vitor", "kamila", "laura", "thiele", "igor", "raphael", "fabiano"]
-PICKABLE = ["phael", "lia"]
-PLAYER_COACH = {"phael", "lia"}
+PICKABLE: list[str] = []
+PLAYER_COACH: set[str] = set()
 
 # Eventos esperados por partida (~30 lances do jogador). Estimativa pelas regras do CoachDirector
 # (opinião a cada ~3 lances, elogio a cada 3, ensino a cada ~6, dica de fase a cada ~8, etc.).
@@ -140,7 +140,7 @@ def bank_lines():
             kind, _ = vt.spoken_text(p.template)
             events = EVENTS_PER_GAME[p.intent]
             uses = round(100 * events / per_intent[p.intent], 2)
-            # Hoje só a Lia e o Phael falam em voz alta; no banco de opinião (Sarah e tutores) é só texto no balão (#259).
+            # No banco de opinião (Sarah e tutores) a fala é só texto no balão (#259); a Sarah fala pelo pacote dela (AC-VOZ-17).
             spoken_today = coach in PLAYER_COACH
             line = make(coach, coach, f"files/coach/{coach}/pt-BR.json", screen, f"{event} [{p.intent}/{p.key}"
                         + ("" if p.tone == "_" else f"/{p.tone}") + "]", p.template,
@@ -466,7 +466,7 @@ def render_md(data):
       f"{n(t['caracteres_dinamicas'])} caracteres ({pct(t['caracteres_dinamicas'], t['caracteres'])}). "
       f"Fixas: {t['estaticas']}. Vocativo `{{nome}}` sozinho conta como fixa (versão sem nome, como no `generate_pack`): {t['vocativo_sem_nome']} falas.")
     w(f"- **Falas hoje em voz alta (TTS)**: {t['ja_falada_hoje']}; o resto só aparece no balão ou na tela. "
-      "Hoje o banco de opinião (Sarah e os 11 tutores) é só texto (#259); só Lia e Phael falam em voz alta.")
+      "Hoje o banco de opinião (Sarah e os 11 tutores) é só texto (#259); a voz gravada é só a da Sarah, pelo pacote dela.")
     w(f"- **Sarah** (própria): {sp['falas']} falas, {n(sp['caracteres'])} caracteres; com as {per['all']['falas']} falas comuns a todos os tutores: "
       f"**{sc['falas']} falas, {n(sc['caracteres'])} caracteres**.")
     w(f"- Fragmentos que entram dentro de outras falas (razões, nomes de peça, ideias de abertura): {s['fragmentos']['total']} trechos, "
@@ -486,7 +486,7 @@ def render_md(data):
     w("1. **Dinâmicas** (peça, casa, lance, número, motivo, gênero, nome no meio da frase): não dá para pré-gerar uma por uma; ficam em texto até decidirmos como falar (veja \"Decisões em aberto\").")
     w("2. **Base**: falas fixas que todo jogador ouve cedo (apresentação, desafio, tutorial da Sarah, abertura de partida) mais as fixas de partida/revisão "
       f"mais usadas, em ordem de uso esperado por partida, até cobrir **{int(BASE_COVERAGE * 100)}%** dos usos esperados. O app pré-baixa só isso do tutor atual.")
-    w("Os bancos dos tutores (exceto Lia e Phael) são pequenos (~100 falas): quase tudo vira base; o corte só separa o que quase nunca toca.")
+    w("Os bancos dos tutores são pequenos (~100 falas): quase tudo vira base; o corte só separa o que quase nunca toca.")
     w("3. **Sob demanda**: o resto das fixas, baixado na primeira vez que a fala é pedida (cai para texto sem rede).\n")
     w(f"**Sarah**: base = {sp['base']} falas / {sp['caracteres_base']} caracteres; sob demanda = {sp['sob_demanda']} falas / {sp['caracteres_sob_demanda']} caracteres; "
       f"dinâmicas = {sp['dinamicas']} falas / {sp['caracteres_dinamicas']} caracteres. "
@@ -502,7 +502,7 @@ def render_md(data):
     w("- Amostra de 10 falas da Sarah: depende da escolha das 10 (etapa 2); cada fala custa seus caracteres, em média ~64.")
     w(f"- Pacote base da Sarah: ~{sc['caracteres_base']} caracteres (≈ {sc['caracteres_base']} créditos, com as comuns).")
     w(f"- Sarah inteira pré-gerável (base + sob demanda): ~{sc['caracteres_base'] + sc['caracteres_sob_demanda']} caracteres.")
-    w(f"- Os 11 tutores restantes + Lia + Phael pré-gerável: ver tabela (colunas Base e Sob demanda).\n")
+    w(f"- Os 11 tutores restantes pré-gerável: ver tabela (colunas Base e Sob demanda).\n")
     w("## Onde o TTS é chamado hoje\n")
     w("Uma única porta: `TrainingFacade.say()` (`shared/.../TrainingFacade.kt`, ~linha 1485) chama `speech.speak(text, priority)` quando `aloud` é verdadeiro. Daí:\n")
     w("1. `SpeechQueue.speak()` (`shared/.../speech/SpeechQueue.kt`): limpa o texto (`cleanForSpeech`), respeita mudo e prioridade, e chama o motor.")
@@ -512,7 +512,7 @@ def render_md(data):
       "`IosSpeechEngine` (`AVSpeechSynthesizer`, `shared/src/iosMain/.../speech/IosSpeechEngine.kt`) e `NoopSpeechEngine` (desktop e testes).")
     w("4. Montagem: `AndroidFacade.kt` e `IosFacade.kt` criam `SpeechQueue(PackSpeechEngine(<motor da plataforma>, voicePack, <player>))` (`composeApp/src/androidMain|iosMain/.../ui/`).")
     w("5. Quem decide **o que** falar: `TrainingFacade.speak(spec)` (diretor + redator) e `say(...)` com textos fixos; `CoachPersona.speaksAloud(intent)` (`coach/CoachVoice.kt`) "
-      "deixa o banco de opinião só em texto (#259). Fala em voz alta hoje: Lia e Phael (pacote do Phael no R2) e as falas fixas acima marcadas `spoken_today`.")
+      "deixa o banco de opinião só em texto (#259). A voz gravada é a da Sarah (pacote no R2).")
     w("6. Fora do `say()` (só texto, sem TTS): apresentação do tutor (`IntroScreen`), tutorial Primeiros passos (`Sarah(...)` em `FirstStepsScreen`), "
       "falas de treino/lições. Elas entram no catálogo porque o épico quer a voz da Sarah nelas também.\n")
     w("Para remover o TTS (etapa 6): `AndroidSpeechEngine`, `IosSpeechEngine`, `NoopSpeechEngine` como fallback, `VoiceSpec`/`CoachVoice.toVoiceSpec` (tom e velocidade só existem para o TTS) e o `delegate` do `PackSpeechEngine`.\n")
@@ -521,7 +521,6 @@ def render_md(data):
       "ou montamos a fala por segmentos (frase + peça + casa pré-gerados)? Hoje 64 casas × 6 peças cobrem peça e casa, mas lance, número e motivo não.")
     w("- **Voz**: o `voice_id` RGymW84CSmfVugnA5tvA do épico é provável, não confirmado. Não foi usado.")
     w("- **Tutores além da Sarah**: o épico fala em pacote por tutor; a voz dos outros 11 é a mesma da Sarah ou outra? Muda o custo (tabela acima).")
-    w("- **Lia e Phael** têm bancos grandes (~700 falas, mais de 80% dos caracteres de tutores) e hoje são os únicos com TTS em partida. Entram na voz da Sarah?")
     w("- `tools/voice-gen/CONTEXTO.md` diz que o ElevenLabs foi descartado e o `README.md` documenta o fluxo ElevenLabs; o épico #562 reverte isso. Vale alinhar a documentação.\n")
     w("## Como a frequência foi estimada\n")
     w("Não há telemetria de falas. Cada intenção tem um número de eventos por partida de ~30 lances do jogador (`EVENTS_PER_GAME`, derivado das regras do `CoachDirector`: "

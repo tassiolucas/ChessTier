@@ -33,7 +33,10 @@ import app.chesstier.academy.tutorBandLabel
 import app.chesstier.academy.tactics.TacticsTheme
 import app.chesstier.resources.*
 import app.chesstier.ui.ChessTier
+import app.chesstier.ui.LineIcon
+import app.chesstier.ui.LineIconKind
 import app.chesstier.ui.kit.DsButton
+import app.chesstier.ui.kit.SegmentedTabs
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 
@@ -68,6 +71,7 @@ fun TacticsHubContent(
     onTheme: (String) -> Unit,
     onCycle: () -> Unit,
     modifier: Modifier = Modifier,
+    onRush: (() -> Unit)? = null,
 ) {
     val band = TutorBands.forElo(rating)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -99,12 +103,23 @@ fun TacticsHubContent(
                 if (pair.size == 1) Box(Modifier.weight(1f))
             }
         }
-        Frame(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCycle)) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(Res.string.academy_tactics_cycle_title), style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp))
-                Text(stringResource(Res.string.academy_tactics_cycle_body), style = ChessTier.type.speech.copy(color = ChessTier.colors.support, fontSize = 14.sp, lineHeight = 19.sp))
-                Text(cycleLabel, style = ChessTier.type.action.copy(color = ChessTier.colors.accent, fontSize = 13.sp))
+        WideCard(stringResource(Res.string.academy_tactics_cycle_title), stringResource(Res.string.academy_tactics_cycle_body), onCycle, extra = cycleLabel)
+        // AC-TRE-33: a Corrida de puzzles tem entrada em Academia > Táticas: o mesmo cartão largo do Ciclo, com título, fala e a seta.
+        if (onRush != null) WideCard(stringResource(Res.string.academy_rush_title), stringResource(Res.string.academy_rush_card_body), onRush, Modifier.testTag(RUSH_ENTRY_TAG), chevron = true)
+    }
+}
+
+/** Wide card of 6e (Ciclo): title and line; [extra] is the accent line under them, [chevron] the arrow of an entry that opens a screen. */
+@Composable
+private fun WideCard(title: String, body: String, onClick: () -> Unit, modifier: Modifier = Modifier, extra: String? = null, chevron: Boolean = false) {
+    Frame(modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = ChessTier.type.speech.copy(color = ChessTier.colors.ink, fontSize = 20.sp))
+                Text(body, style = ChessTier.type.speech.copy(color = ChessTier.colors.support, fontSize = 14.sp, lineHeight = 19.sp))
+                if (extra != null) Text(extra, style = ChessTier.type.action.copy(color = ChessTier.colors.accent, fontSize = 13.sp))
             }
+            if (chevron) LineIcon(LineIconKind.Next, ChessTier.colors.ink, size = 20.dp, modifier = Modifier.padding(start = 12.dp))
         }
     }
 }
@@ -117,27 +132,21 @@ fun TacticsHubTitle() {
 
 @Composable
 private fun GroupFilter(selected: TacticsGroup, onSelect: (TacticsGroup) -> Unit) {
-    Row(Modifier.fillMaxWidth().border(2.dp, ChessTier.colors.ink)) {
-        TacticsGroup.entries.forEach { g ->
-            val on = g == selected
-            Box(
-                Modifier.weight(1f).heightIn(min = 48.dp)
-                    .background(if (on) ChessTier.colors.ink else ChessTier.colors.bubble)
-                    .clickable(role = Role.Tab, onClick = { onSelect(g) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    when (g) {
-                        TacticsGroup.MOTIVES -> stringResource(Res.string.academy_tactics_group_motives)
-                        TacticsGroup.MATES -> stringResource(Res.string.academy_tactics_group_mates)
-                        TacticsGroup.PHASE -> stringResource(Res.string.academy_tactics_group_phase)
-                    },
-                    style = ChessTier.type.action.copy(color = if (on) ChessTier.colors.bubble else ChessTier.colors.ink),
-                )
+    val groups = TacticsGroup.entries
+    SegmentedTabs(
+        groups.map {
+            when (it) {
+                TacticsGroup.MOTIVES -> stringResource(Res.string.academy_tactics_group_motives)
+                TacticsGroup.MATES -> stringResource(Res.string.academy_tactics_group_mates)
+                TacticsGroup.PHASE -> stringResource(Res.string.academy_tactics_group_phase)
             }
-        }
-    }
+        },
+        groups.indexOf(selected), { onSelect(groups[it]) },
+    )
 }
+
+/** Test tag of the Corrida de puzzles shortcut of the hub. */
+const val RUSH_ENTRY_TAG = "tactics-rush-entry"
 
 /** Test tag of the row of level squares of a theme card. */
 const val LEVEL_SQUARES_TAG = "tactics-level-squares"
@@ -196,5 +205,6 @@ fun TacticsHubScreen(facade: app.chesstier.TrainingFacade, onPlay: (String) -> U
         onDaily = { onPlay("daily") },
         onTheme = { onPlay("theme:$it") },
         onCycle = { onPlay("cycle") },
+        onRush = { onPlay("rush") },
     )
 }

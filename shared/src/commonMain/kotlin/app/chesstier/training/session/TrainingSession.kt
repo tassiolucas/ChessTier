@@ -6,6 +6,7 @@ import app.chesstier.coach.director.RetryJudge
 import app.chesstier.training.pack.PackSide
 import app.chesstier.training.pack.PackIntro
 import app.chesstier.training.pack.TrainingCards
+import app.chesstier.training.learn.Chapter
 import app.chesstier.training.pack.TrainingPack
 
 /** Where the student is. Display steps: GUIDED = "Guiado", ALONE + REPEAT = "Sozinho", HARDEST = "Os difíceis", PILE = "O monte". */
@@ -61,6 +62,9 @@ class TrainingSession private constructor(
     /** The line's own start position, before any move: the intro shows it and a line of the other side plays its first move from it. */
     val lineStartFen: String,
 ) {
+    /** How many of the student's moves this session trains (the whole line, or one chapter of it). */
+    val moveCount: Int get() = steps.size
+
     var stage = TrainingStage.INTRO
         private set
     var unaidedErrors = 0
@@ -267,10 +271,10 @@ class TrainingSession private constructor(
          * Null when the pack cannot be trained: no such line, an illegal move, or a student move without its why.
          * [startSlots] carries the piles of a previous session, keyed by position (cards already "Na cabeça" are skipped).
          */
-        fun of(pack: TrainingPack, lineId: String? = null, startSlots: Map<String, PileSlot> = emptyMap()): TrainingSession? =
-            runCatching { build(pack, lineId, startSlots) }.getOrNull()
+        fun of(pack: TrainingPack, lineId: String? = null, startSlots: Map<String, PileSlot> = emptyMap(), chapter: Chapter? = null): TrainingSession? =
+            runCatching { build(pack, lineId, startSlots, chapter) }.getOrNull()
 
-        private fun build(pack: TrainingPack, lineId: String?, startSlots: Map<String, PileSlot>): TrainingSession? {
+        private fun build(pack: TrainingPack, lineId: String?, startSlots: Map<String, PileSlot>, chapter: Chapter?): TrainingSession? {
             val line = (if (lineId == null) pack.lines.firstOrNull() else pack.lines.firstOrNull { it.id == lineId }) ?: return null
             val student = if (pack.side == PackSide.WHITE) 'w' else 'b'
             val game = ChessGame.fromFen(line.startFen ?: ChessGame.STARTING_FEN)
@@ -289,6 +293,10 @@ class TrainingSession private constructor(
                 check(game.applyMove(move))
             }
             if (steps.isEmpty()) return null
+            // A chapter trains a slice of the student's moves (AC-ACA-23), starting where its first move is played.
+            val trained = if (chapter == null) steps else steps.drop(chapter.from).take(chapter.count)
+            if (trained.isEmpty()) return null
+            val trainedKeys = trained.map { it.challenge.key }.toSet()
             val byPosition = LinkedHashMap<String, MutableList<app.chesstier.training.pack.TrainingCard>>()
             TrainingCards.of(pack).forEach { byPosition.getOrPut(ChessGame.fromFen(it.fen).positionKey()) { mutableListOf() } += it }
             val cards = byPosition.map { (key, group) ->
@@ -298,8 +306,10 @@ class TrainingSession private constructor(
                 group.forEach { byMove.getOrPut(checkNotNull(g.parseMove(it.answerSan))) { MoveWhy(it.answerSan, it.why, it.plan, it.tags, it.reply) } }
                 Challenge(key, first.fen, byMove.keys.toList(), byMove.values.toList())
             }
-            val slots = cards.associate { it.key to (startSlots[it.key] ?: PileSlot.IN_PILE) }.toMutableMap()
-            return TrainingSession(pack.intro, steps, cards, slots, lineStart)
+            val chosen = if (chapter == null) cards else cards.filter { it.key in trainedKeys }
+            val slots = chosen.associate { it.key to (startSlots[it.key] ?: PileSlot.IN_PILE) }.toMutableMap()
+            val start = if (chapter == null) lineStart else trained.first().let { it.fenBeforeOpponent ?: it.challenge.fen }
+            return TrainingSession(pack.intro, trained, chosen, slots, start)
         }
     }
 }

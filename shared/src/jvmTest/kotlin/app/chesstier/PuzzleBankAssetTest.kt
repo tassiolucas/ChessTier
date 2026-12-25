@@ -2,6 +2,9 @@ package app.chesstier
 
 import app.chesstier.insight.Concept
 import app.chesstier.puzzle.LichessThemes
+import app.chesstier.chess.replayMoves
+import app.chesstier.chess.replayMovesCalls
+import app.chesstier.puzzle.Puzzle
 import app.chesstier.puzzle.PuzzleBank
 import java.io.File
 import kotlin.test.Test
@@ -27,12 +30,94 @@ class PuzzleBankAssetTest {
         assertTrue(text().isNotEmpty() && file.length() <= 3 * 1024 * 1024, "asset is ${file.length()} bytes")
     }
 
-    @Test fun everyRowPassesTheValidator() {
+    /**
+     * AC-TRE-35: a leitura em produção confia no asset e não refaz lances; a validação completa mora aqui.
+     * Percorre o puzzles.tsv real e lista toda linha inválida (coluna, rating, tema, lance do adversário ilegal,
+     * linha inteira ilegal, id repetido). Também exige que a leitura de produção mantenha todas as linhas.
+     */
+    @Test fun everyRowOfTheRealAssetIsValidAndKept() {
         val text = text()
+        val lines = rows(text).map { it.trimEnd('\r') }
+        val bad = mutableListOf<String>()
+        val seen = HashSet<String>()
+        for ((n, line) in lines.withIndex()) {
+            val c = line.split('\t')
+            val why = when {
+                c.size != 5 -> "colunas=${c.size}"
+                c[0].isEmpty() -> "id vazio"
+                !seen.add(c[0]) -> "id repetido"
+                c[3].toIntOrNull() == null -> "rating"
+                c[4].split(' ').none { LichessThemes.concept(it) != null } -> "sem conceito"
+                else -> {
+                    val uci = c[2].split(' ')
+                    val setup = if (uci.size < 2) null else replayMoves(uci.take(1), c[1])
+                    when {
+                        uci.size < 2 -> "menos de 2 lances"
+                        setup == null -> "lance do adversário ilegal"
+                        replayMoves(uci.drop(1), setup.game.fen()) == null -> "linha inteira ilegal"
+                        else -> null
+                    }
+                }
+            }
+            if (why != null) bad += "linha ${n + 1} (${c.firstOrNull()}): $why"
+        }
+        assertTrue(bad.isEmpty(), "${bad.size} linhas inválidas no asset:\n" + bad.take(30).joinToString("\n"))
         val bank = PuzzleBank.parse(text)
-        assertEquals(rows(text).size, bank.puzzles.size, "rows dropped by the validator")
+        assertEquals(lines.size, bank.puzzles.size, "linhas descartadas pela leitura")
         assertTrue(bank.puzzles.size >= 10_000, "only ${bank.puzzles.size} puzzles")
-        assertEquals(bank.puzzles.size, bank.puzzles.map { it.id }.toSet().size, "duplicate ids")
+    }
+
+    /** AC-TRE-35: ler o asset inteiro não repete nenhum lance (antes: 2 replays por linha, ~23 mil). */
+    @Test fun readingTheRealAssetReplaysNothing() {
+        val text = text()
+        val before = replayMovesCalls
+        PuzzleBank.parse(text)
+        assertEquals(0L, replayMovesCalls - before, "replays durante a leitura")
+    }
+
+    /**
+     * AC-TRE-35: a leitura nova escolhe o mesmo puzzle (id, fen, solução) que a antiga, que validava e refazia
+     * os lances (mantida só aqui, em [LegacyPuzzleBank]), para o mesmo (conceito, rating, resolvidos), e todo
+     * puzzle tem o mesmo fen, solução, rating, conceitos e temas.
+     */
+    @Test fun newReadingPicksExactlyWhatTheOldOneDid() {
+        val text = text()
+        val old = LegacyPuzzleBank.parse(text)
+        val new = PuzzleBank.parse(text)
+        assertEquals(old.map { it.id }, new.puzzles.map { it.id }, "conjunto e ordem dos puzzles")
+        for ((o, n) in old.zip(new.puzzles)) {
+            assertEquals(o.fen, n.fen, "fen de ${o.id}"); assertEquals(o.solution, n.solution, "solução de ${o.id}")
+            assertEquals(o.rating, n.rating); assertEquals(o.concepts, n.concepts); assertEquals(o.themes, n.themes)
+            assertEquals(o.lead == null, n.lead == null)
+        }
+        val solved = mutableSetOf<String>()
+        for (concept in Concept.entries) for (rating in listOf(0, 600, 900, 1200, 1500, 1800, 2200, 3000)) {
+            val picked = new.next(concept, rating, emptySet())
+            val expected = old.filter { concept in it.concepts }.minWithOrNull(compareBy<Puzzle> { kotlin.math.abs(it.rating - rating) }.thenBy { it.id })
+            assertEquals(expected?.id, picked?.id, "$concept $rating")
+            assertEquals(expected?.fen, picked?.fen); assertEquals(expected?.solution, picked?.solution)
+            if (picked != null) solved += picked.id
+            // com resolvidos: o seguinte também é o mesmo
+            val next = new.next(concept, rating, solved)
+            val expectedNext = old.filter { concept in it.concepts && it.id !in solved }.minWithOrNull(compareBy<Puzzle> { kotlin.math.abs(it.rating - rating) }.thenBy { it.id })
+            assertEquals(expectedNext?.id, next?.id); assertEquals(expectedNext?.fen, next?.fen); assertEquals(expectedNext?.solution, next?.solution)
+        }
+    }
+
+    /** Medição para o texto do PR, não é teste de relógio: `PUZZLE_BANK_MEASURE=1 ./gradlew :shared:jvmTest --tests '*PuzzleBankAssetTest.measure*'`. */
+    @Test fun measureOldAndNewParse() {
+        if (System.getenv("PUZZLE_BANK_MEASURE") == null) return
+        val text = text()
+        val mx = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+        fun measure(name: String, run: () -> Unit) {
+            repeat(3) { run() }
+            val t = Thread.currentThread().id
+            val cpu = mx.getThreadCpuTime(t); val alloc = mx.getThreadAllocatedBytes(t)
+            repeat(5) { run() }
+            println("MEASURE $name: cpu=${(mx.getThreadCpuTime(t) - cpu) / 5 / 1_000_000} ms, alloc=${(mx.getThreadAllocatedBytes(t) - alloc) / 5 / 1024 / 1024} MiB por leitura")
+        }
+        measure("antiga") { LegacyPuzzleBank.parse(text) }
+        measure("nova") { PuzzleBank.parse(text) }
     }
 
     @Test fun everyTacticalConceptHasEnoughPuzzlesInEachBand() {

@@ -79,7 +79,7 @@ class TutoresLadoALadoScreenshotTest {
         val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), lessonPacks = { readLessonPack(it) }, puzzleBankLoader = createPuzzleBankLoader())
         runBlocking { facade.initialize(); facade.completeFirstSteps(); facade.confirmDevMode() }
         check(runBlocking { facade.startTrailPuzzle(trail.lessons.first(), trail) })
-        CompositionLocalProvider(LocalCoach provides momentCoach(CoachCharacters.Lia, Roster.byId(id)!!)) { LessonPuzzleScreen(facade, trail, trail.lessons.first()) {} }
+        CompositionLocalProvider(LocalCoach provides momentCoach(CoachCharacters.Sarah, Roster.byId(id)!!)) { LessonPuzzleScreen(facade, trail, trail.lessons.first()) {} }
     }
 
     @Test fun desafio() = both("desafio") { id -> IntroFrame(Roster.byId(id)!!, IntroTimeline().stateAt(4000), false, {}) }

@@ -11,10 +11,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
@@ -142,6 +145,26 @@ internal fun BodyText(text: String, modifier: Modifier = Modifier, size: Int = 1
         text, modifier, textAlign = align,
         style = ChessTier.type.speech.copy(color = color, fontSize = size.sp, lineHeight = (size + 5).sp, fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal),
     )
+
+/** One cell of a [CellStrip]: a big [value] over a small caps [label]; [valueTag] is the test tag of the value. */
+internal class StripCell(val value: String, val label: String, val valueTag: String? = null)
+
+/** Strip of cells of the design (6h): one 2 dp frame, a 2 dp divider between cells, value over label. */
+@Composable
+internal fun CellStrip(cells: List<StripCell>, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min).background(ChessTier.colors.bubble).border(2.dp, ChessTier.colors.ink)) {
+        cells.forEachIndexed { i, cell ->
+            Column(Modifier.weight(1f).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    cell.value, if (cell.valueTag != null) Modifier.testTag(cell.valueTag) else Modifier,
+                    style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 22.sp, lineHeight = 24.sp),
+                )
+                Overline(cell.label, color = ChessTier.colors.ink, align = TextAlign.Center)
+            }
+            if (i < cells.lastIndex) Box(Modifier.width(2.dp).fillMaxHeight().padding(vertical = 6.dp).background(ChessTier.colors.ink))
+        }
+    }
+}
 
 @Composable
 internal fun Divider() = Box(Modifier.fillMaxWidth().height(BORDER).background(ChessTier.colors.ink))

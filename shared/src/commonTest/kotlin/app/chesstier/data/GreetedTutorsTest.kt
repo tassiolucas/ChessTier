@@ -13,7 +13,7 @@ class GreetedTutorsTest {
         assertFalse(first.tutorGreeted("sarah"))
         first.markTutorGreeted("sarah")
         assertTrue(first.tutorGreeted("sarah"))
-        assertFalse(first.tutorGreeted("lia"))
+        assertFalse(first.tutorGreeted("carol"))
         assertTrue(LocalProgressRepository(store).tutorGreeted("sarah"), "persisted across restart")
     }
 }

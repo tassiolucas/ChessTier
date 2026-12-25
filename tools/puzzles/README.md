@@ -23,7 +23,7 @@ STOCKFISH_PATH=/path/to/stockfish python3 tools/puzzles/build_bank.py /work/tmp/
 - Reproducibility: same dump + same binary (+ same depth/hash/threads) = byte-identical asset, independent of row order and of
   `PUZZLE_WORKERS` (generated twice with 32 and 16 workers, same SHA-256). Another binary or version may change scores near +3.00.
 - Tests: `cd tools/puzzles && STOCKFISH_PATH=... python3 -m unittest test_engine_check` (engine tests skip without it; not in PR CI).
-- Result for the pinned dump: 11 932 puzzles, ~1.2 MB. `PuzzleBankAssetTest` guards size, validity and coverage.
+- Result for the pinned dump: 11 932 puzzles, ~1.2 MB. `PuzzleBankAssetTest` guards size, validity and coverage. The app reads the asset without replaying moves (`PuzzleBank.parse` is trusted, AC-TRE-35): that test replays every row, so a bad row fails CI, not the app.
 - Themes without a `Concept` (deflection, attraction…) are dropped; new concepts are the owner's decision (issue #59).
 
 ## Lesson floor packs (`build_floors.py`, issue #289)

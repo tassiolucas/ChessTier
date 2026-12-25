@@ -102,18 +102,18 @@ class VoicePackHashTest {
 
     @Test
     fun lineHashMatchesTheContractVector() {
-        assertEquals("6555fc3300a5a90dc52cb1713233ca5bbe09a956da9e17efc340f955e263ef8f", voiceLineHash("lia", 1, "Boa partida!"))
+        assertEquals("c016c561956900daa92b5201ae6ff4c065d959af27e6a4a38a8b350f6ccd086b", voiceLineHash("sarah", 1, "Boa partida!"))
     }
 
     @Test
     fun manifestBoundaryRejectsBadInput() {
-        val ok = manifestJson("phael", 1, "Oi.")
-        assertNotNull(VoicePackManifest.parse(ok, "phael", 1))
-        assertNull(VoicePackManifest.parse(ok, "lia", 1), "coach diferente")
-        assertNull(VoicePackManifest.parse(ok, "phael", 2), "versão diferente")
-        assertNull(VoicePackManifest.parse(manifestJson("phael", 1, "Oi.", schema = 2), "phael", 1), "schema desconhecido")
-        assertNull(VoicePackManifest.parse("{not json", "phael", 1))
-        assertNull(VoicePackManifest.parse("", "phael", 1))
+        val ok = manifestJson("raffi", 1, "Oi.")
+        assertNotNull(VoicePackManifest.parse(ok, "raffi", 1))
+        assertNull(VoicePackManifest.parse(ok, "carol", 1), "coach diferente")
+        assertNull(VoicePackManifest.parse(ok, "raffi", 2), "versão diferente")
+        assertNull(VoicePackManifest.parse(manifestJson("raffi", 1, "Oi.", schema = 2), "raffi", 1), "schema desconhecido")
+        assertNull(VoicePackManifest.parse("{not json", "raffi", 1))
+        assertNull(VoicePackManifest.parse("", "raffi", 1))
     }
 }
 
@@ -123,16 +123,16 @@ class VoicePackRepositoryTest {
     private fun repo(source: FakeSource, store: FakeStore, baseUrl: String = "https://cdn.test/packs/") =
         VoicePackRepository(VoicePackConfig(baseUrl), source, store, CoroutineScope(Dispatchers.Unconfined))
 
-    private fun source() = FakeSource(manifestJson("phael", 1, text), mutableMapOf(mp3Of("phael", 1, text)))
+    private fun source() = FakeSource(manifestJson("raffi", 1, text), mutableMapOf(mp3Of("raffi", 1, text)))
 
     @Test
     fun downloadsManifestAndMp3ThenLooksUpByCleanText() = runTest {
         val src = source()
         val repo = repo(src, FakeStore())
-        repo.prepare("phael")
-        assertTrue(src.requests.first().startsWith("https://cdn.test/packs/phael/1/manifest.json"))
-        assertTrue(repo.isActive("phael"))
-        assertFalse(repo.isActive("lia"))
+        repo.prepare("raffi")
+        assertTrue(src.requests.first().startsWith("https://cdn.test/packs/raffi/1/manifest.json"))
+        assertTrue(repo.isActive("raffi"))
+        assertFalse(repo.isActive("carol"))
         assertNotNull(repo.lookup(text))
         assertNull(repo.lookup("Outra fala."))
     }
@@ -140,10 +140,10 @@ class VoicePackRepositoryTest {
     @Test
     fun offlineAfterFirstRunPlaysFromCache() = runTest {
         val store = FakeStore()
-        repo(source(), store).prepare("phael")
+        repo(source(), store).prepare("raffi")
         val offline = source().also { it.online = false }
         val second = repo(offline, store)
-        second.prepare("phael")
+        second.prepare("raffi")
         assertNotNull(second.lookup(text))
         assertEquals(1, offline.requests.size, "só tentou o manifest; os MP3 já estavam em disco")
     }
@@ -151,26 +151,26 @@ class VoicePackRepositoryTest {
     @Test
     fun cachedMp3IsNotDownloadedAgain() = runTest {
         val store = FakeStore()
-        repo(source(), store).prepare("phael")
+        repo(source(), store).prepare("raffi")
         val again = source()
-        repo(again, store).prepare("phael")
+        repo(again, store).prepare("raffi")
         assertEquals(1, again.requests.size)
     }
 
     @Test
     fun badManifestMeansNoPack() = runTest {
-        val src = FakeSource("{broken", mutableMapOf(mp3Of("phael", 1, text)))
+        val src = FakeSource("{broken", mutableMapOf(mp3Of("raffi", 1, text)))
         val repo = repo(src, FakeStore())
-        repo.prepare("phael")
-        assertFalse(repo.isActive("phael"))
+        repo.prepare("raffi")
+        assertFalse(repo.isActive("raffi"))
         assertNull(repo.lookup(text))
     }
 
     @Test
     fun missingMp3MeansNoAudioForThatLine() = runTest {
-        val repo = repo(FakeSource(manifestJson("phael", 1, text)), FakeStore())
-        repo.prepare("phael")
-        assertTrue(repo.isActive("phael"))
+        val repo = repo(FakeSource(manifestJson("raffi", 1, text)), FakeStore())
+        repo.prepare("raffi")
+        assertTrue(repo.isActive("raffi"))
         assertNull(repo.lookup(text))
     }
 
@@ -178,10 +178,10 @@ class VoicePackRepositoryTest {
     fun emptyBaseUrlDisablesThePackAndNeverTouchesTheNetwork() = runTest {
         val src = source()
         val repo = repo(src, FakeStore(), baseUrl = "")
-        repo.prepare("phael")
-        repo.select("phael")
+        repo.prepare("raffi")
+        repo.select("raffi")
         assertTrue(src.requests.isEmpty())
-        assertFalse(repo.isActive("phael"))
+        assertFalse(repo.isActive("raffi"))
     }
 
     @Test
@@ -189,10 +189,10 @@ class VoicePackRepositoryTest {
         val src = source()
         val store = FakeStore()
         val repo = repo(src, store)
-        repo.prepare("phael")
+        repo.prepare("raffi")
         repo.discard(text)
         assertNull(repo.lookup(text))
-        repo.prepare("phael")
+        repo.prepare("raffi")
         assertNotNull(repo.lookup(text))
     }
 }
@@ -203,11 +203,11 @@ class PackSpeechEngineTest {
     private suspend fun ready(player: FakePlayer = FakePlayer()): Pair<PackSpeechEngine, FakePlayer> {
         val repo = VoicePackRepository(
             VoicePackConfig("https://cdn.test"),
-            FakeSource(manifestJson("phael", 1, text), mutableMapOf(mp3Of("phael", 1, text))),
+            FakeSource(manifestJson("raffi", 1, text), mutableMapOf(mp3Of("raffi", 1, text))),
             FakeStore(),
             CoroutineScope(Dispatchers.Unconfined),
         )
-        repo.prepare("phael")
+        repo.prepare("raffi")
         return PackSpeechEngine(repo, player) to player
     }
 
@@ -306,20 +306,20 @@ class VoicePackBalloonTest {
 
     @Test
     fun withVoiceMutedTheNameStaysInTheBalloon() = runTest {
-        val (feed, player) = play("phael", muted = true, withPack = true)
+        val (feed, player) = play("raffi", muted = true, withPack = true)
         assertTrue("Boa partida, Ana!" in feed, "$feed")
         assertTrue(player.played.isEmpty())
     }
 
     @Test
     fun coachWithoutPackKeepsTheName() = runTest {
-        val (feed, _) = play("lia", muted = false, withPack = false)
+        val (feed, _) = play("carol", muted = false, withPack = false)
         assertTrue("Boa partida, Ana!" in feed, "$feed")
     }
 
     @Test
     fun packConfiguredButManifestNotLoadedKeepsTheNameAndStaysSilent() = runTest {
-        val (feed, player) = play("phael", muted = false, withPack = true, online = false)
+        val (feed, player) = play("raffi", muted = false, withPack = true, online = false)
         assertTrue("Boa partida, Ana!" in feed, "$feed")
         assertTrue(player.played.isEmpty())
         real { delay(300) }
