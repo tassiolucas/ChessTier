@@ -13,13 +13,13 @@ o retorno do lance é imediato, o desafio fica um pouco acima do que a pessoa j�
 | O que a pesquisa mostra | O que isso pede do jogo | No ChessTier |
 |---|---|---|
 | **Erro de previsão de recompensa.** Os neurônios de dopamina disparam quando o resultado sai melhor que o esperado e ficam na linha de base quando ele era certo (Schultz, Dayan e Montague, 1997). | Recompensa previsível cansa. Variar o tamanho e a hora da celebração, sem esconder a regra. | Estrelas que caem uma a uma, "Medalha nova" só quando sobe, recorde da corrida. O baú de nível com item visual sorteado (#977) é o próximo passo. |
-| **Gradiente de meta.** Quanto mais perto do fim, mais esforço a pessoa põe (Kivetz, Urminsky e Zheng, 2006). | Mostrar sempre quanto falta, em passos curtos. | Linha "Para o ouro: repita sem erro em outro dia" (AC-ACA-21), "Faltaram 2 para o seu recorde" (AC-TRE-31), pontos de progresso do treino, tanque de Elo. |
+| **Gradiente de meta.** Quanto mais perto do fim, mais esforço a pessoa põe (Kivetz, Urminsky e Zheng, 2006). | Mostrar sempre quanto falta, em passos curtos. | Linha "Para o ouro: repita sem erro em outro dia" (AC-ACA-26), "Faltaram 2 para o seu recorde" (AC-TRE-32), pontos de progresso do treino, tanque de Elo. |
 | **Progresso de saída.** Quem começa com parte do caminho já andada termina mais (Nunes e Drèze, 2006). | A primeira tela nunca começa do zero. | A corrida começa 400 pontos abaixo do Elo: os primeiros puzzles são acertos rápidos. O combo conta desde a fase guiada. |
 | **Regra dos 85%.** O aprendizado é mais rápido com cerca de 15% de erro (Wilson e colegas, 2019). | Dificuldade que acompanha a pessoa. Fácil demais não ensina, difícil demais afasta. | Puzzle do dia e corrida escolhidos pelo Elo (AC-TRE-29, AC-TRE-31); a corrida sobe 30 pontos por puzzle até passar do nível da pessoa. |
-| **Efeito de teste.** Tentar lembrar fixa mais que reler, e o retorno depois do erro aumenta o efeito (Roediger e Karpicke, 2006). | Jogar antes de ler. Depois do erro, mostrar a resposta. | Porquê em uma linha com "Ver mais" (AC-ACA-23); na corrida, o lance certo fica na tela depois do erro; fase "Sozinho" e o monte de cartas do treino. |
-| **Espaçamento.** Lembrar em dias diferentes vale mais que repetir no mesmo dia. | Dar um motivo para voltar que seja o próprio aprendizado. | A medalha de ouro pede treino limpo em dois dias (AC-ACA-21); a revisão marcada pelo monte de cartas. |
+| **Efeito de teste.** Tentar lembrar fixa mais que reler, e o retorno depois do erro aumenta o efeito (Roediger e Karpicke, 2006). | Jogar antes de ler. Depois do erro, mostrar a resposta. | Porquê em uma linha com "Ver mais" (AC-ACA-21); na corrida, o lance certo fica na tela depois do erro; fase "Sozinho" e o monte de cartas do treino. |
+| **Espaçamento.** Lembrar em dias diferentes vale mais que repetir no mesmo dia. | Dar um motivo para voltar que seja o próprio aprendizado. | A medalha de ouro pede treino limpo em dois dias (AC-ACA-26); a revisão marcada pelo monte de cartas. |
 | **Aversão à perda e ofensiva.** A sequência de dias segura a volta; baixar a meta do dia e ter um congelamento seguram mais que cobrar muito (relatos de produto do Duolingo). | Meta diária pequena, com rede de proteção. | Treino de hoje, ofensiva com congelamentos e marcos (fase 1, AC-TRE-19 a 22). |
-| **Retorno redundante ("juiciness").** Som, movimento e toque juntos melhoram a experiência; exagero atrapalha a sensação de competência (Hicks e colegas, 2019; Kao, 2020). | Cada lance responde na hora, em mais de um canal, sem poluir. | Combo com tom que sobe e toque (AC-TRE-26, AC-ACA-22), confete e contagem do Elo no fim; tudo respeita "Reduzir movimento" e o mudo. |
+| **Retorno redundante ("juiciness").** Som, movimento e toque juntos melhoram a experiência; exagero atrapalha a sensação de competência (Hicks e colegas, 2019; Kao, 2020). | Cada lance responde na hora, em mais de um canal, sem poluir. | Combo com tom que sobe e toque (AC-TRE-26), confete e contagem do Elo no fim; tudo respeita "Reduzir movimento" e o mudo. |
 | **Autodeterminação.** Competência, autonomia e vínculo sustentam a motivação de dentro (Ryan e Deci, 2000). | Mostrar que a pessoa ficou melhor, deixar escolher, dar um rosto ao caminho. | Histórico com aproveitamento e recorde de vitórias (AC-PAR-06), medalhas por linha, 12 tutores com fala própria, escolha livre do que treinar na Academia. |
 
 ## O que não fazemos
@@ -28,7 +28,7 @@ o retorno do lance é imediato, o desafio fica um pouco acima do que a pessoa j�
 - **Punição por faltar.** A ofensiva tem congelamento; estrela e medalha nunca descem; refazer não tira nada.
 - **Recompensa que vale dinheiro ou vantagem.** Itens de baú são só visuais (decisão de 19/12).
 - **Lembrete sem pedido.** Notificação só com permissão (decisão de 19/12, #980).
-- **XP por repetição vazia.** Refazer sem melhorar paga só o XP do treino (AC-TRE-32); a corrida paga pouco por puzzle.
+- **XP por repetição vazia.** Refazer sem melhorar paga só o XP do treino (AC-ACA-26); a corrida paga pouco por puzzle.
 
 ## Estado por fase
 
