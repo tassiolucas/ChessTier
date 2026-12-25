@@ -83,3 +83,43 @@
 - **Roteiro:** unit e emulador (ver o aviso na partida real)
 - **Issue/PR:** #176
 - **Status conhecido:** em revisão; a tela real só o aparelho prova.
+
+### AC-PAR-11: o relógio fica parado enquanto o aviso do desafio está aberto
+- **Pedido:** QA do #1002, issue #1008 (item 1): no andar 10, 10:00 virou 8:26 em cerca de 90 s lendo o aviso de três páginas.
+- **Critério:** na partida de desafio, o relógio não anda enquanto o aviso está aberto (antes de a última página ser tocada e de o primeiro lance ser jogado) e passa a correr quando ele fecha. Fora do aviso (partida comum, Jogo livre) a regra do relógio não muda.
+- **Prova:** unit de tela `ChallengeNoticeFlowScreenshotTest` (`AC-PAR-11`; vermelho sem a correção, verde com ela).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #1008
+- **Status conhecido:** no PR; o aparelho confirma o tempo real.
+
+### AC-PAR-12: a página do aviso sobrevive à rotação
+- **Pedido:** QA do #1002, issue #1008 (item 2): girar o aparelho com o aviso aberto voltava para a página 1.
+- **Critério:** a página que a pessoa está lendo no balão volta inteira (sem ser digitada de novo) depois de girar o aparelho ou trocar a fonte.
+- **Prova:** unit de tela `ChallengeNoticeFlowScreenshotTest` (`AC-PAR-12`; vermelho sem a correção, verde com ela).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #1008
+- **Status conhecido:** no PR.
+
+### AC-PAR-13: o menu da partida abre por toque curto e longo
+- **Pedido:** QA do #1002, issue #1008 (item 3): "o menu da partida não abriu por toque no emulador; confirmar se é do emulador ou do app antes de corrigir".
+- **Critério:** o botão de opções do cabeçalho da partida abre o menu por toque curto e por toque longo.
+- **Prova:** unit de tela `ChallengeNoticeFlowScreenshotTest` (`AC-PAR-13`): passa também sem nenhuma mudança de código, ou seja, o código não tem o defeito; o caso do emulador não foi reproduzido (ver o PR).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #1008
+- **Status conhecido:** sem correção; teste de guarda no PR.
+
+### AC-PAR-14: o último toque no aviso do desafio não abre falas fora de contexto
+- **Pedido:** QA do lote #1003, issue #1010 (item 1): o toque na última página abria "Falas da treinadora" com falas fora de contexto, e o título dizia "treinadora" também para o Raffi e o Roberto.
+- **Critério:** o toque na última página do aviso fecha o aviso (e o relógio passa a correr); não abre a lista de falas. A lista de falas, aberta pelo menu, tem o nome do tutor do andar no título ("Falas do Raffi", "Falas da Sarah") e no botão do menu.
+- **Prova:** unit de tela `ChallengeNoticeFlowScreenshotTest` (`AC-PAR-14`; vermelho sem a correção, verde com ela).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #1010
+- **Status conhecido:** no PR.
+
+### AC-PAR-15: a mesma contagem de lances no cabeçalho, na linha e na barra do histórico
+- **Pedido:** QA do lote #1003, issue #1010 (item 3): o cabeçalho dizia "2 lances" e a barra "Lance 2 de 4" na mesma partida.
+- **Critério:** a contagem é a da barra: um lance por lance de cada lado. A linha da lista, o cabeçalho da partida e a linha "Última:" do Início usam o mesmo número que o "Lance N de M" da barra.
+- **Prova:** unit `MatchHistoryTest` e `HomeUiStateTest`; unit de tela `MatchHistoryScreenTest` (`acPar15*`; vermelho sem a correção, verde com ela).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #1010
+- **Status conhecido:** no PR. Decisão a confirmar pelo Dono: contar os dois lados (como a barra) em vez de "lances completos".

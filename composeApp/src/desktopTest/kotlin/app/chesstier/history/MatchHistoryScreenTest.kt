@@ -145,8 +145,8 @@ class MatchHistoryScreenTest {
         onNodeWithTag("replay-position").assertTextEquals("Lance 1 de 7")
     }
 
-    @Test fun acPar16TheHeaderAndTheMoveBarCountTheSameMoves() = runScreenTest {
-        // AC-PAR-16 (#1010): the scholar's mate has seven half-moves; the header said 4 while the bar said "Lance 5 de 7".
+    @Test fun acPar15TheHeaderAndTheMoveBarCountTheSameMoves() = runScreenTest {
+        // AC-PAR-15 (#1010): the scholar's mate has seven half-moves; the header said 4 while the bar said "Lance 5 de 7".
         setContent(ReplayOf(games.first(), moments, startPly = 5))
         onNodeWithTag("replay-position").assertTextEquals("Lance 5 de 7")
         onNode(hasText("7 lances", substring = true)).assertExists()

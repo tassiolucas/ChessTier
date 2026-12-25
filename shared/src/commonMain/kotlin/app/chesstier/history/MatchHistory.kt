@@ -52,7 +52,7 @@ data class MatchEntry(
     val opponent: Opponent?,
     val engineElo: Int,
     val playedWhite: Boolean,
-    /** Moves played by both sides, one per half-move: the same count the move bar of the replay shows (AC-PAR-16). */
+    /** Moves played by both sides, one per half-move: the same count the move bar of the replay shows (AC-PAR-15). */
     val moves: Int,
     /** "xeque-mate", "tempo esgotado"...; null when the save has none. */
     val endReason: String?,
