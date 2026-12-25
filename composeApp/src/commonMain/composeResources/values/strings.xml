@@ -1011,4 +1011,30 @@
     <string name="today_done_freeze">Você ganhou um congelar: ele perdoa 1 dia perdido. Guardados: %1$d</string>
     <string name="today_done_back">Voltar à Início</string>
     <string name="today_review_continue">Continuar o treino</string>
+    <!-- Academia: jogar antes de ler (AC-ACA-21 a 24) -->
+    <string name="academy_learn_why_label">POR QUÊ</string>
+    <string name="academy_learn_more">ver mais</string>
+    <string name="academy_learn_less">ver menos</string>
+    <string name="academy_learn_quiz_white">Qual o plano das brancas aqui?</string>
+    <string name="academy_learn_quiz_black">Qual o plano das pretas aqui?</string>
+    <string name="academy_learn_quiz_right">Isso! +5 XP</string>
+    <string name="academy_learn_quiz_wrong">Quase. O plano era este:</string>
+    <string name="academy_learn_quiz_option_cd">Opção %1$d: %2$s</string>
+    <string name="academy_learn_chapters">CAPÍTULOS</string>
+    <string name="academy_learn_chapter_title">Capítulo %1$d</string>
+    <string name="academy_learn_chapter_moves">Lances %1$d a %2$d</string>
+    <string name="academy_learn_chapter_moves_current">Lances %1$d a %2$d · atual</string>
+    <string name="academy_learn_chapter_pick_cd">Treinar o capítulo %1$d</string>
+    <string name="academy_learn_chapter_current">Treinando o capítulo %1$d de %2$d</string>
+    <string name="academy_learn_medal_none">Domínio: ainda sem medalha</string>
+    <string name="academy_learn_medal_bronze">Domínio: bronze</string>
+    <string name="academy_learn_medal_silver">Domínio: prata</string>
+    <string name="academy_learn_medal_gold">Domínio: ouro</string>
+    <string name="academy_learn_done_chapter">Capítulo %1$d concluído</string>
+    <!-- Folha "Como funciona" da Academia em 3 linhas; o resto mora na Ajuda (AC-ACA-25) -->
+    <string name="academy_welcome_line_play">Jogue: o treino começa pelo tabuleiro; o porquê vem depois do seu lance.</string>
+    <string name="academy_welcome_line_answer">Responda: uma pergunta rápida sobre o plano vale XP e combo.</string>
+    <string name="academy_welcome_line_review">Revise: capítulos curtos sobem o seu domínio e o monte volta no dia certo.</string>
+    <string name="academy_welcome_more_help">Mais na Ajuda</string>
+    <string name="help_academy_title">Academia: como funciona</string>
 </resources>

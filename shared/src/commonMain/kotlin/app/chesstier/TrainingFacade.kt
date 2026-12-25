@@ -259,6 +259,18 @@ class TrainingFacade(
     /** A pessoa pegou [count] estrelas no desafio de Primeiros passos (AC-TRE-24). */
     fun onStarsCollected(count: Int) = gainXp(app.chesstier.xp.XpSource.STAR, count)
 
+    /** Estrelas por capítulo de cada abertura da Academia (AC-ACA-23, AC-ACA-24), junto do progresso local. */
+    val chapters = app.chesstier.training.learn.ChapterBook(boardStore)
+
+    /** Um capítulo terminou com [stars]; só as estrelas a mais que o melhor anterior rendem XP (anti-farm). Dev Mode não grava nem paga. */
+    fun onChapterFinished(packId: String, chapter: Int, stars: Int) {
+        if (_devMode.value) return
+        gainXp(app.chesstier.xp.XpSource.STAR, chapters.record(packId, chapter, stars))
+    }
+
+    /** A pessoa acertou a pergunta do plano no treino da Academia (AC-ACA-22). */
+    fun onPlanQuizRight() = gainXp(app.chesstier.xp.XpSource.PLAN_QUIZ)
+
     /** Puzzles resolvidos fora da facade (Tática da Academia, Puzzle do dia): [count] puzzles (AC-TRE-24). */
     fun onPuzzlesSolved(count: Int) = gainXp(app.chesstier.xp.XpSource.PUZZLE, count)
 

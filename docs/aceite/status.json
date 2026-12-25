@@ -119,6 +119,36 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: DailyPuzzleEloTest vermelho sem a correção, verde com ela; falta QA no aparelho."
   },
+  "AC-ACA-21": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: WhyLineTest, TrainingFlowTest (vermelho com o Guiado antigo, verde com a correção) e TrainingLearnScreenshotTest; prints em docs/screenshots/979-jogar-antes-de-ler. Falta QA no aparelho."
+  },
+  "AC-ACA-22": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: PlanQuizTest, TrainingFlowLearnTest, ShippedLearnTest (pacotes reais) e TrainingLearnScreenshotTest. Falta QA no aparelho."
+  },
+  "AC-ACA-23": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: ChaptersTest, ChapterBookTest, TrainingFlowLearnTest e ShippedLearnTest (todos os capítulos jogam até o fim). Falta QA no aparelho."
+  },
+  "AC-ACA-24": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: ChapterMasteryTest e ChapterBookTest; print da lista de capítulos com a medalha. Falta QA no aparelho."
+  },
+  "AC-ACA-25": {
+    "issue": "#979",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: AcademyWelcomeScrollTest, HelpDocsTest e goldens boas-vindas regravados; prints antes/depois. Falta QA no aparelho."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
@@ -1312,6 +1342,12 @@
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "PR do #942: 3 botões no Início (HomePlayButtonsTest); falta conferir no iPad."
+  },
+  "AC-LAY-18": {
+    "issue": "#979 (PR #997)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: AcademyDsPr997ScreenshotTest verde; vermelho sem a adequação; prints anexados ao PR. Falta aprovação do Dono."
   },
   "AC-REL-15": {
     "issue": "#943",

@@ -171,7 +171,7 @@
   - Os lances citados são legais, do lado certo e típicos da linha da ficha.
   - O texto novo não corta nem estoura a caixa (retrato, paisagem e fonte 1,3).
   - (#809) ESTRUTURA diz que peões nascem e o que a estrutura pede; ARMADILHAS dizem porque funcionam e o que acontece com quem cai; ficha sem armadilha diz porque e o que vigiar; termos (diagonal grande, ala da dama, fianqueto, coluna aberta…) vêm explicados entre parênteses.
-  - (#809) A introdução "Como funciona" em paisagem com fonte 1,3 deixa pelo menos 6 linhas visíveis na área de rolagem.
+  - (#809) A introdução "Como funciona" em paisagem com fonte 1,3 deixa pelo menos 6 linhas visíveis na área de rolagem. (Substituído em 2026-12-23 pelo AC-ACA-25: a folha passa a ter 3 linhas e o texto longo vai para a Ajuda.)
 - **Prova:** print (ficha em retrato, paisagem e fonte 1,3) e unit.
 - **Roteiro:** unit (FichaPlansDidacticTest) e desktop-print
 - **Issue/PR:** #801, #809
@@ -184,3 +184,56 @@
 - **Roteiro:** unit
 - **Issue/PR:** #975 (PR #970)
 - **Status conhecido:** corrigido no PR.
+
+### AC-ACA-21: o porquê do lance vem DEPOIS do lance certo, em uma linha, com "ver mais"
+- **Pedido:** "Academia 'jogar antes de ler': o porquê (why) aparece em UMA linha (até ~90 caracteres, corte com reticências e 'ver mais') DEPOIS do lance certo; plano/estrutura/variantes/armadilhas ficam recolhidos num 'ver mais'." (Tássio, 2026-12-23, engajamento fase 2, #979)
+- **Critério:**
+  - No treino da Academia, o porquê de um lance só aparece depois que a pessoa joga o lance certo (no Guiado só a seta aparece antes).
+  - O porquê é uma linha de até 90 caracteres; texto maior é cortado na última palavra inteira, com reticências, e o resto fica no "ver mais".
+  - Plano, resposta típica e conceitos ficam recolhidos no "ver mais" (toque abre e fecha); o "ver mais" só aparece quando há algo a mostrar.
+  - Os campos `why`, `plan` e `tags` continuam obrigatórios nos pacotes (a validação não muda).
+- **Prova:** unit (`WhyLineTest`, `TrainingFlowWhyAfterMoveTest`), teste de tela e print (retrato, paisagem e fonte 1,3).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #979
+- **Status conhecido:** implementado no PR do #979 (aguarda QA e CI). Os pacotes atuais têm quase todos até 6 lances da pessoa, então o corte em capítulos só aparece em 3 das 48 aberturas (semi-eslava, gambito Evans, Nimzo-Índia Rubinstein); linhas mais longas são conteúdo a escrever, fora do #979.
+
+### AC-ACA-22: pergunta de 3 opções antes de revelar o plano, valendo XP e combo
+- **Pedido:** "antes de revelar o plano, pergunta rápida de 3 opções ('qual o plano das brancas aqui?') valendo XP e combo (opções geradas dos campos plan/tags do pacote, sem inventar conteúdo: as erradas vêm de planos de outras linhas)" (Tássio, 2026-12-23, #979)
+- **Critério:**
+  - Depois do lance certo, antes do plano aparecer, a tela pergunta "Qual o plano das brancas/pretas aqui?" com 3 opções: a certa é o `plan` do lance; as 2 erradas são `plan` de outros lances do pacote (de outras linhas ou de outros lances), nunca texto inventado.
+  - Sem 2 planos diferentes para servir de errados, a pergunta não aparece.
+  - Acertar soma ao combo e paga XP (5, sem celebração própria); errar quebra o combo, não paga XP e mostra a resposta certa. Nos dois casos o plano é revelado depois.
+  - A ordem das opções é fixa para o mesmo lance (sobrevive a girar a tela).
+  - No máximo uma pergunta por capítulo.
+- **Prova:** unit (`PlanQuizTest`, `TrainingFlowPlanQuizTest`, `XpSourceTest`) e teste de tela.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #979
+- **Status conhecido:** pedido novo.
+
+### AC-ACA-23: capítulos curtos de 4 a 6 lances, com estrelas
+- **Pedido:** "capítulos curtos de 4 a 6 lances com estrelas" (Tássio, 2026-12-23, #979)
+- **Critério:**
+  - A linha da abertura é dividida em capítulos de 4 a 6 lances da pessoa (linha curta demais fica em um capítulo só; 7 lances viram 4+3).
+  - Cada capítulo é treinado sozinho (começa da posição certa) e termina com 1 a 3 estrelas pela regra do AC-AUL-45 (sem ajuda e sem erro = 3).
+  - A melhor nota do capítulo fica guardada e nunca baixa; só melhorar rende XP (5 por estrela a mais).
+  - A abertura lista os capítulos com as estrelas de cada um.
+- **Prova:** unit (`ChaptersTest`, `ChapterBookTest`, `TrainingFlowChapterTest`) e print.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #979
+- **Status conhecido:** pedido novo.
+
+### AC-ACA-24: domínio bronze, prata e ouro por abertura
+- **Pedido:** "domínio bronze/prata/ouro por abertura" (Tássio, 2026-12-23, #979)
+- **Critério:** bronze = todos os capítulos concluídos (1 estrela ou mais); prata = todos com 2 estrelas ou mais; ouro = todos com 3 estrelas. Capítulo ainda não feito impede qualquer medalha. A medalha aparece na lista de capítulos da abertura.
+- **Prova:** unit (`ChapterMasteryTest`) e print.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #979
+- **Status conhecido:** pedido novo.
+
+### AC-ACA-25: folha "Como funciona" do treino em 3 linhas, o resto na ajuda
+- **Pedido:** "folha 'Como funciona' em 3 linhas com o resto na ajuda" (Tássio, 2026-12-23, #979)
+- **Critério:** a folha "Como funciona" do treino da Academia tem 3 linhas (jogue, responda, revise) e um atalho "Mais na Ajuda"; o texto longo mora na tela de Ajuda.
+- **Prova:** teste de tela (`HelpDocsTest` confere a seção) e print.
+- **Roteiro:** desktop-print
+- **Issue/PR:** #979
+- **Status conhecido:** pedido novo.

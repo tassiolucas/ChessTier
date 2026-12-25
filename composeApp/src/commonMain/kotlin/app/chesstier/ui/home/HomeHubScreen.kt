@@ -71,6 +71,7 @@ import app.chesstier.resources.home_review_last_vs
 import app.chesstier.resources.home_review_last_vs_one
 import app.chesstier.resources.home_review_title
 import app.chesstier.ui.kit.DsButton
+import app.chesstier.ui.kit.LinkRow
 import app.chesstier.resources.review_analysis_retry
 import app.chesstier.resources.review_analysis_unavailable
 import app.chesstier.resources.review_clean_game
@@ -382,25 +383,6 @@ private fun reviewSubtitle(last: LastGame): String {
         rival != null -> stringResource(Res.string.home_review_last_vs, outcome, rival, last.moves)
         last.moves == 1 -> stringResource(Res.string.home_review_last_one, outcome)
         else -> stringResource(Res.string.home_review_last, outcome, last.moves)
-    }
-}
-
-@Composable
-private fun LinkRow(title: String, subtitle: String, onClick: (() -> Unit)?) {
-    val colors = ChessTier.colors
-    Column {
-        Row(
-            Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
-                .padding(vertical = 16.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = ChessTier.type.action.copy(fontSize = 20.sp, color = colors.ink))
-                Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = 22.sp, color = colors.support))
-            }
-            if (onClick != null) LineIcon(LineIconKind.Next, colors.ink, size = 20.dp)
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
     }
 }
 

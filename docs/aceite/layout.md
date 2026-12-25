@@ -161,3 +161,11 @@
 - **Issue/PR:** #942
 - **Status conhecido:** em andamento (PR do #942); falta conferir no iPad.
 
+### AC-LAY-18: as telas novas da Academia (jogar antes de ler, capítulos, folha de boas-vindas) seguem o design system do Penpot
+- **Pedido:** "Quero que pegue o padrão que está no Penpot e vamos adequar essas telas ao Design System do Penpot. Não quero nenhuma estilização, nem tabuleiro, nada novo. Quero o que já estamos seguindo como padrão." (2026-12-24, PR #997)
+- **Critério:** a intro do treino, o primeiro lance, a pergunta do plano, o fim do treino, a folha "Como funciona" e a Ajuda usam só o que já existe: botão de texto do kit (tinta, sublinhado) em "ver mais" e "Mais na Ajuda", botão primário do kit em "Entendi", lista de linhas de 1 dp (título de ação + fala) nos capítulos, progresso em quadrados (sem estrelas), domínio em plaquinha na cor de apoio, quadrados 1-2-3 em tinta com texto em fala. Laranja não aparece em botão, título nem texto corrido dessas telas; nenhuma cor fixa, fonte, canto arredondado, imagem ou tabuleiro novo.
+- **Prova:** print de cada estado (retrato, paisagem 640×360, fonte 1,3 e noite) ao lado da referência do Penpot (6b, 6d, 6h, 6i, 6n, 5b); `AcademyDsPr997ScreenshotTest` (varredura de pixels e de código atrás do laranja).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #979 (PR #997)
+- **Status conhecido:** pendente. Combo "x 2" da fase guiada reaproveita o `ComboBadge` que já existe na main (laranja nas lições); ficou como está.
+
