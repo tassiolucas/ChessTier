@@ -773,6 +773,12 @@
     "status": "pendente",
     "ultima_evidencia": "KeyMomentPickerTest e ReviewExplainerTest: vermelho sem a correção, verde com ela; print free-match/revisao-chance-aproveitada no gate."
   },
+  "AC-REV-13": {
+    "issue": "#1000",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR #1000: MoveBarActiveChipTest (vermelho sem a correção, verde com ela) e prints em retrato e paisagem; falta a aprovação do Dono."
+  },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
     "roteiro": "desktop-print e maestro",
