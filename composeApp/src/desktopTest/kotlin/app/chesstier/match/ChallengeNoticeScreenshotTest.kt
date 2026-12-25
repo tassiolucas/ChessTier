@@ -1,5 +1,6 @@
 package app.chesstier.match
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
@@ -8,8 +9,11 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.game.PlayerColor
 import app.chesstier.journey.Roster
 import app.chesstier.resources.Res
+import app.chesstier.resources.match_challenge_adjust
+import app.chesstier.resources.match_challenge_adjust_fem
 import app.chesstier.resources.match_challenge_notice
 import app.chesstier.resources.match_challenge_notice_fem
+import app.chesstier.resources.match_challenge_win
 import app.chesstier.ui.ChessBoardView
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.PaperBackground
@@ -30,39 +34,45 @@ import org.jetbrains.skia.EncodedImageFormat
 class ChallengeNoticeScreenshotTest {
     private val out = File("../docs/design/176-aviso-desafio").apply { mkdirs() }
 
-    private fun notice(floor: Int): String {
+    /** The three pages of the bubble: level, adjustment rule, what wins. */
+    private fun pages(floor: Int): List<String> {
         val o = Roster.forFloor(floor)!!
-        val res = if (o.feminine) Res.string.match_challenge_notice_fem else Res.string.match_challenge_notice
-        return runBlocking { getString(res, o.name, o.eloMin, o.eloMax) }
+        return runBlocking {
+            listOf(
+                getString(if (o.feminine) Res.string.match_challenge_notice_fem else Res.string.match_challenge_notice, o.name, o.eloMin, o.eloMax),
+                getString(if (o.feminine) Res.string.match_challenge_adjust_fem else Res.string.match_challenge_adjust),
+                getString(Res.string.match_challenge_win),
+            )
+        }
     }
 
     @Test
     fun acPar08SarahNoticeIsTheIssueText() {
         assertEquals(
-            "Desafio contra a Sarah · nível 0–400 · ela ajusta a força conforme a partida. Vença para conquistar o andar.",
-            notice(1),
+            listOf("Desafio contra a Sarah · nível 0–400", "Ela ajusta a força conforme a partida.", "Vença para conquistar o andar."),
+            pages(1),
         )
     }
 
     @Test
     fun acPar08NameAndPronounFollowTheTutor() {
         assertEquals(
-            "Desafio contra o Raffi · nível 400–800 · ele ajusta a força conforme a partida. Vença para conquistar o andar.",
-            notice(2),
+            listOf("Desafio contra o Raffi · nível 400–800", "Ele ajusta a força conforme a partida.", "Vença para conquistar o andar."),
+            pages(2),
         )
-        assertTrue(notice(3).startsWith("Desafio contra a Carol") && notice(3).contains("ela ajusta"))
-        assertTrue(notice(4).startsWith("Desafio contra o Roberto") && notice(4).contains("ele ajusta"))
+        assertTrue(pages(3)[0].startsWith("Desafio contra a Carol") && pages(3)[1].startsWith("Ela ajusta"))
+        assertTrue(pages(4)[0].startsWith("Desafio contra o Roberto") && pages(4)[1].startsWith("Ele ajusta"))
     }
 
-    private fun shoot(name: String, floor: Int, w: Int, h: Int, fontScale: Float) {
+    private fun shoot(name: String, floor: Int, w: Int, h: Int, fontScale: Float, page: Int = 0) {
         val o = Roster.forFloor(floor)!!
         val state = MatchUiState.of(floor, o.name, PlayerColor.WHITE, true, ChessGame.STARTING_FEN, 600_000, 600_000, emptyList())
-        val text = notice(floor)
+        val text = pages(floor)[page]
         val scene = ImageComposeScene(w * 2, h * 2, Density(2f, fontScale = fontScale)) {
             ChessTierTheme(night = false) {
                 PaperBackground {
                     MatchContent(state, listOf(text), HistoryCursor(0), gameOver = false, onBack = {}, onMenu = {}, onNavigate = {}) {
-                        ChessBoardView(ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, Modifier.fillMaxWidth())
+                        Box(Modifier.board()) { ChessBoardView(ChessGame.STARTING_PLACEMENT, PlayerColor.WHITE, null, null, Modifier.fillMaxWidth()) }
                     }
                 }
             }
@@ -85,11 +95,12 @@ class ChallengeNoticeScreenshotTest {
 
     @Test
     fun acPar08PrintsPortraitLandscapeAndLargeFont() {
-        shoot("sarah-retrato", 1, 360, 800, 1.0f)
-        shoot("sarah-paisagem", 1, 800, 360, 1.0f)
-        shoot("sarah-fonte-1-3", 1, 360, 800, 1.3f)
-        shoot("raffi-retrato", 2, 360, 800, 1.0f)
-        shoot("raffi-paisagem", 2, 800, 360, 1.0f)
-        shoot("raffi-fonte-1-3", 2, 360, 800, 1.3f)
+        for ((floor, who) in listOf(1 to "sarah", 2 to "raffi")) {
+            for (page in 0..2) {
+                shoot("$who-retrato-p${page + 1}", floor, 360, 800, 1.0f, page)
+                shoot("$who-paisagem-p${page + 1}", floor, 800, 360, 1.0f, page)
+                shoot("$who-fonte-1-3-p${page + 1}", floor, 360, 800, 1.3f, page)
+            }
+        }
     }
 }

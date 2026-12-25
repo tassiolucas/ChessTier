@@ -13,6 +13,7 @@ import app.chesstier.data.SessionRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
+import app.chesstier.coach.director.TeachMode
 import app.chesstier.engine.WeakeningEngine
 import app.chesstier.journey.Roster
 import kotlinx.coroutines.Dispatchers
@@ -127,6 +128,9 @@ class HumanChallengeTest {
     }
 
     // AC-PAR-07: applyAdaptiveStrength restarts the engine with the Elo the player's moves earned, inside the band, and marks it human.
+    // Teaching is off (TeachMode.NEVER): a blunder would otherwise open the teaching moment and hold the engine reply forever.
+    // The strength earned by move 1 is only applied before the engine's reply to the NEXT move, so we wait for the move-1
+    // insight (adaptTo runs when it is published) and then keep playing, with a time limit on every wait.
     @Test
     fun acPar07AdaptiveStrengthRestartsTheEngineInsideTheBand() = runTest {
         val engine = ChallengeScriptedEngine("e7e5")
@@ -136,15 +140,22 @@ class HumanChallengeTest {
             analyst = BlunderingAnalyst(),
         ).also { it.initialize() }
         withContext(Dispatchers.Default) {
+            facade.setTeachMode(TeachMode.NEVER)
             facade.beginChallenge(1)
             facade.startMarkedGame("sarah")
             assertEquals(200, engine.started.last().elo)
             facade.simulateUci("a2a3")
-            awaitUntil("force lowered after the blunder") { engine.started.size >= 2 }
-            facade.simulateUci("a3a4")
-            facade.simulateUci("a4a5")
+            awaitUntil("insight of the player's first move") { facade.insights.value.any { it.ply == 1 } }
+            var extra = 0
+            while (engine.started.size < 2 && extra < 3) {
+                extra++
+                val next = ChessGame.fromFen(facade.fen.value ?: ChessGame.STARTING_FEN).legalMoves().first().uci()
+                facade.simulateUci(next)
+                awaitUntil("engine reply to move $next") { facade.moves.value.size % 2 == 0 }
+            }
         }
         val sarah = Roster.forFloor(1)!!
+        assertTrue(engine.started.size >= 2, "the engine was restarted with the earned strength: ${engine.started.map { it.elo }}")
         assertTrue(engine.started.all { it.humanErrors })
         assertTrue(engine.started.all { it.elo in sarah.eloMin..sarah.eloMax }, engine.started.map { it.elo }.toString())
         assertTrue(engine.started.last().elo < 200, engine.started.map { it.elo }.toString())

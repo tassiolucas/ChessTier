@@ -62,8 +62,8 @@
 
 ### AC-PAR-08: aviso curto antes do primeiro lance do desafio
 - **Pedido:** "Desafio contra a Sarah · nível 0–400 · ela ajusta a força conforme a partida" e o que conta para vencer (issue #176)
-- **Critério:** antes do primeiro lance, o balão do tutor mostra "Desafio contra a/o <Nome> · nível <mín>–<máx> · ela/ele ajusta a força conforme a partida. Vença para conquistar o andar.", com nome e pronome do tutor; usa o balão e o tabuleiro que já existem, com a foto do próprio tutor.
-- **Prova:** unit `ChallengeNoticeScreenshotTest` (`acPar08*`, textos exatos) e prints em retrato, paisagem e fonte 1,3 em `docs/design/176-aviso-desafio/`.
+- **Critério:** antes do primeiro lance, o balão do tutor mostra, em três páginas curtas (uma só era cortada pelo balão, sobretudo em fonte 1,3): "Desafio contra a/o <Nome> · nível <mín>–<máx>", "Ela/Ele ajusta a força conforme a partida." e "Vença para conquistar o andar."; nome e pronome seguem o tutor; usa o balão e o tabuleiro que já existem, com a foto do próprio tutor, e nada é cortado em retrato, paisagem e fonte 1,3.
+- **Prova:** unit `ChallengeNoticeScreenshotTest` (`acPar08*`, textos exatos das três páginas) e 18 prints (Sarah e Raffi, 3 páginas, retrato, paisagem e fonte 1,3) em `docs/design/176-aviso-desafio/`.
 - **Roteiro:** unit e emulador (ver o aviso na partida real)
 - **Issue/PR:** #176
 - **Status conhecido:** em revisão; a tela real só o aparelho prova.
