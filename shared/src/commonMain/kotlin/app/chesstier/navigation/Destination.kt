@@ -128,10 +128,13 @@ sealed interface Destination {
         override val key = "academy-opening:$id"
     }
 
-    /** "Treinar a linha" of opening [id] (#303). */
-    data class OpeningTrain(val id: String) : FullScreen {
-        init { require(id.isNotBlank()) { "id must not be blank" } }
-        override val key = "academy-opening-train:$id"
+    /** "Treinar a linha" of opening [id] (#303); [lineId] is the variant or trap of its pack to train (#467), null = the main line. */
+    data class OpeningTrain(val id: String, val lineId: String? = null) : FullScreen {
+        init {
+            require(id.isNotBlank()) { "id must not be blank" }
+            require(lineId == null || lineId.isNotBlank()) { "lineId must not be blank" }
+        }
+        override val key = if (lineId == null) "academy-opening-train:$id" else "academy-opening-train:$id/$lineId"
     }
 
     /** Histórico de partidas (AC-PAR-06): every finished game, with the numbers of the header and a filter by result. */
@@ -187,6 +190,12 @@ sealed interface Destination {
 
         private const val REPLAY_SUFFIX = ":replay"
 
+        private fun parseOpeningTrain(rest: String): OpeningTrain? {
+            val id = rest.substringBefore('/').takeIf { it.isNotBlank() } ?: return null
+            if ('/' !in rest) return OpeningTrain(id)
+            return rest.substringAfter('/').takeIf { it.isNotBlank() }?.let { OpeningTrain(id, it) }
+        }
+
         private fun parseIntroVideo(key: String): IntroVideo? {
             val replay = key.endsWith(REPLAY_SUFFIX)
             val tutorId = key.removePrefix("intro-video:").removeSuffix(if (replay) REPLAY_SUFFIX else "")
@@ -237,7 +246,7 @@ sealed interface Destination {
             key.startsWith("academy-area:") -> parseAcademyArea(key)
             key == "academy-openings" -> OpeningsList
             key.startsWith("academy-opening:") -> key.removePrefix("academy-opening:").takeIf { it.isNotBlank() }?.let(::OpeningFicha)
-            key.startsWith("academy-opening-train:") -> key.removePrefix("academy-opening-train:").takeIf { it.isNotBlank() }?.let(::OpeningTrain)
+            key.startsWith("academy-opening-train:") -> parseOpeningTrain(key.removePrefix("academy-opening-train:"))
             key.startsWith("tutor-trail:") -> key.removePrefix("tutor-trail:").takeIf { it.isNotBlank() && ':' !in it }?.let(::TutorTrail)
             key.startsWith("play-lesson:") -> parsePlayLesson(key.removePrefix("play-lesson:"))
             key.startsWith("trail-stop:") -> key.removePrefix("trail-stop:").toIntOrNull()?.takeIf { it > 0 }?.let(::PlayLesson)

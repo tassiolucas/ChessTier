@@ -61,6 +61,8 @@ class TrainingSession private constructor(
     private val slots: MutableMap<String, PileSlot>,
     /** The line's own start position, before any move: the intro shows it and a line of the other side plays its first move from it. */
     val lineStartFen: String,
+    /** Id of the pack line this session trains (the first one unless a `lineId` was asked). */
+    val lineId: String,
 ) {
     /** How many of the student's moves this session trains (the whole line, or one chapter of it). */
     val moveCount: Int get() = steps.size
@@ -309,7 +311,7 @@ class TrainingSession private constructor(
             val chosen = if (chapter == null) cards else cards.filter { it.key in trainedKeys }
             val slots = chosen.associate { it.key to (startSlots[it.key] ?: PileSlot.IN_PILE) }.toMutableMap()
             val start = if (chapter == null) lineStart else trained.first().let { it.fenBeforeOpponent ?: it.challenge.fen }
-            return TrainingSession(pack.intro, trained, chosen, slots, start)
+            return TrainingSession(pack.intro, trained, chosen, slots, start, line.id)
         }
     }
 }
