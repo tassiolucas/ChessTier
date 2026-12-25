@@ -130,6 +130,8 @@ fun MatchContent(
     plate: String? = null,
     /** AC-JOG-12: false = Jogo livre sem tutor: sem busto, nome nem balão; só o relógio do adversário e os avisos do motor. */
     withTutor: Boolean = true,
+    /** True while a dialog covers the bubble: it waits to type its text until the dialog closes. */
+    bubblePaused: Boolean = false,
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -148,7 +150,7 @@ fun MatchContent(
             if (landscape && state.showMoveBar) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
             // #632: same for the player's line (turn and his clock): at font 1,3 it sat under the fold, behind the choice bar; with a wide panel it stays in view next to the move bar.
             if (widePanel) PlayerRow(state, gameOver)
-            if (withTutor) OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, underBubble)
+            if (withTutor) OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, bubblePaused, underBubble)
             else EngineRow(state, underBubble)
             aboveBoard()
             board()
@@ -196,7 +198,7 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean, underBubble: @Composable () -> Unit) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean, bubblePaused: Boolean, underBubble: @Composable () -> Unit) {
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
@@ -205,7 +207,7 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
         beside = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
         underBubble = underBubble,
     ) {
-        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce)
+        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce, paused = bubblePaused)
     }
 }
 

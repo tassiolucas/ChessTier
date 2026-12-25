@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -268,7 +269,10 @@ fun PaperDialog(
         Column(
             Modifier
                 .fillMaxWidth()
+                // AC-LAY-21: a short window (landscape, font 1,3) leaves a margin above and below the card instead of letting it touch the edges.
+                .padding(vertical = 16.dp)
                 .heightIn(max = 680.dp)
+                .testTag("paper-dialog")
                 .shadow(12.dp, RoundedCornerShape(18.dp))
                 .background(ChessTier.colors.bubble, RoundedCornerShape(18.dp))
                 .verticalScroll(rememberScrollState())
