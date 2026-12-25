@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -117,7 +118,7 @@ class MatchHistoryScreenTest {
         stats = state().stats; last = games.first()
         waitForIdle()
         assertEquals(1, onAllNodesWithText("Revisar partidas").fetchSemanticsNodes().size, "one row, as in the Penpot (5d)")
-        onNodeWithText("Última: vitória contra Raffi · 4 lances").assertExists()
+        onNodeWithText("Última: vitória contra Raffi · 7 lances").assertExists()
         onNodeWithTag("home-history").performScrollTo().performClick()
         assertEquals(1, opened)
     }
@@ -142,6 +143,14 @@ class MatchHistoryScreenTest {
         onNodeWithText("e4").performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag("replay-position").assertTextEquals("Lance 1 de 7")
+    }
+
+    @Test fun acPar16TheHeaderAndTheMoveBarCountTheSameMoves() = runScreenTest {
+        // AC-PAR-16 (#1010): the scholar's mate has seven half-moves; the header said 4 while the bar said "Lance 5 de 7".
+        setContent(ReplayOf(games.first(), moments, startPly = 5))
+        onNodeWithTag("replay-position").assertTextEquals("Lance 5 de 7")
+        onNode(hasText("7 lances", substring = true)).assertExists()
+        assertEquals(0, onAllNodes(hasText("4 lances", substring = true)).fetchSemanticsNodes().size)
     }
 
     @Test fun acPar07TheReviewOfThatGameIsOneTapAway() = runScreenTest {

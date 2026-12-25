@@ -131,9 +131,9 @@ class MatchHistoryTest {
     }
 
     @Test
-    fun `moves are full moves of the saved PGN`() {
-        assertEquals(3, checkNotNull(MatchHistory.entryOf(game("1-0", pgn = "1. e4 e5 2. Nf3 Nc6 3. Bc4 1-0"))).moves)
-        assertEquals(2, checkNotNull(MatchHistory.entryOf(game("0-1", pgn = "[Event \"ChessTier\"]\n\n1. f3 e5 2. g4 Qh4# 0-1"))).moves)
+    fun `moves count both sides, as the move bar of the replay does (AC-PAR-16)`() {
+        assertEquals(5, checkNotNull(MatchHistory.entryOf(game("1-0", pgn = "1. e4 e5 2. Nf3 Nc6 3. Bc4 1-0"))).moves)
+        assertEquals(4, checkNotNull(MatchHistory.entryOf(game("0-1", pgn = "[Event \"ChessTier\"]\n\n1. f3 e5 2. g4 Qh4# 0-1"))).moves)
     }
 
     @Test

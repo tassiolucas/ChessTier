@@ -157,18 +157,7 @@ data class HomeUiState(
                 0.0 -> LastGameOutcome.Loss
                 else -> return null
             }
-            return LastGame(outcome, fullMoves(record.pgn), record.opponentId?.let { Roster.byId(it)?.name })
+            return LastGame(outcome, app.chesstier.match.PgnMoves.sans(record.pgn).size, record.opponentId?.let { Roster.byId(it)?.name })
         }
-
-        /** Full moves of a PGN movetext: plies are the tokens that are neither move numbers nor the result. */
-        internal fun fullMoves(pgn: String): Int {
-            val movetext = pgn.substringAfterLast("]\n", pgn).trim()
-            val plies = movetext.split(Regex("\\s+")).count {
-                it.isNotEmpty() && !it.endsWith(".") && it !in RESULTS
-            }
-            return (plies + 1) / 2
-        }
-
-        private val RESULTS = setOf("1-0", "0-1", "1/2-1/2", "*")
     }
 }
