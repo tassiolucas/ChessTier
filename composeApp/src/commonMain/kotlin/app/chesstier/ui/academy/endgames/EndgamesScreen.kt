@@ -103,17 +103,20 @@ private fun LessonRow(lesson: EndgameLesson, done: Boolean, onClick: () -> Unit)
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val packId = app.chesstier.training.session.TrainingThemes.packFor(app.chesstier.training.session.TrainingTrack.ENDGAMES, lesson.id)
+            val book = app.chesstier.academy.training.LocalAcademyMastery.current?.book?.collectAsState()?.value
+            val entry = if (packId != null && book != null) book.of(ENDGAMES_TRACK, packId) else null
+            // AC-ACA-26: with the mastery seal on the row, "Concluído" is redundant: only the Elo band stays (the title keeps its width).
+            val sealed = entry != null && entry.mastery != app.chesstier.academy.mastery.Mastery.NONE
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(lessonTitle.getValue(lesson.id)), style = ChessTier.type.action.copy(color = colors.ink), modifier = Modifier.weight(1f))
                 val span = eloSpanText(TutorBands.eloSpan(lesson.level.number..lesson.level.number))
-                val tag = if (done) "$span · ${stringResource(Res.string.academy_endgames_done_mark)}" else span
+                val tag = if (done && !sealed) "$span · ${stringResource(Res.string.academy_endgames_done_mark)}" else span
                 Text(tag, style = ChessTier.type.plate.copy(color = colors.ink))
             }
             Text(stringResource(lessonIdea.getValue(lesson.id)), style = ChessTier.type.speech.copy(color = colors.support))
             // AC-ACA-21: stars and medal of this ending's training ("Treinar o final"), once it was finished at least once.
-            val packId = app.chesstier.training.session.TrainingThemes.packFor(app.chesstier.training.session.TrainingTrack.ENDGAMES, lesson.id)
-            val book = app.chesstier.academy.training.LocalAcademyMastery.current?.book?.collectAsState()?.value
-            if (packId != null && book != null) app.chesstier.academy.training.MasteryMark(book.of(ENDGAMES_TRACK, packId))
+            if (entry != null) app.chesstier.academy.training.MasteryMark(entry)
         }
         LineIcon(LineIconKind.Next, colors.ink, size = 18.dp)
     }
