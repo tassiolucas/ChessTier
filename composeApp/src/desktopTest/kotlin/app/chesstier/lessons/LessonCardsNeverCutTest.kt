@@ -1,6 +1,7 @@
 package app.chesstier.lessons
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.wrapContentSize
@@ -99,6 +100,62 @@ class LessonCardsNeverCutTest {
         }
         File("build/lesson-cuts.txt").writeText(problems.joinToString("\n"))
         assertTrue(problems.isEmpty(), "${problems.size} texts cut:\n" + problems.take(40).joinToString("\n"))
+    }
+
+    /** The text node whose text is [text] (unmerged tree), with its layout. */
+    private fun androidx.compose.ui.test.ComposeUiTest.textNode(text: String): Pair<SemanticsNode, androidx.compose.ui.text.TextLayoutResult> {
+        val node = onAllNodes(SemanticsMatcher("text=$text") { n ->
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text } == text
+        }, useUnmergedTree = true).fetchSemanticsNodes().first()
+        val out = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(out)
+        return node to out.first()
+    }
+
+    /**
+     * AC-AUL-52 (formatting): when a text of the card breaks, its lines sit at the design system spacing (1,3 x the size for the
+     * Newsreader text, 1,25 x for the Archivo Narrow label) and the label never runs into the title. Before, the texts inherited the
+     * 26 sp line of the base style: 12 sp lines 26 px apart and glued to the title.
+     */
+    @Test fun `AC-AUL-52 broken lines of the card follow the design system line height and the label stays clear of the title`() {
+        val trail = trails.first { it.tutorId == "vitor" }
+        val stop = trail.lessons.first { it.number == 14 }
+        val problems = mutableListOf<String>()
+        var broke = 0
+        for (case in cases) for (state in listOf(LessonRowState.Done, LessonRowState.Locked)) runScreenTest {
+            lateinit var hint: String
+            lateinit var label: String
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f, case.font)) {
+                    ChessTierTheme(night = false) { PaperBackground {
+                        hint = stopSubtitle(trail, stop); label = lessonKindLabel(stop, state == LessonRowState.Done)
+                        Box(Modifier.wrapContentSize(androidx.compose.ui.Alignment.TopStart, unbounded = true).requiredWidth(case.w.dp)) {
+                            Column(Modifier.padding(start = 16.dp, end = 21.dp)) {
+                                LessonRow(
+                                    number = stop.number, title = stop.name, subtitle = hint, level = stop.level, state = state,
+                                    kind = LessonRowKind.Game, playLabel = "Jogar", onClick = {}, kindLabel = label,
+                                    stars = if (state == LessonRowState.Done) 3 else null,
+                                )
+                            }
+                        }
+                    } }
+                }
+            }
+            fun pitch(t: androidx.compose.ui.text.TextLayoutResult) = t.getLineBottom(1) - t.getLineTop(1)
+            val (hintNode, hintLayout) = textNode(hint)
+            val (labelNode, labelLayout) = textNode(label)
+            val (titleNode, titleLayout) = textNode(stop.name)
+            val tag = "${case.slug} $state"
+            if (hintLayout.lineCount >= 2) broke++
+            if (hintLayout.lineCount >= 2 && kotlin.math.abs(pitch(hintLayout) - 12f * 1.3f * case.font) > 1f) problems += "$tag: hint lines ${pitch(hintLayout)} px apart, expected ${12f * 1.3f * case.font}"
+            if (titleLayout.lineCount >= 2 && kotlin.math.abs(pitch(titleLayout) - 16f * 1.3f * case.font) > 1.5f) problems += "$tag: title lines ${pitch(titleLayout)} px apart, expected ${16f * 1.3f * case.font}"
+            if (labelLayout.lineCount >= 2 && kotlin.math.abs(pitch(labelLayout) - 11f * 1.25f * case.font) > 1f) problems += "$tag: label lines ${pitch(labelLayout)} px apart, expected ${11f * 1.25f * case.font}"
+            val gap = titleNode.boundsInRoot.top - labelNode.boundsInRoot.bottom
+            if (gap < 0f) problems += "$tag: the label runs into the title ($gap px)"
+            if (hintNode.boundsInRoot.top < titleNode.boundsInRoot.bottom - 1f) problems += "$tag: the hint runs into the title"
+        }
+        assertTrue(broke >= 4, "the hint must break in some cases or the test measures nothing ($broke)")
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
     /** Evidence (docs/screenshots): the longest hint of the 150 in the four cases. Writes only when LESSONS_SHOTS=<dir> is given. */
