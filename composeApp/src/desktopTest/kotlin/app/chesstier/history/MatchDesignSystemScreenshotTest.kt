@@ -14,7 +14,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import app.chesstier.AppPlayerBoard
 import app.chesstier.data.GameRecord
+import app.chesstier.ui.ChessStyles
+import app.chesstier.ui.LocalChessStyle
 import app.chesstier.data.PlayerProfile
 import app.chesstier.home.HomeUiState
 import app.chesstier.journey.JourneyProgress
@@ -34,6 +37,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.jetbrains.skia.EncodedImageFormat
@@ -71,10 +75,13 @@ class MatchDesignSystemScreenshotTest {
         BIG_FONT("fonte13", 360, 800, 1.3f), LANDSCAPE_BIG_FONT("paisagem-fonte13", 640, 360, 1.3f), NIGHT("noite", 360, 800, 1f, night = true),
     }
 
+    private var seenStyle: String? = null
+
     private fun shoot(name: String, vp: Vp, content: @Composable () -> Unit, check: SkikoComposeUiTest.() -> Unit = {}) {
         runSkikoComposeUiTest(size = Size(vp.w.toFloat(), vp.h.toFloat()), density = Density(1f, vp.font)) {
             mainClock.autoAdvance = false
-            setContent { ChessTierTheme(night = vp.night) { PaperBackground { content() } } }
+            // The same path as the app: ProvidePlayerBoard with the default preference (Clássico), never the Jornal fallback of LocalChessStyle.
+            setContent { ChessTierTheme(night = vp.night) { PaperBackground { AppPlayerBoard { seenStyle = LocalChessStyle.current.id; content() } } } }
             repeat(8) { mainClock.advanceTimeBy(250); Thread.sleep(40) }
             check()
             System.getenv("DS_PRINTS_DIR")?.let { dir ->
@@ -87,6 +94,16 @@ class MatchDesignSystemScreenshotTest {
     private val allViewports = Vp.entries
     private fun every(name: String, content: @Composable () -> Unit, only: Set<Vp> = allViewports.toSet(), check: SkikoComposeUiTest.(Vp) -> Unit) {
         for (vp in allViewports) if (vp in only) shoot(name, vp, content) { check(vp) }
+    }
+
+    @Test fun acLay18TheScreensWearThePlayersBoardAsTheAppDoesNotTheJornalFallback() {
+        val record = games.first()
+        val replay = checkNotNull(MatchHistory.entryOf(record)) to MatchReplay.of(record)
+        every("partida-lance-a-lance-final", { MatchReplayContent(replay.first, replay.second, review, {}, {}) }, only = setOf(Vp.PORTRAIT, Vp.NIGHT)) { vp ->
+            // The player's default board is Clássico (CommonBoardSet.CLASSICO = the generic wooden skin), as `App` provides it.
+            assertTrue(seenStyle!!.startsWith("opponent_generic_"), "${vp.slug}: board $seenStyle")
+            assertNotEquals(ChessStyles.Jornal.id, seenStyle)
+        }
     }
 
     @Test fun acLay18TheListIsCalledReviewGamesWithTheAcademyHeaderAndNoColouredResult() {

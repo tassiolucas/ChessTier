@@ -1,6 +1,7 @@
 package app.chesstier.gate
 
 import androidx.compose.runtime.Composable
+import app.chesstier.AppPlayerBoard
 import app.chesstier.data.GameRecord
 import app.chesstier.engagement.UtcOffset
 import app.chesstier.history.MatchFilter
@@ -38,11 +39,13 @@ internal object GateEngagement {
         game("g5", 9, "0-1", "black", null, "free", "1. f3 e5 2. g4 Qh4#", free = true, elo = 400),
     )
 
+    // As in the app: App wraps every route in ProvidePlayerBoard (the player's board, Clássico by default), and the history and the replay
+    // do not override it (AC-LAY-18).
     @Composable
-    fun History() = MatchHistoryContent(MatchHistory.of(games, MatchFilter.ALL, today, utc), onFilter = {}, onOpen = {}, onPlay = {})
+    fun History() = AppPlayerBoard { MatchHistoryContent(MatchHistory.of(games, MatchFilter.ALL, today, utc), onFilter = {}, onOpen = {}, onPlay = {}) }
 
     @Composable
-    fun Replay() {
+    fun Replay() = AppPlayerBoard {
         val record = games.first()
         MatchReplayContent(
             checkNotNull(MatchHistory.entryOf(record)), MatchReplay.of(record),
