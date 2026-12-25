@@ -1385,6 +1385,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: KingFarHelpTest e ErrorHelpFollowsThePieceScreenshotTest verdes; vermelho sem a correção; prints em docs/evidence/ac-aul-48. Falta QA."
   },
+  "AC-AUL-53": {
+    "issue": "PR feat/raffi-arte-oficial",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: TutorArtFramingTest e TutorArtTest ac_aul_53_* verdes; vermelho com a arte antiga e com o recorte central; prints em docs/screenshots/raffi-oficial. Falta conferir no aparelho."
+  },
   "AC-VID-11": {
     "issue": "#994",
     "roteiro": "desktop-print",

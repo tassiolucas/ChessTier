@@ -457,3 +457,12 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #994
 - **Status conhecido:** corrigido no PR do #994; falas em texto, sem áudio novo.
+
+### AC-AUL-53: o Raffi aparece em todo o app com a arte oficial (camisa jeans azul, barba ruiva, caranguejo no ombro)
+- **Pedido:** Dono (Tássio), 25/12/2026: aprovou o conjunto novo do Raffi (camisa jeans azul, barba ruiva, caranguejo no ombro); a arte antiga (colete) está errada e sai por completo. Os 14 arquivos finais entram como vieram: sem reencodar, recortar nem gerar arte.
+- **Critério:** as 10 reações (512x692), busto (409x287), busto HD (720x787), corpo inteiro (299x448) e perfil (409x448) do Raffi são os do conjunto aprovado, e cada expressão resolve para o próprio arquivo. Em todo lugar que mostra o Raffi (partida, lição, apresentação e Tela das Interações / dia da prova, elenco do Jogo livre, Início, insígnia e detalhe em Colecionáveis) o rosto aparece inteiro, sem corte na cabeça nem no caranguejo, com a base do retrato encostada na moldura como a da Sarah e sem esticar. As miniaturas quadradas (elenco do Jogo livre) deslocam a janela para a direita só para o Raffi, para caber cabeça e caranguejo. Nenhuma outra arte antiga do Raffi fica no app nem nos prints de referência. Fonte, espaçamento, tabuleiro e layout não mudam.
+- **Prova:** unit (`TutorArtFramingTest` e `TutorArtTest`, nomes `ac_aul_53_*`; vermelho com a arte antiga e com o recorte central, verde com a nova) e prints em `docs/screenshots/raffi-oficial` (celular pequeno 320x568 e normal 360x800, retrato e paisagem, dia e noite).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR `feat/raffi-arte-oficial`
+- **Status conhecido:** entregue no PR; falta conferir no aparelho. O corpo inteiro (`raffi_full_body`) só aparece na cena sem busto HD; o perfil (`raffi_profile`) não é usado por nenhuma tela hoje.
+
