@@ -66,8 +66,8 @@ fun simular(
     voz: app.chesstier.speech.SpeechEngine? = null,
     /** Progresso do jogador; passe o mesmo em dois cenários para simular fechar e abrir o app. */
     progresso: app.chesstier.data.ProgressRepository = InMemoryProgressRepository(),
-    /** Coach do cenário. Os roteiros foram escritos para a Lia (exigência 0,5); perfil novo começa no Phael. */
-    coach: String = "lia",
+    /** Coach do cenário. Os roteiros foram escritos para a exigência 0,5 da Sarah, o padrão do perfil novo. */
+    coach: String = "sarah",
     /** Banco de quebra-cabeças do Treinar (#66); vazio por padrão. */
     bancoDePuzzles: app.chesstier.puzzle.PuzzleBank = app.chesstier.puzzle.PuzzleBank(emptyList()),
     /** Ritmo de legenda da fila de voz (AC-VOZ-14); o app liga [app.chesstier.speech.ReadPacing.READING]. */

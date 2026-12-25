@@ -1534,5 +1534,11 @@
     "roteiro": "desktop",
     "status": "pendente",
     "ultima_evidencia": "2026-12-25: LessonCardsNeverCutTest vermelho sem a correção (corte e entrelinha) e verde com ela; falta o QA no aparelho pequeno."
+  },
+  "AC-TUT-14": {
+    "issue": "#88, #89, #99",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: TutoresCanceladosTest (vermelho sem a correção, verde com ela)."
   }
 }

@@ -15,7 +15,7 @@ data class Phrase(val text: String, val tags: Set<String> = emptySet())
  * Banco de frases de uma coach, lido de JSON (dados, não código):
  *
  * ```
- * { "coach": "lia", "frases": { "<INTENT>": { "<CONCEITO ou _>": <variações> } } }
+ * { "coach": "sarah", "frases": { "<INTENT>": { "<CONCEITO ou _>": <variações> } } }
  * ```
  *
  * `<variações>` é uma lista de frases ou um objeto `{ "<TOM ou _>": [frases] }`

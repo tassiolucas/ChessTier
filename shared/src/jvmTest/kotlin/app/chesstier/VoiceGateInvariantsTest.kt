@@ -152,11 +152,11 @@ class VoiceGateInvariantsTest {
         val e = engine(packCoaches = setOf("sarah"), logs)
         e.speak("Pulo certeiro.", VoiceSpec(), listOf("BORDAO.acerto.2"), "sarah") {}
         e.speak("Frase sem clipe.", VoiceSpec(), emptyList(), "sarah") {}
-        e.speak("Fala do Phael.", VoiceSpec(), emptyList(), "phael") {}
+        e.speak("Fala do Raffi.", VoiceSpec(), emptyList(), "raffi") {}
         e.endSession("partida")
         assertTrue(logs.any { "motor=pack" in it && "owner=sarah" in it }, "$logs")
         assertTrue(logs.any { "motor=texto" in it && "owner=sarah" in it }, "$logs")
-        assertTrue(logs.any { "motor=texto" in it && "owner=phael" in it && "pacote=false" in it }, "AC-VOZ-17: o Phael sem clipe fica só em texto: $logs")
+        assertTrue(logs.any { "motor=texto" in it && "owner=raffi" in it && "pacote=false" in it }, "AC-VOZ-17: o Phael sem clipe fica só em texto: $logs")
         assertTrue(logs.none { "motor=tts" in it }, "não existe motor de TTS: $logs")
         assertEquals("motores da sessão (partida): pack=1 texto=2", logs.last())
     }

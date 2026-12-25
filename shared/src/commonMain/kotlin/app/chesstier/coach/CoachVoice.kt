@@ -25,9 +25,7 @@ data class CoachPersona(
 }
 
 object CoachPersonas {
-    val Lia = CoachPersona("lia", "Lia", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.45f, strictness = 0.5f))
-    val Phael = CoachPersona("phael", "Phael", feminine = false, voice = CoachVoice(warmth = 0.70f, humor = 0.55f, strictness = 0.50f))
-    /** Sarah (#259): só o banco de opinião e o texto no balão; ainda não é escolhível na UI. */
+    /** Sarah (#259): a primeira tutora e o coach padrão (#88, #89, #99: Lia e Phael foram cancelados em 25/12/2026). */
     val Sarah = CoachPersona("sarah", "Sarah", feminine = true, voice = CoachVoice(warmth = 0.75f, humor = 0.4f, strictness = 0.5f), opinionBank = true)
     /** Raffi (andar 2, #583; tom enérgico, falante e divertido desde o #900): traços 0,85 / 0,80 / 0,35, masculino. Só texto: sem voz gravada (AC-VOZ-16). */
     val Raffi = CoachPersona("raffi", "Raffi", feminine = false, voice = CoachVoice(warmth = 0.85f, humor = 0.80f, strictness = 0.35f))
@@ -51,9 +49,16 @@ object CoachPersonas {
     val Raphael = CoachPersona("raphael", "Raphael", feminine = false, voice = CoachVoice(warmth = 0.40f, humor = 0.30f, strictness = 0.75f))
     /** Fabiano (andar 12, #583; spec 9, I11): traços da tabela da spec (0,35 / 0,20 / 0,80), masculino. Só texto: sem voz gravada (AC-VOZ-16). */
     val Fabiano = CoachPersona("fabiano", "Fabiano", feminine = false, voice = CoachVoice(warmth = 0.35f, humor = 0.20f, strictness = 0.80f))
-    /** Coaches escolhíveis; a Sarah e os tutores dos andares ficam fora (não são escolhíveis na UI). */
-    val all = listOf(Phael, Lia)
-    /** Tutores dos andares com persona própria (#583, um andar por PR); os demais ainda caem na Lia em [byId]. */
+    /** Tutores dos andares, um por andar do registro (`Roster`); nenhum é escolhível na UI. */
     val tutors = listOf(Sarah, Raffi, Carol, Roberto, Lygia, Vitor, Kamila, Laura, Thiele, Igor, Raphael, Fabiano)
-    fun byId(id: String?): CoachPersona = (all + tutors).firstOrNull { it.id == id } ?: Lia
+
+    /** Persona do id salvo ou pedido; id desconhecido, vazio ou nulo (e os ids cancelados `lia` e `phael`) volta para a Sarah, o padrão. */
+    fun byId(id: String?): CoachPersona = tutors.firstOrNull { it.id == id } ?: Sarah
+
+    /**
+     * Persona de quem FALA (o tutor em cena). Um tutor sem persona própria nunca vira a Sarah: fica com uma persona neutra
+     * do próprio id, cujo banco não existe e cai no redator básico (texto neutro do jogo), sem as falas pessoais da Sarah.
+     */
+    fun speaker(id: String): CoachPersona =
+        tutors.firstOrNull { it.id == id } ?: CoachPersona(id, id.replaceFirstChar { it.uppercase() })
 }

@@ -23,7 +23,7 @@ class CenariosAmeacaTest {
         tocar("f3e5")
         esperar("f6") { lances.size == 4 }
         // AC-VOZ-07/08 (#690): quem fala é o tutor em cena, a Sarah no andar 1, só com falas do catálogo; o alerta dela
-        // ("Estou ameaçando ganhar material...") não nomeia a casa. O sim não tem pacote de voz, então antes valia o texto da Lia.
+        // ("Estou ameaçando ganhar material...") não nomeia a casa. O sim não tem pacote de voz, então antes valia o texto do banco.
         esperar("o coach alerta da ameaça", timeoutMs = 15_000) { disse("ameaçando ganhar material") }
         print("alerta-de-ameaca")
 

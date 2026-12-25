@@ -35,7 +35,7 @@ class DebugSeedTest {
     fun `an invalid value rejects the whole seed`() {
         listOf(
             mapOf("elo" to "abc"), mapOf("elo" to "9999"), mapOf("completed" to "16"), mapOf("completed" to "-1"),
-            mapOf("firstSteps" to "maybe"), mapOf("anim" to "warp"), mapOf("coach" to "Sarah Lia"),
+            mapOf("firstSteps" to "maybe"), mapOf("anim" to "warp"), mapOf("coach" to "Sarah Raffi"),
         ).forEach { assertNull(DebugSeed.parse(it), it.toString()) }
     }
 
@@ -70,7 +70,7 @@ class DebugSeedTest {
         val base = mapOf("coach" to "sarah", "firstSteps" to "1", "games" to "4", "elo" to "800")
         assertFalse(presentedAfter(base))
         assertTrue(presentedAfter(base + ("presented" to "sarah")))
-        assertNull(DebugSeed.parse(base + ("presented" to "Sarah Lia")))
+        assertNull(DebugSeed.parse(base + ("presented" to "Sarah Raffi")))
     }
 
     @Test
@@ -154,11 +154,11 @@ class DebugSeedTest {
         assertEquals(1, real.started)
     }
 
-    /** QA #678: `elo=1500` showed 400 (clamped to Sarah's band) and `coach=lia` showed Sarah (the floor character). */
+    /** QA #678: `elo=1500` showed 400 (clamped to Sarah's band) and `coach=carol` showed Sarah (the floor character). */
     @Test
     fun `an elo seed shows that elo on the home meter, on the floor whose band holds it`() = runTest {
         val store = InMemoryKeyValueStore()
-        DebugSeed.parse(mapOf("elo" to "1500", "coach" to "lia", "games" to "4"))!!.apply(store)
+        DebugSeed.parse(mapOf("elo" to "1500", "coach" to "carol", "games" to "4"))!!.apply(store)
         val f = app.chesstier.TrainingFacade(
             board = app.chesstier.board.MockChessnutBoard(), progress = LocalProgressRepository(store), random = kotlin.random.Random(1),
         ).also { it.initialize() }
@@ -166,7 +166,7 @@ class DebugSeedTest {
         assertEquals(1500, app.chesstier.journey.EloRules.meter(f.profile.value.estimatedRating, journey).elo)
         assertEquals("vitor", app.chesstier.journey.Roster.forFloor(journey.currentFloor)!!.id)
         // The chosen coach and the games survive the facade start; the character on screen is the floor's, the coach is the profile's.
-        assertEquals("lia", f.profile.value.coachId)
+        assertEquals("carol", f.profile.value.coachId)
         assertEquals(4, f.profile.value.gamesPlayed)
     }
 

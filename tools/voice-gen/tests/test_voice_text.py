@@ -95,10 +95,10 @@ class BankParsingTest(unittest.TestCase):
                 with self.assertRaises(vt.BankError):
                     vt.parse_bank(data)
 
-    def test_real_lia_bank_loads(self):
-        path = Path(__file__).resolve().parents[3] / "composeApp/src/commonMain/composeResources/files/coach/lia/pt-BR.json"
+    def test_real_sarah_bank_loads(self):
+        path = Path(__file__).resolve().parents[3] / "composeApp/src/commonMain/composeResources/files/coach/sarah/pt-BR.json"
         coach, phrases = vt.load_bank(path)
-        self.assertEqual(coach, "lia")
+        self.assertEqual(coach, "sarah")
         self.assertGreater(len(phrases), 100)
 
 

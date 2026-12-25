@@ -39,7 +39,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * O perfil antigo (coachId phael) numa partida do Jogo livre, com o facade montado como o `AndroidFacade` monta (#665):
+ * O perfil antigo (coachId phael, cancelado em 25/12/2026 e migrado para a Sarah ao abrir) numa partida do Jogo livre, com o facade montado como o `AndroidFacade` monta (#665):
  * perfil carregado do store, `PackSpeechEngine` (com um TTS que existe, como no aparelho) dentro do `SpeechQueue`,
  * redator real (`createDefaultCoachWriter`: catálogo e banco de frases do app) e o pacote da Sarah em disco.
  * Rede como a do app: phael/1 em 404. Todas as falas passam pelo diretor (`speak`/`say`), sem atalho de teste.

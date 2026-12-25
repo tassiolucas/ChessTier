@@ -1,22 +1,22 @@
 # Catálogo de falas dos tutores (voz da Sarah, épico #562, etapa 1)
 
-Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `76e821dd`. **Não chama o ElevenLabs nem gasta créditos**: só lê o repositório. Dados completos em `catalogo-falas.json` (uma entrada por fala: id, tutor, contexto, texto, dinâmica, frequência).
+Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `b7f2966b`. **Não chama o ElevenLabs nem gasta créditos**: só lê o repositório. Dados completos em `catalogo-falas.json` (uma entrada por fala: id, tutor, contexto, texto, dinâmica, frequência).
 
 ## Resumo
 
-- **3010 falas** e **191.592 caracteres** no total (texto limpo como o app fala; dinâmicas contadas pelo molde, sem os espaços preenchidos).
-- **Dinâmicas** (com casa, peça, lance, número, motivo etc.): 950 falas (32%), 64.425 caracteres (34%). Fixas: 2060. Vocativo `{nome}` sozinho conta como fixa (versão sem nome, como no `generate_pack`): 429 falas.
-- **Falas hoje em voz alta (TTS)**: 1444; o resto só aparece no balão ou na tela. Hoje o banco de opinião (Sarah e os 11 tutores) é só texto (#259); só Lia e Phael falam em voz alta.
-- **Sarah** (própria): 308 falas, 16.242 caracteres; com as 37 falas comuns a todos os tutores: **345 falas, 17.935 caracteres**.
+- **1585 falas** e **98.154 caracteres** no total (texto limpo como o app fala; dinâmicas contadas pelo molde, sem os espaços preenchidos).
+- **Dinâmicas** (com casa, peça, lance, número, motivo etc.): 240 falas (15%), 17.569 caracteres (18%). Fixas: 1345. Vocativo `{nome}` sozinho conta como fixa (versão sem nome, como no `generate_pack`): 230 falas.
+- **Falas hoje em voz alta (TTS)**: 27; o resto só aparece no balão ou na tela. Hoje o banco de opinião (Sarah e os 11 tutores) é só texto (#259); a voz gravada é só a da Sarah, pelo pacote dela.
+- **Sarah** (própria): 300 falas, 15.834 caracteres; com as 37 falas comuns a todos os tutores: **337 falas, 17.527 caracteres**.
 - Fragmentos que entram dentro de outras falas (razões, nomes de peça, ideias de abertura): 106 trechos, 5.340 caracteres, fora da conta acima.
-- Frequência estimada: alta 52, baixa 1822, média 1136.
+- Frequência estimada: alta 44, baixa 641, média 900.
 
 ## Por tutor
 
 | Tutor | Falas | Caracteres | Dinâmicas | Chars dinâmicas | Fixas | Base | Chars base | Sob demanda | Chars sob demanda |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | comuns (todos os tutores) | 37 | 1693 | 11 | 473 | 26 | 0 | 0 | 26 | 1220 |
-| Sarah | 308 | 16242 | 24 | 1832 | 284 | 180 | 11506 | 104 | 2904 |
+| Sarah | 300 | 15834 | 24 | 1832 | 276 | 172 | 11098 | 104 | 2904 |
 | Raffi | 136 | 10332 | 19 | 1562 | 117 | 112 | 8564 | 5 | 206 |
 | Carol | 130 | 8997 | 18 | 1451 | 112 | 112 | 7546 | 0 | 0 |
 | Roberto | 131 | 6472 | 17 | 1076 | 114 | 114 | 5396 | 0 | 0 |
@@ -28,9 +28,7 @@ Gerado por `tools/voice-gen/catalog_falas.py` a partir do commit `76e821dd`. **N
 | Igor | 105 | 6493 | 19 | 1378 | 86 | 86 | 5115 | 0 | 0 |
 | Raphael | 115 | 8096 | 21 | 1699 | 94 | 94 | 6397 | 0 | 0 |
 | Fabiano | 115 | 6106 | 18 | 1133 | 97 | 97 | 4973 | 0 | 0 |
-| Phael (coach) | 709 | 52477 | 350 | 25573 | 359 | 208 | 14460 | 151 | 12444 |
-| Lia (coach) | 708 | 40553 | 360 | 21283 | 348 | 195 | 9489 | 153 | 9781 |
-| **Total** | **3010** | **191592** | **950** | **64425** | **2060** | **1621** | **100612** | **439** | **26555** |
+| **Total** | **1585** | **98154** | **240** | **17569** | **1345** | **1210** | **76255** | **135** | **4330** |
 
 ## Proposta de pacotes
 
@@ -38,10 +36,10 @@ Regras (aplicadas por tutor, em `assign_packs`):
 
 1. **Dinâmicas** (peça, casa, lance, número, motivo, gênero, nome no meio da frase): não dá para pré-gerar uma por uma; ficam em texto até decidirmos como falar (veja "Decisões em aberto").
 2. **Base**: falas fixas que todo jogador ouve cedo (apresentação, desafio, tutorial da Sarah, abertura de partida) mais as fixas de partida/revisão mais usadas, em ordem de uso esperado por partida, até cobrir **80%** dos usos esperados. O app pré-baixa só isso do tutor atual.
-Os bancos dos tutores (exceto Lia e Phael) são pequenos (~100 falas): quase tudo vira base; o corte só separa o que quase nunca toca.
+Os bancos dos tutores são pequenos (~100 falas): quase tudo vira base; o corte só separa o que quase nunca toca.
 3. **Sob demanda**: o resto das fixas, baixado na primeira vez que a fala é pedida (cai para texto sem rede).
 
-**Sarah**: base = 180 falas / 11506 caracteres; sob demanda = 104 falas / 2904 caracteres; dinâmicas = 24 falas / 1832 caracteres. Somando as comuns: base 180 falas / 11506 caracteres; sob demanda 130 / 4124.
+**Sarah**: base = 172 falas / 11098 caracteres; sob demanda = 104 falas / 2904 caracteres; dinâmicas = 24 falas / 1832 caracteres. Somando as comuns: base 172 falas / 11098 caracteres; sob demanda 130 / 4124.
 
 Por origem (todos os tutores):
 
@@ -51,36 +49,11 @@ Por origem (todos os tutores):
 | `bank:CORRECT_ACK` | 51 | 1916 |
 | `bank:CORRECT_AGAIN` | 104 | 6203 |
 | `bank:CORRECT_FIRST` | 162 | 10523 |
-| `bank:EXPLAIN_CONCEPT` | 262 | 20651 |
-| `bank:EXPLAIN_WHY` | 70 | 3781 |
-| `bank:GAME_OVER` | 36 | 2276 |
 | `bank:HANGING` | 111 | 8265 |
-| `bank:IMPROVEMENT` | 36 | 2266 |
-| `bank:INTRODUCE_KNOWLEDGE` | 168 | 11846 |
-| `bank:KNOWLEDGE_MASTERED` | 168 | 10647 |
-| `bank:MISSED` | 24 | 1623 |
-| `bank:NAME_OPENING` | 14 | 916 |
 | `bank:OPINION` | 914 | 58787 |
-| `bank:OPPONENT_INTENT` | 228 | 13422 |
-| `bank:OPPONENT_SLIP` | 28 | 1684 |
-| `bank:PHASE_TIP` | 30 | 2095 |
-| `bank:PLAIN_COMMENT` | 30 | 1430 |
-| `bank:PRAISE` | 90 | 5522 |
-| `bank:RECURRING_MISTAKE` | 38 | 2757 |
-| `bank:RESUME` | 10 | 681 |
-| `bank:REVIEW_BEST` | 8 | 440 |
-| `bank:REVIEW_FOCUS` | 8 | 445 |
-| `bank:REVIEW_RESULT` | 29 | 1632 |
-| `bank:REVIEW_TURNING` | 16 | 870 |
-| `bank:SESSION_FOCUS` | 36 | 2143 |
-| `bank:START` | 12 | 780 |
-| `bank:TAKEBACK` | 10 | 649 |
-| `bank:TEACH` | 30 | 2222 |
-| `bank:TIER_UP` | 8 | 409 |
-| `bank:WARN` | 28 | 1843 |
 | `challenge` | 33 | 2609 |
 | `elo` | 1 | 48 |
-| `first-steps` | 39 | 2322 |
+| `first-steps` | 31 | 1914 |
 | `intro` | 24 | 2807 |
 | `kotlin` | 29 | 1395 |
 | `lesson-hint` | 3 | 114 |
@@ -94,9 +67,9 @@ Por origem (todos os tutores):
 O ElevenLabs cobra por caractere gerado. Como ordem de grandeza, 1 caractere ≈ 1 crédito nos modelos padrão (**confirmar no plano e no modelo do eleven_v4**; as tags de expressão também contam). Pelos números acima:
 
 - Amostra de 10 falas da Sarah: depende da escolha das 10 (etapa 2); cada fala custa seus caracteres, em média ~64.
-- Pacote base da Sarah: ~11506 caracteres (≈ 11506 créditos, com as comuns).
-- Sarah inteira pré-gerável (base + sob demanda): ~15630 caracteres.
-- Os 11 tutores restantes + Lia + Phael pré-gerável: ver tabela (colunas Base e Sob demanda).
+- Pacote base da Sarah: ~11098 caracteres (≈ 11098 créditos, com as comuns).
+- Sarah inteira pré-gerável (base + sob demanda): ~15222 caracteres.
+- Os 11 tutores restantes pré-gerável: ver tabela (colunas Base e Sob demanda).
 
 ## Onde o TTS é chamado hoje
 
@@ -106,17 +79,16 @@ Uma única porta: `TrainingFacade.say()` (`shared/.../TrainingFacade.kt`, ~linha
 2. `PackSpeechEngine.speak()` (`shared/.../speech/pack/PackSpeechEngine.kt`): se a fala está no pacote de MP3 baixado do R2 (`VoicePackRepository.lookup`), toca o MP3; senão delega ao TTS da plataforma. É o encaixe natural da voz da Sarah (etapa 4).
 3. Motores de plataforma: `AndroidSpeechEngine` (`TextToSpeech`, `shared/src/androidMain/.../speech/AndroidSpeechEngine.kt`), `IosSpeechEngine` (`AVSpeechSynthesizer`, `shared/src/iosMain/.../speech/IosSpeechEngine.kt`) e `NoopSpeechEngine` (desktop e testes).
 4. Montagem: `AndroidFacade.kt` e `IosFacade.kt` criam `SpeechQueue(PackSpeechEngine(<motor da plataforma>, voicePack, <player>))` (`composeApp/src/androidMain|iosMain/.../ui/`).
-5. Quem decide **o que** falar: `TrainingFacade.speak(spec)` (diretor + redator) e `say(...)` com textos fixos; `CoachPersona.speaksAloud(intent)` (`coach/CoachVoice.kt`) deixa o banco de opinião só em texto (#259). Fala em voz alta hoje: Lia e Phael (pacote do Phael no R2) e as falas fixas acima marcadas `spoken_today`.
+5. Quem decide **o que** falar: `TrainingFacade.speak(spec)` (diretor + redator) e `say(...)` com textos fixos; `CoachPersona.speaksAloud(intent)` (`coach/CoachVoice.kt`) deixa o banco de opinião só em texto (#259). A voz gravada é a da Sarah (pacote no R2).
 6. Fora do `say()` (só texto, sem TTS): apresentação do tutor (`IntroScreen`), tutorial Primeiros passos (`Sarah(...)` em `FirstStepsScreen`), falas de treino/lições. Elas entram no catálogo porque o épico quer a voz da Sarah nelas também.
 
 Para remover o TTS (etapa 6): `AndroidSpeechEngine`, `IosSpeechEngine`, `NoopSpeechEngine` como fallback, `VoiceSpec`/`CoachVoice.toVoiceSpec` (tom e velocidade só existem para o TTS) e o `delegate` do `PackSpeechEngine`.
 
 ## Decisões em aberto (para o Tássio, etapa 2)
 
-- **Falas dinâmicas** (950 falas, 32%): ficam em texto, ou geramos em tempo real pela API (custo recorrente), ou montamos a fala por segmentos (frase + peça + casa pré-gerados)? Hoje 64 casas × 6 peças cobrem peça e casa, mas lance, número e motivo não.
+- **Falas dinâmicas** (240 falas, 15%): ficam em texto, ou geramos em tempo real pela API (custo recorrente), ou montamos a fala por segmentos (frase + peça + casa pré-gerados)? Hoje 64 casas × 6 peças cobrem peça e casa, mas lance, número e motivo não.
 - **Voz**: o `voice_id` RGymW84CSmfVugnA5tvA do épico é provável, não confirmado. Não foi usado.
 - **Tutores além da Sarah**: o épico fala em pacote por tutor; a voz dos outros 11 é a mesma da Sarah ou outra? Muda o custo (tabela acima).
-- **Lia e Phael** têm bancos grandes (~700 falas, mais de 80% dos caracteres de tutores) e hoje são os únicos com TTS em partida. Entram na voz da Sarah?
 - `tools/voice-gen/CONTEXTO.md` diz que o ElevenLabs foi descartado e o `README.md` documenta o fluxo ElevenLabs; o épico #562 reverte isso. Vale alinhar a documentação.
 
 ## Como a frequência foi estimada

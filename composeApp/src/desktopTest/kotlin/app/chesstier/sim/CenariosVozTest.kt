@@ -44,7 +44,7 @@ class CenariosVozTest {
 
     @Test
     fun erroGraveInterrompeAFalaDeRotina() = VozSimulada().let { voz ->
-        simular("voz-erro-grave-interrompe", oponente = listOf("e7e6", "a7a6", "h8h7"), voz = voz, apresentados = setOf("sarah")) { // AC-VOZ-16: só a Sarah apresentada fala
+        simular("voz-erro-grave-interrompe", coach = "raffi", oponente = listOf("e7e6", "a7a6", "h8h7"), voz = voz, apresentados = setOf("sarah")) { // AC-VOZ-16: só a Sarah apresentada fala; coach sem banco de opinião, como a Lia era aqui (com o banco de opinião da Sarah a fala do erro grave é outra)
             abrirJogar()
             novaPartida(PlayerColor.WHITE)
             tocar("e2e3")
@@ -57,7 +57,7 @@ class CenariosVozTest {
             pausa(500)
             nota("faladas: ${voz.ditas.joinToString(" | ")} · perfil mudo=${facade.profile.value.voiceMuted} · fila muda=${facade.voiceMuted.value}")
             conferir("nenhum marcador [[ ]] é pronunciado") { voz.ditas.none { "[[" in it || "]]" in it } }
-            // AC-VOZ-07 (#690): o tutor em cena é a Sarah (catálogo); a fala do erro grave dela é "peça sua de graça", não a da Lia ("dama").
+            // AC-VOZ-07 (#690): o tutor em cena é a Sarah (catálogo); a fala do erro grave dela é "peça sua de graça", não a do banco ("dama").
             conferir("a fala do erro grave foi dita") { voz.ditas.any { "peça sua de graça" in it } }
         }
     }

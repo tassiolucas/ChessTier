@@ -261,12 +261,12 @@ class LocalProgressRepository(
         store.putString(KEY_STATS, json.encodeToString(app.chesstier.memory.PlayerStats.serializer(), stats))
     }
 
-    /** Perfil salvo sem `coachId` é de quem nunca escolheu coach: migra para a Sarah (#643). Quem escolheu (Lia, Phael…) fica como está. */
+    /** Perfil salvo sem `coachId` é de quem nunca escolheu coach: migra para a Sarah (#643). Os cancelados (Lia e Phael, 25/12/2026) migram para a Sarah; quem escolheu outro tutor fica como está. */
     private fun loadProfile(): PlayerProfile? = store.getString(KEY_PROFILE)?.let { raw ->
         runCatching {
             val obj = json.parseToJsonElement(raw).jsonObject
             val withCoach = if ("coachId" in obj) obj else JsonObject(obj + ("coachId" to JsonPrimitive(LEGACY_COACH_ID)))
-            json.decodeFromJsonElement(PlayerProfile.serializer(), withCoach)
+            json.decodeFromJsonElement(PlayerProfile.serializer(), withCoach).let { it.copy(coachId = canonicalCoachId(it.coachId)) }
         }.getOrNull()
     }
 

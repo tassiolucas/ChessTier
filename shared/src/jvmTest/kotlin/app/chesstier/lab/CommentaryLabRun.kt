@@ -31,8 +31,8 @@ class CommentaryLabRun {
         val gameId = System.getenv("LAB_GAME")
         val pgn = System.getenv("LAB_PGN")
         if (gameId == null && pgn == null) return@runBlocking
-        val coaches = (System.getenv("LAB_COACHES") ?: "sarah,phael").split(',').map { it.trim() }.map { id ->
-            CoachPersonas.tutors.firstOrNull { it.id == id } ?: CoachPersonas.all.firstOrNull { it.id == id } ?: error("tutor desconhecido: $id")
+        val coaches = (System.getenv("LAB_COACHES") ?: "sarah,raffi").split(',').map { it.trim() }.map { id ->
+            CoachPersonas.tutors.firstOrNull { it.id == id } ?: error("tutor desconhecido: $id")
         }
         var stockfish: UciAnalysisEngine? = null
         val (game: GoldenGame, engine: AnalysisEngine) = if (pgn != null) {

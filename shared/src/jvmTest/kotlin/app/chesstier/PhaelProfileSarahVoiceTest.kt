@@ -36,7 +36,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Regressão de voz do perfil antigo (coachId phael) depois da fila nova (#657/#664): o Jogo livre mostra a Sarah no cabeçalho,
+ * Regressão de voz do perfil antigo (coachId phael, cancelado em 25/12/2026: abre com a Sarah, AC-TUT-14) depois da fila nova (#657/#664): o Jogo livre mostra a Sarah no cabeçalho,
  * então tudo o que o facade fala (abertura, fim de partida, revisão) tem de tocar o MP3 DELA, com id do catálogo dela.
  * Rede real do app: o manifest do phael dá 404, só o da Sarah existe. Manifest e catálogo reais da Sarah.
  */

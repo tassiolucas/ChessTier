@@ -18,7 +18,7 @@ import org.jetbrains.skia.Image
 
 /**
  * #64: o tabuleiro girado do desafio "sente no meu lugar" (jogador nas pretas, vendo de pretas), de dia e de noite.
- * A faixa "no lugar da Lia" ainda não existe na UI; este teste cobre só o tabuleiro.
+ * A faixa "no lugar da Sarah" ainda não existe na UI; este teste cobre só o tabuleiro.
  */
 class RotatedBoardScreenshotTest {
     private val out = File("build/screenshots").apply { mkdirs() }

@@ -342,7 +342,7 @@ class TrainingFacade(
         loop?.resign()
     }
 
-    private var director = CommentaryDirector(CoachPersonas.Lia.voice, random = directorRandom)
+    private var director = CommentaryDirector(CoachPersonas.Sarah.voice, random = directorRandom)
 
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
     val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
@@ -415,7 +415,7 @@ class TrainingFacade(
         }
         val (text, line) = writeVoice(spec) ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
-        val aloud = CoachPersonas.byId(speakerId()).speaksAloud(spec.intent)
+        val aloud = CoachPersonas.speaker(speakerId()).speaksAloud(spec.intent)
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
@@ -457,7 +457,7 @@ class TrainingFacade(
 
     private fun writerContext() = WriterContext(
         playerName = nameForSpeech(),
-        coach = CoachPersonas.byId(speakerId()),
+        coach = CoachPersonas.speaker(speakerId()),
         recent = _coachFeed.value.take(10),
     )
 
@@ -2788,6 +2788,7 @@ class TrainingFacade(
     }
 
     suspend fun setCoach(id: String) {
+        val id = app.chesstier.data.canonicalCoachId(id)
         val updated = _profile.value.copy(coachId = id)
         progress.saveProfile(updated)
         _profile.value = updated
