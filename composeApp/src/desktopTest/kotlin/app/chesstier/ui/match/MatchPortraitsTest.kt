@@ -91,7 +91,8 @@ class MatchPortraitsTest {
         assertEquals(names("sarah_").map { it.substringBefore('.') }.toSet(), names("raffi_").map { it.substringBefore('.') }.toSet())
         assertTrue(names("raffi_").all { it.endsWith(".webp") }, "Raffi art must be WebP")
         val total = Expression.entries.sumOf { File(dir, "raffi_${it.id}.webp").length() }
-        assertTrue(total <= 800 * 1024, "faces weigh ${total / 1024} KB")
+        // AC-AUL-53: the official set (final art, not re-encoded) weighs 838 KB in the ten faces; the old ceiling was 800 KB.
+        assertTrue(total <= 900 * 1024, "faces weigh ${total / 1024} KB")
         for (pose in listOf("profile", "full_body", "bust", "bust_hd")) assertTrue(File(dir, "raffi_$pose.webp").length() <= 300 * 1024, pose)
     }
 }
