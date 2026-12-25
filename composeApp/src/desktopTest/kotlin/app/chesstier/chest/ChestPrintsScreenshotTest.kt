@@ -33,7 +33,7 @@ class ChestPrintsScreenshotTest {
 
     private val variants = listOf(
         Variant("retrato", 360, 800, 1f, false), Variant("paisagem", 640, 360, 1f, false),
-        Variant("fonte13", 360, 800, 1.3f, false), Variant("noite", 360, 800, 1f, true),
+        Variant("fonte13", 360, 800, 1.3f, false), Variant("noite", 360, 800, 1f, true), Variant("noite-paisagem", 640, 360, 1f, true),
     )
 
     private fun shoot(name: String, tall: Int? = null, content: @Composable () -> Unit) {
@@ -61,7 +61,7 @@ class ChestPrintsScreenshotTest {
     @Test fun prints() {
         shoot("recompensa-epico") { ChestOpenCelebration(opening("pieces:igor", ChestTrigger.WORKOUT), {}) }
         shoot("recompensa-novo-comum-tabuleiro") { ChestOpenCelebration(opening("board:spatial", ChestTrigger.THREE_STARS), {}) }
-        shoot("recompensa-retrato") { ChestOpenCelebration(opening("portrait:raffi", ChestTrigger.EXAM), {}) }
+        shoot("recompensa-retrato") { ChestOpenCelebration(opening("portrait:sarah", ChestTrigger.EXAM), {}) }
         shoot("recompensa-fala") { ChestOpenCelebration(opening("line:raffi:1", ChestTrigger.WORKOUT), {}) }
         shoot("recompensa-repetido", ) { ChestOpenCelebration(opening("board:spatial", ChestTrigger.THREE_STARS, dup = true), {}) }
         shoot("colecionaveis-cartao-vazio", tall = 1500, content = withBar { CollectiblesScreen(journey) })

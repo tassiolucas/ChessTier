@@ -159,18 +159,24 @@ fun ChestItemArt(item: ChestItem, size: Dp, modifier: Modifier = Modifier, eleva
     }
 }
 
-/** The tutor's portrait the app already has (bust_hd, else bust); a tutor without art gets the [TutorPlaceholder] of the main. */
+/**
+ * Tutors whose bust is not the approved reference: in the chest screens they show the [TutorPlaceholder] ("better empty than the wrong photo").
+ * Only the chest is affected; the other screens keep using [TutorArt].
+ */
+internal val CHEST_PORTRAIT_NOT_APPROVED = setOf("raffi")
+
+/** The tutor's portrait the app already has (bust_hd, else bust); a tutor without art, or without the approved one, gets the [TutorPlaceholder] of the main. */
 @Composable
 private fun TutorPortrait(tutorId: String, modifier: Modifier, size: Dp) {
     val tutor = Roster.byId(tutorId)
-    val art = TutorArt.bustHd(tutorId) ?: tutor?.let { TutorArt.bust(it.name) }
+    val art = if (tutorId in CHEST_PORTRAIT_NOT_APPROVED) null else TutorArt.bustHd(tutorId) ?: tutor?.let { TutorArt.bust(it.name) }
     if (art != null) Image(painterResource(art), contentDescription = null, modifier = modifier.size(size))
     else TutorPlaceholder(tutor?.name ?: tutorId, modifier.size(size))
 }
 
 private val ART_SHADOW = 8.dp
 private val ART_SIZE = 200.dp
-private val COMPACT_ART = 96.dp
+private val COMPACT_ART = 60.dp
 private val COMPACT_HEIGHT = 480.dp
 private val LIST_ART = 56.dp
 private const val PER_ROW = 3
@@ -204,7 +210,7 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
                 val compact = maxHeight < COMPACT_HEIGHT
                 val artSize = if (compact) COMPACT_ART else ART_SIZE
                 DiamondConfetti(Modifier.align(Alignment.TopCenter), frame.confetti, kind.intensity)
-                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = if (compact) 12.dp else 24.dp)) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 24.dp)) {
                     // Content scrolls; "Continuar" is a fixed footer, as in the insignia screen (#475).
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(if (compact) 8.dp else 40.dp))
@@ -222,7 +228,7 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
                         if (opening.duplicate) BodyText(stringResource(Res.string.chest_duplicate, opening.xp), italic = true, align = TextAlign.Center, color = colors.support)
                         else BodyText(stringResource(Res.string.chest_new_line), Modifier.testTag(CHEST_NEW_TAG), italic = true, align = TextAlign.Center, color = colors.support)
                         if (item.kind == ChestKind.LINE) {
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
                             SpeechBubble(text = item.text.orEmpty(), hasMore = false, tailSide = TailSide.Start)
                         }
                         Spacer(Modifier.height(if (compact) 8.dp else 24.dp))
@@ -242,7 +248,7 @@ fun ChestOpenCelebration(opening: ChestOpening, onContinue: () -> Unit, modifier
     }
 }
 
-/** The card of the COLEÇÕES section (board 8a) that opens the chest list: action title, line, and the plate "N DE 22 ›" (plus "NOVO" while there is something unseen). */
+/** The card of the COLEÇÕES section (board 8a) that opens the chest list: action title, line, and the plate "N DE 21 ›" (plus "NOVO" while there is something unseen). */
 @Composable
 fun ChestEntryCard(owned: Set<String>, hasNew: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) = CollectionEntryCard(
     stringResource(Res.string.chest_collection_title), stringResource(Res.string.chest_collection_desc),

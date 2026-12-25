@@ -1,12 +1,24 @@
 package app.chesstier.chest
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.chesstier.ui.chest.ChestListScreen
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -85,7 +97,39 @@ class ChestDesignSystemScreenshotTest {
         onNodeWithText(rareLine.text!!).assertExists()
     }
 
-    @Test fun `AC-LAY-19 the Colecionaveis chest is a card of COLECOES - title, line and the plate N DE 22`() = runScreenTest {
+    @Test fun `AC-TRE-31 Raffi has no photo in the chest - rare line and list show the placeholder`() = runScreenTest {
+        reward(opening(rareLine))
+        onNodeWithTag("tutor-placeholder-raffi", useUnmergedTree = true).assertExists()
+        setContent { ChessTierTheme(night = false) { ChestListScreen(setOf(rareLine.id), emptySet(), {}, {}) } }
+        waitForIdle()
+        onNodeWithTag("tutor-placeholder-raffi", useUnmergedTree = true).assertExists()
+    }
+
+    /**
+     * AC-LAY-19: in landscape the content fits (font 1x) or scrolls whole (font 1.3x) above the fixed "Continuar"; the table is never cut by the button.
+     */
+    @Test fun `AC-LAY-19 landscape - the rare line card fits above the Continuar button, or scrolls whole`() {
+        for ((w, h) in listOf(640 to 360, 800 to 360)) for (font in listOf(1f, 1.3f)) for (item in listOf(rareLine, epicPieces)) runScreenTest {
+            setContent {
+                CompositionLocalProvider(LocalReduceMotion provides true, LocalDensity provides Density(1f, font)) {
+                    ChessTierTheme(night = false) { Box(Modifier.size(w.dp, h.dp)) { ChestOpenCelebration(opening(item), {}) } }
+                }
+            }
+            waitForIdle()
+            val label = "${item.id} ${w}x$h font $font"
+            val root = onNodeWithTag(CHEST_TAG)
+            val range = root.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+            if (font == 1f) assertEquals(0f, range.maxValue(), "$label: the card must fit without scrolling")
+            else root.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
+            waitForIdle()
+            val origin = onAllNodesWithText("Treino de hoje", useUnmergedTree = true).onFirst().fetchSemanticsNode()
+            val footer = onNodeWithTag(CHEST_CONTINUE_TAG, useUnmergedTree = true).fetchSemanticsNode()
+            val bottom = origin.positionInRoot.y + origin.size.height
+            assertTrue(bottom <= footer.positionInRoot.y, "$label: table ends at $bottom, button starts at ${footer.positionInRoot.y}")
+        }
+    }
+
+    @Test fun `AC-LAY-19 the Colecionaveis chest is a card of COLECOES - title, line and the plate N DE 21`() = runScreenTest {
         setContent { ChessTierTheme(night = false) { CollectiblesScreen(JourneyProgress(JourneyProgress.initialFloors()), chestOwned = setOf(epicPieces.id)) } }
         waitForIdle()
         onNodeWithText("COLEÇÕES").performScrollTo().assertExists()
