@@ -102,3 +102,23 @@
 - **Roteiro:** unit e maestro
 - **Issue/PR:** #913
 - **Status conhecido:** corrigido no PR do #913; falta o QA no emulador. Causa: o detalhe é estado local da aba (`selected` em `CollectiblesScreen`), a pilha de navegação ficava vazia e nenhum `PlatformBackHandler` estava ligado.
+
+### AC-TAB-11: a insígnia grande da Sarah é a mesma da pequena, e a sombra segue o losango
+- **Pedido:** "a arte grande (losango estreito e pálido em relevo) está errada; a certa é a da insígnia pequena (losango regular, fundo creme, pata verde)" e, na tela de Colecionável conquistado, "a sombra é um círculo, mas as insígnias da Sarah e do Raffi são losangos: sem círculo aparecendo atrás" (2026-12-24, QA do design system)
+- **Critério:**
+  1. A arte grande e a pequena da Sarah têm a mesma proporção: a caixa dos pixels opacos é quadrada (losango regular), com tolerância pequena.
+  2. Em Colecionável conquistado a sombra da insígnia (Sarah, Raffi e as sem arte) é um losango; nenhum círculo aparece atrás.
+- **Prova:** unit de tela (`InsigniaArtProportionTest` e `InsigniaShadowTest`, vermelhos com a arte antiga e com a sombra redonda, verdes com a correção) e prints dia e noite de Colecionável conquistado, Colecionáveis e detalhe da insígnia.
+- **Roteiro:** desktop-print
+- **Issue/PR:** PR `fix/insignia-sarah-e-tabuleiro-padrao`
+- **Status conhecido:** corrigido no PR; falta a aprovação do dono nos prints.
+
+### AC-TAB-12: nenhuma tela mostra um tabuleiro que não seja um dos conjuntos do jogo
+- **Pedido:** "é proibido qualquer tabuleiro que não seja um dos conjuntos já existentes no jogo" (regra permanente do dono, 2026-12-24; prints saíram com o tabuleiro hachurado bege do Jornal)
+- **Critério:**
+  1. Quem não recebe o tabuleiro do jogador (tela sem `ProvidePlayerBoard`, estilo de id desconhecido) usa o Clássico, igual ao que o jogador recebe por padrão. O Jornal não existe mais.
+  2. Prints e testes de tela passam pelo mesmo caminho do app: `ProvidePlayerBoard` com a preferência padrão (ou o tabuleiro do tutor quando a rota real usa `boardLookFor`).
+- **Prova:** unit de tela (`DefaultBoardStyleTest`, vermelho com o Jornal de fallback e verde com o Clássico) e o gate de prints sem golden alterada por isso.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** PR `fix/insignia-sarah-e-tabuleiro-padrao`
+- **Status conhecido:** corrigido no PR. Telas de PRs abertos que renderizam fora do app (#997, #999) são corrigidas nos próprios PRs.

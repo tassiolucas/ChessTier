@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import org.jetbrains.compose.resources.imageResource
-import androidx.compose.ui.graphics.Color
 import app.chesstier.journey.PieceArtSet
 import app.chesstier.resources.*
 import kotlin.math.roundToInt
@@ -68,7 +67,7 @@ fun rememberPieceSet(art: PieceArtSet): PieceSet {
         else -> emptyMap()
     }
     return remember(art, images) {
-        if (images.isEmpty()) InkPieceSet(paperOutline = Color(0x00000000)) else AtelierPieceSet(images)
+        if (images.isEmpty()) ChessStyles.genericPieces() else AtelierPieceSet(images)
     }
 }
 

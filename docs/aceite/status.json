@@ -1259,6 +1259,18 @@
     "status": "pendente",
     "ultima_evidencia": "corrigido no PR do #913; falta o QA no emulador."
   },
+  "AC-TAB-11": {
+    "issue": "PR fix/insignia-sarah-e-tabuleiro-padrao",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR; InsigniaArtProportionTest e InsigniaShadowTest vermelhos sem a correção; falta a aprovação do dono nos prints."
+  },
+  "AC-TAB-12": {
+    "issue": "PR fix/insignia-sarah-e-tabuleiro-padrao",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "corrigido no PR; DefaultBoardStyleTest vermelho com o Jornal de fallback."
+  },
   "AC-REL-12": {
     "issue": "#915",
     "roteiro": "unit",

@@ -68,6 +68,9 @@ import org.jetbrains.compose.resources.stringResource
 private val ART_SIZE = 200.dp
 private val BADGE_HEIGHT = 200.dp
 private val SHADOW_OFFSET = 8.dp
+
+/** Transparent margin of the big insignia art around its diamond, as a fraction of the side (measured on the 640 px art: 26 px). */
+private const val ART_MARGIN = 0.04f
 private const val ENTRY_DAMPING = 0.45f
 private const val ENTRY_STIFFNESS = 220f
 private const val ENTRY_START_SCALE = 0.4f
@@ -162,14 +165,26 @@ private fun StatCell(label: String, value: String, modifier: Modifier, small: Bo
     }
 }
 
+/**
+ * The shadow of an insignia: its diamond, [offset] down and to the right. [margin] is the transparent fraction around the art's diamond
+ * (the placeholder fills its box, so it has none).
+ */
+internal fun insigniaShadow(w: Float, h: Float, offset: Float, margin: Float): Path {
+    val dx = w * margin
+    val dy = h * margin
+    return Path().apply {
+        moveTo(w / 2 + offset, dy + offset); lineTo(w - dx + offset, h / 2 + offset); lineTo(w / 2 + offset, h - dy + offset); lineTo(dx + offset, h / 2 + offset); close()
+    }
+}
+
 private fun signed(delta: Int): String = if (delta >= 0) "+$delta" else "$delta"
 
 /**
  * Large insignia: enters with a slight bounce, casting the only flat shadow of the app.
- * The real art is a round medal, so its shadow is round; placeholders are diamonds.
+ * Every insignia is a diamond (the real art of the Sarah and the Raffi, and the placeholders), so the shadow is a diamond too (AC-TAB-11).
  */
 @Composable
-private fun EarnedInsignia(opponentId: String) {
+internal fun EarnedInsignia(opponentId: String) {
     val colors = ChessTier.colors
     val progress = remember { Animatable(ENTRY_START_SCALE) }
     LaunchedEffect(Unit) {
@@ -181,17 +196,8 @@ private fun EarnedInsignia(opponentId: String) {
     val width = if (hasArt) ART_SIZE else BADGE_HEIGHT
     Box(Modifier.size(width + SHADOW_OFFSET, BADGE_HEIGHT + SHADOW_OFFSET).scale(progress.value)) {
         Canvas(Modifier.size(width, BADGE_HEIGHT)) {
-            val o = SHADOW_OFFSET.toPx()
-            val w = size.width
-            val h = size.height
-            if (hasArt) {
-                drawCircle(colors.ink, radius = w / 2, center = Offset(w / 2 + o, h / 2 + o), alpha = shadowAlpha)
-            } else {
-                val diamond = Path().apply {
-                    moveTo(w / 2 + o, o); lineTo(w + o, h / 2 + o); lineTo(w / 2 + o, h + o); lineTo(o, h / 2 + o); close()
-                }
-                drawPath(diamond, colors.ink, alpha = shadowAlpha)
-            }
+            val diamond = insigniaShadow(size.width, size.height, SHADOW_OFFSET.toPx(), if (hasArt) ART_MARGIN else 0f)
+            drawPath(diamond, colors.ink, alpha = shadowAlpha)
         }
         if (art != null) {
             Image(painterResource(art), contentDescription = null, modifier = Modifier.size(ART_SIZE).align(Alignment.Center))
