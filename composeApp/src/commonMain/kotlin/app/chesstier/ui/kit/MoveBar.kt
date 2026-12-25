@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
@@ -86,8 +85,7 @@ fun MoveBar(
     val colors = ChessTier.colors
     BoxWithConstraints(modifier) {
         // Two dividers of 1 dp, and four arrows (or two) of the touch target each.
-        // The names grow with the font size, so the strip that fits them does too.
-        val withEnds = maxWidth - MIN_TOUCH_TARGET * 4 - 2.dp >= MIN_STRIP * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val withEnds = maxWidth - MIN_TOUCH_TARGET * 4 - 2.dp >= MIN_STRIP
         Row(
             Modifier.fillMaxWidth().height(MIN_TOUCH_TARGET + 4.dp).hairline(colors.ink).testTag("move-bar"),
             verticalAlignment = Alignment.CenterVertically,
