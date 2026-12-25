@@ -14,11 +14,13 @@ class WeakeningEngine(
     private val random: Random = Random.Default,
 ) : ChessEngine {
     private var rate = 0.0
+    private var human = false
 
     override fun setStatusListener(listener: (String) -> Unit) = inner.setStatusListener(listener)
 
     override suspend fun start(settings: EngineSettings) {
         rate = settings.randomMoveRate.coerceIn(0.0, 1.0)
+        human = settings.humanErrors
         inner.start(settings)
     }
 
@@ -26,6 +28,10 @@ class WeakeningEngine(
 
     override suspend fun bestMove(game: ChessGame): Move {
         val best = inner.bestMove(game)
+        if (human) {
+            val wanted = if (rate > 0.0 && random.nextDouble() < rate) HumanMistakes.error(game, best, random) else best
+            return HumanMistakes.guard(game, wanted, best, random)
+        }
         if (rate <= 0.0 || random.nextDouble() >= rate) return best
         return game.legalMoves().randomOrNull(random) ?: best
     }

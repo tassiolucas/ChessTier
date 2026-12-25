@@ -134,7 +134,11 @@ import app.chesstier.resources.match_menu_voice_unavailable
 import app.chesstier.resources.match_new_black
 import app.chesstier.resources.match_new_white
 import app.chesstier.resources.match_viewing_history
+import app.chesstier.resources.match_challenge_adjust
+import app.chesstier.resources.match_challenge_adjust_fem
 import app.chesstier.resources.match_challenge_notice
+import app.chesstier.resources.match_challenge_notice_fem
+import app.chesstier.resources.match_challenge_win
 import app.chesstier.resources.match_free_notice
 import app.chesstier.ui.match.MatchContent
 import kotlinx.coroutines.delay
@@ -350,15 +354,28 @@ fun PlayScreen(
         // Before the first move of a challenge or proof game: who, which level, and that the strength adapts.
         noticeKind == MatchNotice.Kind.Free -> stringResource(Res.string.match_free_notice, opponent.name, facade.freeElo ?: opponent.eloMin)
         noticeKind == MatchNotice.Kind.Challenge ->
-            stringResource(Res.string.match_challenge_notice, opponent.name, opponent.eloMin, opponent.eloMax)
+            stringResource(
+                if (opponent.feminine) Res.string.match_challenge_notice_fem else Res.string.match_challenge_notice,
+                opponent.name, opponent.eloMin, opponent.eloMax,
+            )
         spoken != null -> spoken
         state.pose == MatchPose.Thinking -> stringResource(Res.string.match_bubble_thinking)
         else -> stringResource(Res.string.match_bubble_idle)
     }
 
+    // AC-PAR-08: level, adjustment rule and what wins are three short pages of the same bubble (one long text was cut off in the bubble, mostly at font 1.3).
+    val challengeBubble = cursor.isLive && rv == null && !speechWaiting && noticeKind == MatchNotice.Kind.Challenge
+    val bubblePages = if (challengeBubble) {
+        listOf(
+            bubble,
+            stringResource(if (opponent.feminine) Res.string.match_challenge_adjust_fem else Res.string.match_challenge_adjust),
+            stringResource(Res.string.match_challenge_win),
+        )
+    } else listOf(bubble)
+
     MatchContent(
         state = state,
-        bubblePages = listOf(bubble),
+        bubblePages = bubblePages,
         speechCue = speechCue,
         showAllAtOnce = showAllAtOnce,
         cursor = cursor,

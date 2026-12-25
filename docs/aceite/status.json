@@ -665,6 +665,24 @@
     "status": "pendente",
     "ultima_evidencia": "FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean e ...WithKeyMomentSaysTimeInTheOpenReviewAndOnHome, HomeTimeNoteTest.acPar05HomeCardSaysLostOnTimeEvenWithKeyMoments: vermelho sem a correção, verde com ela; QA qabox-1 reprovou a revisão com lance-chave (383ae697), corrigido; falta novo QA no emulador."
   },
+  "AC-PAR-09": {
+    "issue": "#176",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "HumanChallengeTest.acPar09*: ver o PR do #176 (vermelho sem a correção, verde com ela)."
+  },
+  "AC-PAR-10": {
+    "issue": "#176",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "AdaptiveStrengthTest e HumanChallengeTest.acPar10* (faixas 2-4, applyAdaptiveStrength na fachada)."
+  },
+  "AC-PAR-08": {
+    "issue": "#176",
+    "roteiro": "unit e emulador",
+    "status": "pendente",
+    "ultima_evidencia": "ChallengeNoticeScreenshotTest.acPar08*; prints em docs/design/176-aviso-desafio; falta ver no emulador."
+  },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",
     "roteiro": "unit (script)",

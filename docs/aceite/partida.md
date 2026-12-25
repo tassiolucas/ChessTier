@@ -59,3 +59,27 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** PR do histórico e da jornada, branch `feat/historico-e-jornada`
 - **Status conhecido:** no PR; falta o QA no aparelho (abrir uma partida de lição curta nova e uma antiga).
+
+### AC-PAR-09: no desafio contra o tutor a IA erra como humano
+- **Pedido:** "o erro intencional hoje troca o lance do motor por um lance legal aleatório (40–60% nos andares baixos), sem salvaguarda [...] não ignorar mate em 1 iminente e sortear entre lances 'não catastróficos' na maior parte das vezes, para a IA errar como humano" (QA do PR #182, issue #176; Dono decidiu fazer em 2026-12-25)
+- **Critério:** no desafio do tutor (não no Jogo livre nem nas lições): (1) a IA nunca ignora um mate em 1 que ela pode dar; (2) quando o adversário ameaça mate em 1 e existe lance que evita, ela evita; (3) os erros intencionais saem, na maioria, entre lances plausíveis que não perdem material à toa, e só uma minoria (10%) sai de qualquer lance legal. A força continua dentro da faixa do andar.
+- **Prova:** unit `HumanChallengeTest` (`acPar09*`, semente fixa; vermelho sem a correção, verde com ela).
+- **Roteiro:** unit
+- **Issue/PR:** #176
+- **Status conhecido:** em revisão. O percentual de erro por faixa não mudou (curva do #179); mudou só qual lance sai quando ela erra.
+
+### AC-PAR-10: força do desafio dentro da faixa do andar e ajustada pela partida
+- **Pedido:** "Força da IA dentro da faixa do andar, adaptativa (começa no meio da faixa e ajusta pelo desempenho), sempre dentro dos limites" (issue #176); "fixar por teste a faixa dos andares 2–4 (Raffi, Carol, Roberto)"
+- **Critério:** Sarah 0–400, Raffi 400–800, Carol 800–1000, Roberto 1000–1200; a força começa no meio da faixa, sobe com lances bons, desce com erros e nunca sai da faixa; a troca de força no meio da partida (`applyAdaptiveStrength`) reinicia o motor com o Elo ganho.
+- **Prova:** unit `AdaptiveStrengthTest`, `HumanChallengeTest.acPar10*` (faixas 2–4 e `applyAdaptiveStrength` na fachada).
+- **Roteiro:** unit
+- **Issue/PR:** #176 (PR #194 e este)
+- **Status conhecido:** em revisão.
+
+### AC-PAR-08: aviso curto antes do primeiro lance do desafio
+- **Pedido:** "Desafio contra a Sarah · nível 0–400 · ela ajusta a força conforme a partida" e o que conta para vencer (issue #176)
+- **Critério:** antes do primeiro lance, o balão do tutor mostra, em três páginas curtas (uma só era cortada pelo balão, sobretudo em fonte 1,3): "Desafio contra a/o <Nome> · nível <mín>–<máx>", "Ela/Ele ajusta a força conforme a partida." e "Vença para conquistar o andar."; nome e pronome seguem o tutor; usa o balão e o tabuleiro que já existem, com a foto do próprio tutor, e nada é cortado em retrato, paisagem e fonte 1,3.
+- **Prova:** unit `ChallengeNoticeScreenshotTest` (`acPar08*`, textos exatos das três páginas) e 18 prints (Sarah e Raffi, 3 páginas, retrato, paisagem e fonte 1,3) em `docs/design/176-aviso-desafio/`.
+- **Roteiro:** unit e emulador (ver o aviso na partida real)
+- **Issue/PR:** #176
+- **Status conhecido:** em revisão; a tela real só o aparelho prova.
