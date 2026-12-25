@@ -47,6 +47,9 @@ import app.chesstier.resources.academy_tactics_play_solution_done
 import app.chesstier.ui.ChessTierTheme
 import app.chesstier.ui.FullScreenFrame
 import app.chesstier.ui.LocalBoardProbe
+import app.chesstier.ui.ProvidePlayerBoard
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.journey.BoardPreference
 import app.chesstier.ui.boardRect
 import kotlin.random.Random
 import kotlin.test.Test
@@ -83,6 +86,7 @@ class TacticsPlayTest {
         var fontScale by mutableStateOf(1f)
         var landscape by mutableStateOf(false)
         val boards = mutableListOf<Rect>()
+        val boardPreference = BoardPreference(InMemoryKeyValueStore())
 
         /** Set to host the whole screen (with its load) instead of the already loaded content. */
         var screen: Pair<TacticsPool, TacticsPlaySessions>? = null
@@ -103,6 +107,8 @@ class TacticsPlayTest {
                 *listOfNotNull(floorTutor?.let { app.chesstier.ui.lessons.LocalLessonTutor provides it }).toTypedArray(),
             ) {
                 ChessTierTheme(night = false) {
+                    // The same path as the app: the player's board with the default preference (Clássico), AC-TAB-12.
+                    ProvidePlayerBoard(boardPreference) {
                     Box(Modifier.size(if (landscape) 640.dp else 360.dp, if (landscape) 360.dp else 780.dp)) {
                         val s = screen
                         if (s == null) TacticsPlayContent(facade, "cycle", pool, onBack = {})
@@ -110,6 +116,7 @@ class TacticsPlayTest {
                             TacticsPlayScreen(facade, "theme:backRankMate", onBack = {}, pools = s.first, sessions = s.second)
                         }
                         else TacticsPlayScreen(facade, "theme:backRankMate", onBack = {}, pools = s.first, sessions = s.second)
+                    }
                     }
                 }
             }
@@ -143,7 +150,9 @@ class TacticsPlayTest {
     /** Pixels of the board only, so a text that changes with the state does not count as a change of the board. */
     private fun SkikoComposeUiTest.boardPixels(r: Recreation): List<Int> {
         val b = r.boards.last()
-        val map = onRoot().captureToImage().toPixelMap(b.left.toInt(), b.top.toInt(), b.width.toInt(), b.height.toInt())
+        // Inside the frame: the Clássico draws a 2 dp ink frame that is as black as a piece outline and equal on both halves (AC-TAB-12).
+        val inset = (b.width * 0.04f).toInt()
+        val map = onRoot().captureToImage().toPixelMap(b.left.toInt() + inset, b.top.toInt() + inset, b.width.toInt() - 2 * inset, b.height.toInt() - 2 * inset)
         return map.buffer.toList()
     }
 
@@ -322,7 +331,9 @@ class TacticsPlayTest {
     /** Pieces are drawn with a black outline, squares are mid-tones: the black pixels say which half of the board holds the pieces. */
     private fun SkikoComposeUiTest.blackPixelsTopAndBottom(r: Recreation): Pair<Int, Int> {
         val b = r.boards.last()
-        val map = onRoot().captureToImage().toPixelMap(b.left.toInt(), b.top.toInt(), b.width.toInt(), b.height.toInt())
+        // Inside the frame: the Clássico draws a 2 dp ink frame that is as black as a piece outline and equal on both halves (AC-TAB-12).
+        val inset = (b.width * 0.04f).toInt()
+        val map = onRoot().captureToImage().toPixelMap(b.left.toInt() + inset, b.top.toInt() + inset, b.width.toInt() - 2 * inset, b.height.toInt() - 2 * inset)
         var top = 0; var bottom = 0
         for (y in 0 until map.height) for (x in 0 until map.width) {
             val c = map[x, y]
