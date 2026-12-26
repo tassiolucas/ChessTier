@@ -539,6 +539,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-26: OnDemandNetEngineTest (28 testes novos) e GuardedAnalystTest (critério 9, #1020); falta o QA no aparelho."
   },
+  "AC-JOG-19": {
+    "issue": "#1018",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-26: OpponentEngineLifecycleTest e testes novos em OnDemandNetEngineTest/BlockingTest; falta o QA no aparelho."
+  },
   "AC-JOG-17": {
     "issue": "#958",
     "roteiro": "unit e desktop",

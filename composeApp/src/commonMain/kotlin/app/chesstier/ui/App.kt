@@ -229,6 +229,11 @@ fun ChessTierApp(
         freeWasShown = freeTabShown
     }
 
+    // #1018: sair da partida (voltar, outra aba, Início) para o motor do adversário; voltar o inicia de novo na mesma posição.
+    // Segundo plano e girar a tela não mudam a pilha, então não passam por aqui: o motor segue como está.
+    val matchShown = stack.current is Destination.Match || freeMatchShown
+    LaunchedEffect(matchShown) { if (matchShown) facade.resumeOpponent() else facade.parkOpponent() }
+
     // AC-JOG-13: tutors the opponent sheet offers; recomputed whenever the screen changes, so a tutor presented a moment ago shows up.
     val presentedTutors by produceState(emptyList<String>(), stack.current) { value = facade.presentedTutors() }
 

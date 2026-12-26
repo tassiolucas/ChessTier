@@ -15,6 +15,7 @@ import app.chesstier.chess.rotateSquare180
 import app.chesstier.engine.ChessEngine
 import app.chesstier.platform.SystemTimeSource
 import app.chesstier.platform.TimeSource
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -100,6 +101,12 @@ class GameLoop(
     private var correcting = false
     private var settleJob: Job? = null
     private var closed = false
+
+    /** The player is away from the game screen and the engine is stopped: no reply is asked of it until [unparkEngine]. */
+    @Volatile private var engineParked = false
+
+    /** Bumped by [parkEngine] and [unparkEngine]: a reply that finds it changed belongs to a stopped engine and is dropped, so the opponent moves once. */
+    @Volatile private var replyEpoch = 0
     var result: String? = null
         private set
     var resultReason: String? = null
@@ -267,6 +274,27 @@ class GameLoop(
         settleJob?.cancel()
         board.setPlacementListener { }
         scope.cancel()
+    }
+
+    /**
+     * O jogador saiu da tela da partida e o motor foi (ou vai ser) parado: a resposta pendente do oponente é largada sem
+     * erro e sem lance, e nenhuma nova é pedida. A partida fica como está (esperando o oponente, se era a vez dele).
+     */
+    suspend fun parkEngine() = mutex.withLock {
+        engineParked = true
+        replyEpoch++
+    }
+
+    /** O jogador voltou e o motor foi iniciado de novo: se era a vez do oponente, ele responde (uma vez só). */
+    suspend fun unparkEngine() {
+        val owesReply = mutex.withLock {
+            if (!engineParked) return
+            engineParked = false
+            replyEpoch++
+            !closed && phase == GamePhase.WAITING_ENGINE && syncTarget == null && !isUserTurn(game)
+        }
+        // No escopo do laço, não de quem chamou: a tela que voltou não fica esperando o motor, nem cancela a resposta ao sair de novo.
+        if (owesReply) scope.launch { engineReply() }
     }
 
     /** O lance UCI é legal para o jogador agora? (usado pelo simulador) */
@@ -475,18 +503,25 @@ class GameLoop(
     }
 
     private suspend fun engineReply() {
-        val position = mutex.withLock { game.copy() }
+        var epoch = 0
+        val position = mutex.withLock {
+            if (engineParked) return // parked: [unparkEngine] asks again when the player is back
+            epoch = replyEpoch
+            game.copy()
+        }
         val startedAt = timeSource.nowMs()
         val move = try {
             engine.bestMove(position)
         } catch (error: Exception) {
+            // Parked (the player left) or game over: the engine was stopped under this call, which is not an error. The phase stays; [unparkEngine] asks again.
+            if (closed || epoch != replyEpoch || phase == GamePhase.GAME_OVER) return
             mutex.withLock { if (phase != GamePhase.GAME_OVER) phase = GamePhase.WAITING_USER }
             emit("engine_error", mapOf("message" to (error.message ?: "O oponente não respondeu.")))
             return
         }
         // checkFlag() devolve false quando a partida já acabou (ex.: o tempo do motor zerou enquanto ele pensava);
         // o lance tardio não pode reabrir a partida terminada (AC-JOG-15).
-        if (closed || checkFlag() || mutex.withLock { phase == GamePhase.GAME_OVER }) return
+        if (closed || epoch != replyEpoch || checkFlag() || mutex.withLock { phase == GamePhase.GAME_OVER }) return
         if (!position.isLegal(move)) {
             mutex.withLock { if (phase != GamePhase.GAME_OVER) phase = GamePhase.WAITING_USER }
             emit("engine_error", mapOf("message" to "O oponente devolveu um lance ilegal (${move.uci()})."))
