@@ -169,7 +169,7 @@
   6. Sair enquanto o motor ainda carrega (abrir a partida ou o desafio e voltar em 1-3 s), mesmo com um início que não volta ao ser cancelado: nenhum processo do adversário fica vivo com o jogador fora; ao voltar, a partida abre jogável com um motor só e o adversário responde uma vez. Sair, voltar e sair de novo rápido termina sem nenhum motor. Abrir o app não derruba um início legítimo.
   7. Voltar cortado ou repetido (Activity recriada por fonte, densidade ou tema, com o início ainda preso): a volta seguinte retoma a partida e o adversário joga uma vez só.
   8. Estacionado, a força nova do desafio do andar não religa o motor; vale ao voltar.
-  9. Sair durante o carregamento não é falha: nenhuma mensagem técnica na tela e a partida salva continua acessível ao voltar (não só depois de reabrir o app).
+  9. Sair durante o carregamento não é falha: nenhuma mensagem técnica na tela e a partida salva continua acessível ao voltar (não só depois de reabrir o app), e uma partida nova que substituía outra em curso não deixa a tela com tabuleiro morto: a volta abre a partida nova.
 - **Prova:** unit (`OpponentEngineLifecycleTest`, `OnDemandNetEngineTest`, e com thread bloqueada de verdade `OnDemandNetEngineBlockingTest`).
 - **Roteiro:** unit; QA no aparelho (Android, Maia muda, `ps` do `lc0` depois de sair e depois de desistir).
 - **Issue/PR:** #1018

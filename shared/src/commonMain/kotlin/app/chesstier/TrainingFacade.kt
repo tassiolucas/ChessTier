@@ -2640,6 +2640,7 @@ class TrainingFacade(
             // Left (or the screen was recreated) while it loaded: nothing failed. The saved game stays reachable for the next entry.
             restoreAttempted = false
             freeMatch = null
+            _gameActive.value = false
             throw cut
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente na retomada", error)
@@ -3036,6 +3037,7 @@ class TrainingFacade(
             startOpponent(scripted ?: engine)
             logInfo("Oponente pronto")
         } catch (cut: CancellationException) {
+            _gameActive.value = false // the game it replaced is gone (loop null, session cleared): a stale "active" would make startMarkedGame give up on return
             throw cut // left while it loaded: not a failure, so no technical message in the prompt
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente", error)

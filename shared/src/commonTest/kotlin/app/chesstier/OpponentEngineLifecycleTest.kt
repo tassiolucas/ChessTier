@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlin.test.fail
@@ -490,5 +491,53 @@ class OpponentEngineLifecycleTest {
         assertEquals(starts + 1, engine.started.size)
         assertTrue(engine.started.last().elo < band, "a força ganha vale ao voltar: ${engine.started.map { it.elo }}")
         until { facade.moves.value.size % 2 == 0 && facade.moves.value.size >= 4 }
+    }
+
+    // AC-JOG-19 critério 9: "Nova partida" no meio de uma partida e sair com o motor carregando: a partida velha já foi descartada,
+    // então o corte tem de deixar gameActive falso, senão a volta (startMarkedGame) desiste e sobra um tabuleiro morto.
+    private suspend fun TestScope.replaceAGameAndCutItWhileTheEngineLoads(engine: ProcessEngine, withPark: Boolean): TrainingFacade {
+        val facade = facade(engine)
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        facade.beginChallenge(1)
+        facade.startMarkedGame("sarah") // partida em curso
+        assertTrue(facade.gameActive.value)
+        val gate = CompletableDeferred<Unit>().also { engine.startGate = it }
+        val replacing = backgroundScope.launch { facade.startGame(PlayerColor.WHITE, "sarah") } // "Nova partida"
+        until { engine.log.count { it == "start" } == 2 }
+        replacing.cancel() // o efeito da tela é cortado
+        if (withPark) facade.parkOpponent() // sair da tela: o stop também solta o início preso
+        else gate.complete(Unit) // recriação da Activity: ninguém estaciona
+        replacing.join()
+        engine.startGate = null
+        assertFalse(facade.gameActive.value, "a partida substituída já foi descartada: gameActive ficou verdadeiro")
+        return facade
+    }
+
+    private suspend fun TestScope.backAndPlayOnce(facade: TrainingFacade, engine: ProcessEngine) {
+        facade.resumeOpponent() // a tela volta
+        facade.startMarkedGame("sarah") // e a entrada abre a partida
+        assertTrue(facade.gameActive.value)
+        val asked = engine.asked.size
+        val move = backgroundScope.launch { facade.simulateUci("e2e4") }
+        until { engine.asked.size == asked + 1 }
+        engine.asked.last().complete("e7e5")
+        move.join()
+        until { facade.moves.value.size >= 2 }
+        assertEquals(1, engine.alive, "um motor só")
+    }
+
+    @Test
+    fun cuttingANewGameWhileTheEngineLoadsAfterLeavingLeavesTheNextEntryAbleToOpenIt() = runTest {
+        val engine = ProcessEngine()
+        val facade = replaceAGameAndCutItWhileTheEngineLoads(engine, withPark = true)
+        until { engine.alive == 0 } // saiu: nenhum motor sem partida
+        backAndPlayOnce(facade, engine)
+    }
+
+    @Test
+    fun cuttingANewGameWhileTheEngineLoadsWithoutLeavingLeavesTheNextEntryAbleToOpenIt() = runTest {
+        val engine = ProcessEngine()
+        val facade = replaceAGameAndCutItWhileTheEngineLoads(engine, withPark = false)
+        backAndPlayOnce(facade, engine) // a recriação da Activity é seguida pela entrada que abre a partida
     }
 }
