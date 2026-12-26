@@ -441,7 +441,7 @@ fun ChessTierApp(
                                     app.chesstier.ui.academy.LocalNotationProgress provides facade.notationProgress,
                                     app.chesstier.ui.academy.LocalMiddlegameResume provides androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.middlegameArea, facade.academyStore) },
                                 ) {
-                                    AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
+                                    AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack, direct = destination.direct)
                                 }
                             }
                             Destination.Collectibles -> {

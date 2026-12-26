@@ -39,10 +39,12 @@ val LocalMiddlegameProgress = staticCompositionLocalOf<MiddlegameProgressStore?>
  * (or the first one), and finishing a lesson goes back to the sections. [itemId] reopens a lesson.
  */
 @Composable
-fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
+fun MiddlegameRoute(itemId: String?, onBack: () -> Unit, direct: Boolean = false) {
     val progress = LocalMiddlegameProgress.current ?: return
     var lessonId by rememberSaveable { mutableStateOf(itemId?.takeIf { id -> MiddlegameCatalog.lessons.any { it.id == id } }) }
     var refresh by remember { mutableIntStateOf(0) }
+    // Opened from the Treino livre: Back leaves to it in one step; once the player goes to the area's list, the list rules again.
+    var byLink by rememberSaveable { mutableStateOf(direct && lessonId != null) }
     val lesson = MiddlegameCatalog.lessons.firstOrNull { it.id == lessonId }
     val lessonTitle = lesson?.let { MiddlegameTexts.of(it.id) }?.let { stringResource(it.title) }.orEmpty()
     RecordResume(LocalMiddlegameResume.current, lesson?.id, lessonTitle, stringResource(Res.string.academy_resume_middlegame))
@@ -56,7 +58,8 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
     // AC-ACA-17 / #735: the system Back takes the same step as the screen's arrow (training/lesson -> list -> Academia).
     val stepBack: () -> Unit = {
         if (training) training = false
-        else if (completedId != null) { completedId = null; completedElo = null; lessonId = null }
+        else if (completedId != null) { completedId = null; completedElo = null; lessonId = null; byLink = false }
+        else if (lessonId != null && byLink) onBack()
         else if (lessonId != null) lessonId = null
         else onBack()
     }
@@ -76,7 +79,7 @@ fun MiddlegameRoute(itemId: String?, onBack: () -> Unit) {
                 elo = completedElo,
                 footer = null,
                 summary = texts?.let { stringResource(it.explanation) },
-                onContinue = { completedId = null; completedElo = null; lessonId = null },
+                onContinue = { completedId = null; completedElo = null; lessonId = null; byLink = false },
             )
         } else if (lesson != null) {
             MiddlegameLessonScreen(

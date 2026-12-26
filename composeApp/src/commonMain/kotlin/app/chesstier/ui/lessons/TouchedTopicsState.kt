@@ -9,6 +9,7 @@ import app.chesstier.TrainingFacade
 import app.chesstier.academy.AcademyAreaId
 import app.chesstier.academy.TouchedSelection
 import app.chesstier.academy.TouchedTopics
+import app.chesstier.academy.mastery.Mastery
 import app.chesstier.academy.tactics.TacticsCatalog
 import app.chesstier.academy.training.computeHistoryInsights
 import app.chesstier.academy.training.loadPackFacts
@@ -28,6 +29,7 @@ fun rememberTouchedSelection(facade: TrainingFacade): TouchedSelection {
     val games by facade.recentGames.collectAsState()
     val stars by facade.chapters.book.collectAsState()
     val mistakes by facade.mistakes.collectAsState()
+    val mastery by facade.academyMastery.book.collectAsState()
     val access = facade.historyInsights
     val themeNames = TacticsCatalog.themes.associate { it.key to tacticsThemeText(it.key, "name") }
     val listed = remember(mistakes) { facade.mistakeThemes().map { MistakeThemes.keyOf(it.theme) }.toSet() }
@@ -40,9 +42,9 @@ fun rememberTouchedSelection(facade: TrainingFacade): TouchedSelection {
             access.refreshPackFacts(ids) { loadPackFacts(it) }
         }
     }
-    return remember(knowledge, stars, listed, insights, facts) {
+    return remember(knowledge, stars, mastery, listed, insights, facts) {
         val sources = listOf(
-            TouchedTopics.fromPlayedOpenings(insights?.played.orEmpty(), facts) { id, chapter -> stars.of(id, chapter) },
+            TouchedTopics.fromPlayedOpenings(insights?.played.orEmpty(), facts, { id, chapter -> stars.of(id, chapter) }) { id -> mastery.of("openings", id).mastery == Mastery.GOLD },
             TouchedTopics.fromChapters(stars, facts),
             TouchedTopics.fromKnowledge(knowledge),
             TouchedTopics.fromResume(facade.academyStore.resume(), { area, id ->

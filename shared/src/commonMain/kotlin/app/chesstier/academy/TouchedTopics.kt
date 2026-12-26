@@ -65,6 +65,9 @@ object TouchedTopics {
         else -> null
     }
 
+    /** A lesson opened from the Treino livre gives Back straight to it, not to the area's list first. */
+    private fun fromTreinoLivre(d: Destination.FullScreen): Destination.FullScreen = if (d is Destination.AcademyArea) d.copy(direct = true) else d
+
     /** Knowledge nodes the player was presented to or is practicing; LOCKED never touched, MASTERED is done. */
     fun fromKnowledge(book: KnowledgeBook): TopicSource {
         val topics = mutableListOf<TouchedTopic>()
@@ -73,8 +76,8 @@ object TouchedTopics {
             val p = book.of(node.id)
             if (p.state != KnowledgeState.PRESENTED && p.state != KnowledgeState.PRACTICING) continue
             val theme = node.takeIf { it.track == Track.TACTICS }?.puzzleThemes?.firstOrNull { TacticsCatalog.byKey(it) != null }
-            val destination = (node.concepts + node.oppositeConcepts).firstNotNullOfOrNull { AcademyLinks.chipFor(it)?.destination }
-                ?: theme?.let { Destination.AcademyTacticsPlay("theme:$it") }
+            val destination = ((node.concepts + node.oppositeConcepts).firstNotNullOfOrNull { AcademyLinks.chipFor(it)?.destination }
+                ?: theme?.let { Destination.AcademyTacticsPlay("theme:$it") })?.let(::fromTreinoLivre)
             val area = destination?.let(::areaOf)
             if (destination == null || area == null) { left += node.id; continue }
             val needed = node.masteryRule.gamesToMaster
@@ -94,10 +97,14 @@ object TouchedTopics {
         facts != null && facts.chapters > 0 && ChapterMastery.of((1..facts.chapters).map { starsOf(facts.id, it) }) == Medal.GOLD
 
     /** Openings the player plays (the history's rules) that are not gold yet; the line to train is the one with most trouble. */
-    fun fromPlayedOpenings(played: List<PlayedFacts>, facts: Map<String, PackFacts>, starsOf: (String, Int) -> Int): TopicSource =
+    fun fromPlayedOpenings(
+        played: List<PlayedFacts>, facts: Map<String, PackFacts>, starsOf: (String, Int) -> Int,
+        /** True when the opening has no chapters and its single training reached gold (AC-ACA-26): it is mastered too. */
+        goldWithoutChapters: (String) -> Boolean = { false },
+    ): TopicSource =
         TopicSource(
             // An opening whose facts are not saved yet waits (it could be gold): it shows from the next open.
-            played.filter { facts[it.packId] != null && !isGold(facts[it.packId], starsOf) }.map {
+            played.filter { facts[it.packId] != null && !isGold(facts[it.packId], starsOf) && !(facts.getValue(it.packId).chapters == 0 && goldWithoutChapters(it.packId)) }.map {
                 TouchedTopic(
                     AcademyAreaId.OPENINGS, it.title, TopicReason.PlayedInGames(it.games, it.window),
                     Destination.OpeningTrain(it.packId, it.lineId), it.lastPlayedAtMs ?: 0L,
@@ -130,7 +137,7 @@ object TouchedTopics {
     fun fromResume(resume: AcademyResume?, isDone: (AcademyAreaId, String) -> Boolean, nowMs: Long): TopicSource {
         val area = AcademyAreaId.fromKey(resume?.areaKey)
         if (resume == null || (area != AcademyAreaId.MIDDLEGAME && area != AcademyAreaId.ENDGAMES) || isDone(area, resume.itemId)) return TopicSource(emptyList())
-        val destination = Destination.forResume(resume)?.takeIf(AcademyLinks::exists) ?: return TopicSource(emptyList())
+        val destination = Destination.forResume(resume)?.takeIf(AcademyLinks::exists)?.let(::fromTreinoLivre) ?: return TopicSource(emptyList())
         return TopicSource(listOf(TouchedTopic(area, resume.title, TopicReason.Started, destination, nowMs)))
     }
 

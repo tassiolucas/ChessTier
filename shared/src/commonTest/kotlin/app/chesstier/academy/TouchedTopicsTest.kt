@@ -137,6 +137,15 @@ class TouchedTopicsTest {
         assertTrue(TouchedTopics.fromPlayedOpenings(played(games.take(2)), FACTS, { _, _ -> 0 }).topics.isEmpty()) // too little history
     }
 
+    @Test fun `AC-ACA-28 a short opening with a gold medal is mastered and leaves the list, one with chapters is judged by its chapters`() {
+        val short = mapOf("curta" to PackFacts("curta", "Curta", 0))
+        val played = listOf(app.chesstier.academy.openings.PlayedFacts("curta", "Curta", "principal", 3, 3, 1))
+        assertEquals(1, TouchedTopics.fromPlayedOpenings(played, short, { _, _ -> 0 }) { false }.topics.size)
+        assertTrue(TouchedTopics.fromPlayedOpenings(played, short, { _, _ -> 0 }) { it == "curta" }.topics.isEmpty())
+        // The medal of the single training says nothing about an opening that trains in chapters.
+        assertEquals(1, TouchedTopics.fromPlayedOpenings(played(listOf(game(), game(), game())), FACTS, { _, _ -> 0 }) { true }.topics.size)
+    }
+
     @Test fun `AC-ACA-28 an opening whose facts are not saved yet waits for the next open`() {
         val games = listOf(game(), game(), game())
         assertTrue(TouchedTopics.fromPlayedOpenings(played(games), emptyMap(), { _, _ -> 0 }).topics.isEmpty())
@@ -158,6 +167,19 @@ class TouchedTopicsTest {
         assertEquals(3, s.rest.size)
         assertEquals(9, s.all.size)
         assertEquals(many.map { it.title }, s.all.map { it.title })
+    }
+
+    @Test fun `AC-ACA-28 lessons of Meio de jogo and Finais opened from the list are direct, the key keeps its shape`() {
+        val all = TouchedTopics.fromKnowledge(book(*app.chesstier.knowledge.KnowledgeTree.nodes.map { at(it.id, KnowledgeState.PRESENTED) }.toTypedArray())).topics
+        val lessons = all.map { it.destination }.filterIsInstance<Destination.AcademyArea>()
+        assertTrue(lessons.isNotEmpty() && lessons.all { it.direct })
+        val resume = TouchedTopics.fromResume(AcademyResume("middlegame", "fund-open-file", "Coluna aberta", "x"), { _, _ -> false }, 1).topics.single()
+        assertEquals(Destination.AcademyArea("middlegame", "fund-open-file", direct = true), resume.destination)
+        // The key round-trips, and the one without "direct" is still what the Academia and the match review use.
+        assertEquals("academy-area:middlegame:fund-open-file:direct", resume.destination.key)
+        assertEquals(resume.destination, Destination.fromKey(resume.destination.key))
+        assertEquals(Destination.AcademyArea("middlegame", "fund-open-file"), Destination.fromKey("academy-area:middlegame:fund-open-file"))
+        assertEquals(Destination.AcademyArea("endgames"), Destination.fromKey("academy-area:endgames"))
     }
 
     @Test fun `AC-ACA-28 back from any topic returns to Treino livre`() {

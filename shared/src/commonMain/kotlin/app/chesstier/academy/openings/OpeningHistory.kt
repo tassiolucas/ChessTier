@@ -34,6 +34,8 @@ data class OpeningGame(
     val exit: BookExit?,
     /** When the game was played (ms); null when the save has no readable date. */
     val playedAtMs: Long? = null,
+    /** The ficha whose family the book's catalog names this game as (London, Ruy Lopez), when the game never reached the end of one of its lines. */
+    val family: String? = null,
 )
 
 /** What to train next, with only numbers the history proves. Counts are over the last [window] games. */
@@ -95,6 +97,7 @@ object OpeningHistory {
         var recognized: Recognition? = null
         val studied = mutableListOf<Recognition>()
         var exit: BookExit? = null
+        val names = mutableListOf<String>()
         for ((i, san) in sans.take(MAX_PLY).withIndex()) {
             val move = game.parseMove(san)
             if (move == null || !game.applyMove(move)) break
@@ -109,13 +112,16 @@ object OpeningHistory {
                 continue
             }
             recognized = here
+            if (names.lastOrNull() != here.name) names += here.name
             if (here.kind != LineKind.CATALOG && here.studyId != null && studied.lastOrNull() != here) studied += here
         }
-        return OpeningGame(color, outcome, recognized, studied, exit)
+        // The deepest catalog name that belongs to a ficha's family; the names before it are the more general.
+        val family = names.asReversed().firstNotNullOfOrNull { tree.families.match(it) }
+        return OpeningGame(color, outcome, recognized, studied, exit, family = family)
     }
 
     /** The packs the [games] went through; the caller loads them for [suggest]. */
-    fun packIds(games: List<OpeningGame>): Set<String> = games.flatMap { g -> g.studied.mapNotNull { it.studyId } }.toSet()
+    fun packIds(games: List<OpeningGame>): Set<String> = games.flatMap { g -> g.studied.mapNotNull { it.studyId } + listOfNotNull(g.family) }.toSet()
 
     /** The line of [pack] a book recognition stands for: the main line, or the variant/trap with the same name. */
     private fun lineOf(pack: TrainingPack, r: Recognition): String? =
@@ -132,6 +138,8 @@ object OpeningHistory {
             val line = lineOf(pack, r) ?: continue
             return Place(pack, line)
         }
+        // Not on a line of a ficha, but the catalog names the game as the family of one the player plays from this side: its main line.
+        game.family?.let { id -> packs[id] }?.takeIf { it.phase == PackPhase.OPENING && it.side == game.color }?.let { return Place(it, it.lines.first().id) }
         return null
     }
 

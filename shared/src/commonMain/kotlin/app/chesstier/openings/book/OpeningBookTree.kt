@@ -14,7 +14,7 @@ data class BookReply(val move: Move, val fromStudiedLine: Boolean)
  * Opening book indexed by position (EPD-like key: placement, side, castling, en passant), so transposed move
  * orders land on the same node. Built once from [BookLine]s; immutable afterwards.
  */
-class OpeningBookTree private constructor(private val nodes: Map<String, Node>) {
+class OpeningBookTree private constructor(private val nodes: Map<String, Node>, val families: OpeningFamilies) {
 
     val positions: Int get() = nodes.size
 
@@ -81,7 +81,8 @@ class OpeningBookTree private constructor(private val nodes: Map<String, Node>) 
                 if (!legal) { rejected++; continue }
                 learn(nodes, line, keys, ucis)
             }
-            return Built(OpeningBookTree(nodes), rejected)
+            val titles = lines.filter { it.kind == LineKind.MAIN && it.studyId != null }.associate { checkNotNull(it.studyId) to it.name }
+            return Built(OpeningBookTree(nodes, OpeningFamilies(titles)), rejected)
         }
 
         private fun learn(nodes: MutableMap<String, Node>, line: BookLine, keys: List<String>, ucis: List<String>) {

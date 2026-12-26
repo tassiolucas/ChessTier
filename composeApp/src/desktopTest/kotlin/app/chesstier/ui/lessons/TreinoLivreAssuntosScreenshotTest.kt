@@ -69,7 +69,7 @@ class TreinoLivreAssuntosScreenshotTest {
         )
         val read = OpeningHistory.read(games, tree)
         val resume = AcademyResume("endgames", "square", "Regra do quadrado", "Finais")
-        val all = TouchedTopics.fromPlayedOpenings(HistoryInsights.build("x", read, mapOf(pack.id to pack)).played, mapOf(pack.id to PackFacts.of(pack))) { _, _ -> 0 }.topics +
+        val all = TouchedTopics.fromPlayedOpenings(HistoryInsights.build("x", read, mapOf(pack.id to pack)).played, mapOf(pack.id to PackFacts.of(pack)), starsOf = { _, _ -> 0 }).topics +
             TouchedTopics.fromResume(resume, { _, _ -> false }, nowMs = 1_798_192_800_000L).topics + TouchedTopics.fromKnowledge(book).topics
         // The first topics of the list are the ones that show; [count] keeps only that many subjects.
         return TouchedTopics.select(all.sortedByDescending { it.touchedAtMs }.take(count))

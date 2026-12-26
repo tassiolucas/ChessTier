@@ -16,12 +16,13 @@ plugins {
 val generateContentVersion = tasks.register("generateContentVersion") {
     val resources = fileTree("../composeApp/src/commonMain/composeResources/files") { include("openings/book.txt", "training/openings/*.json") }
     val code = fileTree("src/commonMain/kotlin/app/chesstier/academy/openings") { include("OpeningHistory.kt", "HistoryInsights.kt") }
-    inputs.files(resources, code)
+    val book = fileTree("src/commonMain/kotlin/app/chesstier/openings/book") { include("OpeningBookTree.kt", "OpeningFamilies.kt") }
+    inputs.files(resources, code, book)
     val out = layout.buildDirectory.dir("generated/contentVersion/kotlin")
     outputs.dir(out)
     doLast {
         val digest = MessageDigest.getInstance("SHA-256")
-        (resources.files + code.files).sortedBy { f: File -> f.invariantSeparatorsPath.substringAfter("composeApp/").substringAfter("shared/") }.forEach { f: File ->
+        (resources.files + code.files + book.files).sortedBy { f: File -> f.invariantSeparatorsPath.substringAfter("composeApp/").substringAfter("shared/") }.forEach { f: File ->
             digest.update(f.name.toByteArray())
             digest.update(f.readText().replace("\r\n", "\n").toByteArray()) // the same on any checkout
         }

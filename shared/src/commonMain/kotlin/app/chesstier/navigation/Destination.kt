@@ -104,10 +104,10 @@ sealed interface Destination {
     /** Colecionáveis > Vídeos (#532, AC-TAB-07): a real screen, so the system back returns to Colecionáveis. */
     data object TutorVideos : FullScreen { override val key = "tutor-videos" }
 
-    /** Opens one study area of the Academia ([areaId] is an `AcademyAreaId.key`); unknown or unfinished areas show "Em breve". */
-    data class AcademyArea(val areaId: String, val itemId: String? = null) : FullScreen {
+    /** Opens one study area of the Academia ([areaId] is an `AcademyAreaId.key`); unknown or unfinished areas show "Em breve". [direct]: the lesson [itemId] was opened from another list (the Treino livre), so Back returns there in one step instead of stopping on the area list first (#467). */
+    data class AcademyArea(val areaId: String, val itemId: String? = null, val direct: Boolean = false) : FullScreen {
         init { require(areaId.isNotBlank() && itemId?.isNotBlank() != false) { "ids must not be blank" } }
-        override val key = if (itemId == null) "academy-area:$areaId" else "academy-area:$areaId:$itemId"
+        override val key = if (itemId == null) "academy-area:$areaId" else "academy-area:$areaId:$itemId" + if (direct) ":direct" else ""
     }
 
     /** Meu progresso (#60): the 4 tracks of the knowledge tree and the state of each node. */
@@ -211,7 +211,9 @@ sealed interface Destination {
         private fun parseAcademyArea(key: String): AcademyArea? {
             val parts = key.removePrefix("academy-area:").split(":", limit = 2)
             if (parts.any { it.isBlank() }) return null
-            return AcademyArea(parts[0], parts.getOrNull(1))
+            val rest = parts.getOrNull(1)
+            val direct = rest?.endsWith(":direct") == true
+            return AcademyArea(parts[0], rest?.removeSuffix(":direct")?.takeIf { it.isNotBlank() } ?: if (direct) return null else rest, direct)
         }
 
         /** Inverse of [key]; null for anything unknown or malformed (saved state from another version). */
