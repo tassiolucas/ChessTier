@@ -67,7 +67,7 @@ class StockfishAnalyst(private val context: android.content.Context) : UciAnalys
         withContext(Dispatchers.IO) {
             val old = synchronized(lock) { epoch++; session.also { session = null } } ?: return@withContext
             // Sem "quit" nem flush: num processo congelado com o pipe cheio eles bloqueiam sem limite. Morte garantida e limitada.
-            if (!killProcess(old.process)) logInfo("analista: o processo não morreu em tempo", ENGINE_TAG)
+            if (!killAndroidProcess(old.process)) logInfo("analista: o processo não morreu em tempo", ENGINE_TAG)
         }
     }
 
@@ -107,7 +107,7 @@ class StockfishAnalyst(private val context: android.content.Context) : UciAnalys
             }
             val s = Session(proc)
             synchronized(lock) {
-                if (epoch != startEpoch) { killProcess(proc); throw CancellationException("o analista foi parado durante o início") }
+                if (epoch != startEpoch) { killAndroidProcess(proc); throw CancellationException("o analista foi parado durante o início") }
                 session = s
             }
             try {
@@ -128,7 +128,7 @@ class StockfishAnalyst(private val context: android.content.Context) : UciAnalys
             } catch (e: Throwable) {
                 // Início pela metade: o processo vivo sem as redes responderia a análise errada na próxima vez.
                 synchronized(lock) { if (session === s) session = null }
-                killProcess(proc)
+                killAndroidProcess(proc)
                 throw e
             }
         }
