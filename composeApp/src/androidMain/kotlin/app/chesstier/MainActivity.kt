@@ -26,8 +26,8 @@ class MainActivity : ComponentActivity() {
     /** Null while [app.chesstier.startup.AppStartup] runs off Main (#601); the window is blank until then. */
     private var facade by mutableStateOf<app.chesstier.TrainingFacade?>(null)
 
-    /** #728: estado de primeiro plano DESTA Activity, reaplicado ao publicar o facade (o onStart pode vir antes dele). */
-    private val foreground = app.chesstier.speech.ForegroundSync()
+    /** #728: conta esta Activity no primeiro plano do PROCESSO (compartilhado entre MainActivities; o onStart pode vir antes do facade). */
+    private val foreground = app.chesstier.speech.ForegroundSync(processForeground)
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        foreground.onStop()
+        foreground.onStop(changingConfigurations = isChangingConfigurations)
         super.onStop()
     }
 
@@ -166,5 +166,10 @@ class MainActivity : ComponentActivity() {
         } else {
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
+    }
+
+    private companion object {
+        /** #728: um por processo (várias MainActivities podem coexistir, p. ex. `am start` com o app aberto). */
+        val processForeground = app.chesstier.speech.ProcessForeground()
     }
 }
