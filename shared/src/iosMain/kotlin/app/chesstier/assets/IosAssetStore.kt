@@ -66,6 +66,10 @@ class IosAssetDisk(
         return sha256Hex(data.toBytes())
     }
 
+    override fun sha256OfFinal(path: String): String? = NSData.dataWithContentsOfFile(file(path))?.let { sha256Hex(it.toBytes()) }
+
+    override fun delete(path: String) { files.removeItemAtPath(file(path), error = null) }
+
     override fun commit(path: String) {
         val target = file(path)
         files.removeItemAtPath(target, error = null)

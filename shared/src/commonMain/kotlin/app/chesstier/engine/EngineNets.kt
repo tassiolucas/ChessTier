@@ -45,6 +45,9 @@ class EngineNets(
 
     fun allCached(keys: List<String>) = keys.all { cachedPath(it) != null }
 
+    /** Checks the cached files of [keys] and deletes those that are surely corrupt; returns the deleted keys. */
+    suspend fun discardCorrupt(keys: List<String>): List<String> = emptyList() // red stub
+
     /** Downloads the missing nets (resuming partial files). Never throws except on cancellation. */
     suspend fun ensure(keys: List<String>): NetResult = lock.withLock {
         val missing = keys.filter { cachedPath(it) == null }

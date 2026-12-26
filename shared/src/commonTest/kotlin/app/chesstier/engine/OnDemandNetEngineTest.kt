@@ -8,6 +8,7 @@ import app.chesstier.assets.FakeSource
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -282,5 +283,126 @@ class OnDemandNetEngineTest {
         assertEquals(1, real.stops)
         engine.stop()
         assertEquals(2, real.stops)
+    }
+
+    // AC-JOG-18: rede truncada com o nome final. Depois de uma falha do motor real, confere-se o arquivo em segundo plano; o ruim é apagado e baixado de novo.
+    private val sfKey = "stockfish/nn-84d89877f0d4" // o nome traz os 12 primeiros hex do sha256 do arquivo ("0123456789")
+    private val sfPath = "v1/engines/stockfish/nn-84d89877f0d4.nnue"
+    private val sfSettings = EngineSettings(kind = EngineKind.STOCKFISH)
+    private fun sfManifest() =
+        """{"version":1,"base":"https://x.test/","packs":{},"engines":{"$sfKey":{"path":"$sfPath","size":10,"sha256":"$GOOD_SHA"}}}"""
+    private val goodBytes = "0123456789".encodeToByteArray()
+
+    /** Real engine that only works when the net file on disk has the right size, like Stockfish reading a truncated nnue. */
+    private class NetReadingEngine(val disk: FakeDisk, val path: String) : ChessEngine {
+        var starts = 0; var moves = 0
+        override suspend fun start(settings: EngineSettings) { starts++; if (disk.done[path]?.size != 10) error("nnue truncado") }
+        override suspend fun stop() {}
+        override suspend fun bestMove(game: ChessGame): Move { moves++; return game.legalMoves().first() }
+        override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+    }
+
+    private fun sfEngine(real: ChessEngine, light: ChessEngine, n: EngineNets, scope: kotlinx.coroutines.CoroutineScope) =
+        OnDemandNetEngine(real, light, n, scope, keysFor = { listOf(sfKey) })
+
+    @Test fun truncatedNetWithFinalNameIsDiscardedRedownloadedAndTheRealEngineTakesOver() = runTest {
+        val disk = FakeDisk().also { it.done[sfPath] = ByteArray(4) }
+        val source = FakeSource(manifest = sfManifest())
+        val real = NetReadingEngine(disk, sfPath); val light = RecordingEngine("light")
+        val engine = sfEngine(real, light, nets(source, disk), this)
+        engine.start(sfSettings)
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves) // the basic engine answers right away
+        advanceUntilIdle()
+        assertTrue(goodBytes.contentEquals(disk.done[sfPath]), "file not replaced")
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, real.moves)
+        assertEquals(1, light.moves)
+    }
+
+    @Test fun truncatedStockfishNetIsDiscardedEvenWithoutInternet() = runTest {
+        val disk = FakeDisk().also { it.done[sfPath] = ByteArray(4) }
+        val engine = sfEngine(NetReadingEngine(disk, sfPath), RecordingEngine("light"), nets(FakeSource(manifest = null), disk), this)
+        engine.start(sfSettings)
+        advanceUntilIdle()
+        assertNull(disk.done[sfPath]) // the name proves it is corrupt; the retries (bounded) found no internet
+    }
+
+    @Test fun goodNetWhenTheEngineFailedForAnotherReasonIsKeptAndNotDownloaded() = runTest {
+        val disk = FakeDisk().also { it.done[sfPath] = goodBytes }
+        val source = FakeSource(manifest = sfManifest())
+        val real = CountingEngine()
+        val engine = sfEngine(real, RecordingEngine("light"), nets(source, disk), this)
+        engine.start(sfSettings)
+        repeat(3) { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)) }
+        advanceUntilIdle()
+        assertTrue(goodBytes.contentEquals(disk.done[sfPath]))
+        assertTrue(source.offsets.isEmpty(), "downloaded a good file again")
+        assertEquals(1, real.starts)
+        assertEquals(1, disk.finalHashes)
+    }
+
+    @Test fun netIsNotCheckedOnEveryStartOnlyAfterAFailure() = runTest {
+        val disk = FakeDisk().also { it.done[sfPath] = goodBytes }
+        val engine = sfEngine(RecordingEngine("real"), RecordingEngine("light"), nets(FakeSource(manifest = null), disk), this)
+        engine.start(sfSettings); engine.start(sfSettings)
+        advanceUntilIdle()
+        assertEquals(0, disk.finalHashes)
+    }
+
+    @Test fun maiaFileThatCannotBeCheckedOfflineIsNotDeleted() = runTest {
+        val disk = cachedDisk().also { it.done[MAIA_PATH] = ByteArray(4) } // may be corrupt, but nothing here proves it
+        val real = CountingEngine()
+        val engine = OnDemandNetEngine(real, RecordingEngine("light"), nets(FakeSource(manifest = null), disk), this)
+        engine.start(MAIA_1500)
+        advanceUntilIdle()
+        assertNotNull(disk.done[MAIA_PATH])
+    }
+
+    @Test fun maiaFileThatDoesNotMatchTheManifestIsReplacedWhenOnline() = runTest {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = ByteArray(4) }
+        val engine = OnDemandNetEngine(CountingEngine(), RecordingEngine("light"), nets(FakeSource(manifest = manifest()), disk), this)
+        engine.start(MAIA_1500)
+        advanceUntilIdle()
+        assertTrue(goodBytes.contentEquals(disk.done[MAIA_PATH]))
+    }
+
+    private class GatedSource(private val json: String) : AssetSource {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var fetches = 0
+        override suspend fun manifest(): String? { gate.await(); return json }
+        override suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean {
+            fetches++; sink.begin(resumed = false); sink.write("0123456789".encodeToByteArray()); return true
+        }
+    }
+
+    @Test fun theMoveDoesNotWaitForTheCheck() = runTest {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = ByteArray(4) }
+        val source = GatedSource(manifest())
+        val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(CountingEngine(), light, EngineNets(source, disk, { false }, { true }), this)
+        engine.start(MAIA_1500)
+        advanceUntilIdle() // the check is now stuck waiting for the manifest
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves)
+        source.gate.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(goodBytes.contentEquals(disk.done[MAIA_PATH]))
+    }
+
+    // O analista usa as mesmas redes: a conferência e o novo download usam a trava do EngineNets, sem escrever juntos.
+    @Test fun checkAndRedownloadHoldTheNetsLockSoTheAnalystWaitsAndDownloadsOnce() = runTest {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = ByteArray(4) }
+        val source = GatedSource(manifest())
+        val n = EngineNets(source, disk, { false }, { true })
+        val check = async { n.discardCorrupt(listOf("maia/1500")) }
+        advanceUntilIdle()
+        val analyst = async { n.ensure(listOf("maia/1500")) }
+        advanceUntilIdle()
+        assertFalse(analyst.isCompleted)
+        source.gate.complete(Unit)
+        assertEquals(listOf("maia/1500"), check.await())
+        assertEquals(NetResult.Ready, analyst.await())
+        assertEquals(1, source.fetches)
     }
 }

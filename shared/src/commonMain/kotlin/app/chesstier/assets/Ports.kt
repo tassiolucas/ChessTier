@@ -10,6 +10,10 @@ interface AssetDisk {
     fun appendPart(path: String, bytes: ByteArray)
     fun sha256OfPart(path: String): String
     fun commit(path: String)
+    /** sha256 (hex) of a committed file, or null when there is none. Streams where the platform can; it can be slow on big nets. */
+    fun sha256OfFinal(path: String): String? = read(path)?.let(::sha256Hex)
+    /** Removes a committed file (and nothing else); no-op when it is not there. */
+    fun delete(path: String)
     fun discardPart(path: String)
     fun clear()
 }

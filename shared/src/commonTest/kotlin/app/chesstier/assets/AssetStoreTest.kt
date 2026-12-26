@@ -23,6 +23,9 @@ class FakeDisk : AssetDisk {
     override fun appendPart(path: String, bytes: ByteArray) { parts[path] = (parts[path] ?: ByteArray(0)) + bytes }
     override fun sha256OfPart(path: String): String = sha256Hex(parts[path] ?: ByteArray(0))
     override fun commit(path: String) { done[path] = parts.remove(path) ?: ByteArray(0) }
+    var finalHashes = 0
+    override fun sha256OfFinal(path: String): String? { finalHashes++; return done[path]?.let(::sha256Hex) }
+    override fun delete(path: String) { done.remove(path) }
     override fun discardPart(path: String) { parts.remove(path) }
     override fun clear() { parts.clear(); done.clear() }
 }
