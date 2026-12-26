@@ -81,6 +81,10 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     val finished = progress.completed >= stop.number
     /** #704: a locked stop says so; "unavailable" is only for a stop that is open but whose pack or bank did not deliver. */
     var locked by remember(stop) { mutableStateOf(false) }
+    /** #1023: true while this screen itself is between two positions ("Próxima posição" ended one and has not opened the next). */
+    var advancing by remember(stop) { mutableStateOf(false) }
+    /** #1023: true while the effect below is settling this stop; a missing run is then expected, not a dead end. */
+    var working by remember(stop) { mutableStateOf(false) }
     /** Cold open: the puzzle bank is still loading, so "none available" would be premature. */
     var loading by remember(stop) { mutableStateOf(false) }
     // Opened already done = review (#512); finished while here = the completion screen (#531).
@@ -91,20 +95,23 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
     /** Index of the position being redone (#512); null = not redoing. Redo is free practice: nothing is counted. */
     var redoIndex by rememberSaveable(trail.tutorId, stop.number) { mutableStateOf<Int?>(null) }
     LaunchedEffect(stop, progress.completed, progress.positionsSolved, retry) {
-        locked = !finished && facade.isTrailStopLocked(stop, trail)
-        if (!finished) {
-            unavailable = false
-            var ok = facade.ensureTrailPuzzle(stop, trail)
-            // Cold open: the bank may still be loading; "no puzzle" only counts once the load has really ended.
-            if (!ok && !locked && facade.puzzleBankLoading) {
-                loading = true
-                // A restart of this effect cancels the wait: "loading" must not outlive it (AC-AUL-36).
-                try { facade.awaitPuzzleBank() } finally { loading = false }
-                ok = facade.ensureTrailPuzzle(stop, trail)
+        working = true
+        try {
+            locked = !finished && facade.isTrailStopLocked(stop, trail)
+            if (!finished) {
+                unavailable = false
+                var ok = facade.ensureTrailPuzzle(stop, trail)
+                // Cold open: the bank may still be loading; "no puzzle" only counts once the load has really ended.
+                if (!ok && !locked && facade.puzzleBankLoading) {
+                    loading = true
+                    // A restart of this effect cancels the wait: "loading" must not outlive it (AC-AUL-36).
+                    try { facade.awaitPuzzleBank() } finally { loading = false }
+                    ok = facade.ensureTrailPuzzle(stop, trail)
+                }
+                unavailable = !ok
             }
-            unavailable = !ok
-        }
-        mounted = true
+            mounted = true
+        } finally { working = false }
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { facade.resetCombo(); scope.launch { facade.endPuzzle() } } }
 
@@ -145,15 +152,21 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             Text(stringResource(Res.string.lesson_puzzle_locked), Modifier.testTag("lesson-puzzle-locked"), color = ChessTier.colors.support)
             return@BoardColumn
         }
-        if (loading) {
+        // #1023: until the effect has settled this stop (pack read in flight), the screen says so instead of staying blank.
+        if (loading || !mounted) {
             TitleLine()
             Text(stringResource(Res.string.lesson_puzzle_loading), Modifier.testTag("lesson-puzzle-loading"), color = ChessTier.colors.support)
             return@BoardColumn
         }
-        if (unavailable) {
+        // #1023: a run that vanished after the stop was opened (ended elsewhere) is the same dead end as an unopened pack:
+        // same message, same button. Not while this screen is moving between positions or the effect is still settling.
+        if (unavailable || (run == null && !advancing && !working)) {
             TitleLine()
             Text(stringResource(Res.string.lesson_puzzle_unavailable), Modifier.testTag("lesson-puzzle-unavailable"), color = ChessTier.colors.support)
-            DsButton(stringResource(Res.string.lesson_puzzle_retry), { retry++ }, Modifier.testTag("lesson-puzzle-retry"))
+            // Redo: the effect skips a done stop, so the retry reopens through the redo path (restart = false keeps the count and the stars).
+            // The notice stays until the position opens; it is cleared only on success, so it never blinks.
+            val onRetry = { if (redoIndex != null) scope.launch { if (facade.startLessonRedo(stop, trail, restart = false)) unavailable = false } else retry++ }
+            DsButton(stringResource(Res.string.lesson_puzzle_retry), { onRetry() }, Modifier.testTag("lesson-puzzle-retry"))
             return@BoardColumn
         }
         val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1)
@@ -268,15 +281,18 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
                 {
                     facade.cutSpeech("proxima-posicao") // próxima posição: ação da pessoa corta (#674)
                     scope.launch {
-                        facade.endPuzzle()
-                        wrong = false
-                        solvedTo = null
-                        val redo = redoIndex
-                        when {
-                            redo == null -> unavailable = !facade.startTrailPuzzle(stop, trail)
-                            redo + 1 >= total -> redoIndex = null // last position: back to the review state
-                            else -> { unavailable = !facade.startLessonRedo(stop, trail, restart = false); redoIndex = redo + 1 }
-                        }
+                        advancing = true
+                        try {
+                            facade.endPuzzle()
+                            wrong = false
+                            solvedTo = null
+                            val redo = redoIndex
+                            when {
+                                redo == null -> unavailable = !facade.startTrailPuzzle(stop, trail)
+                                redo + 1 >= total -> redoIndex = null // last position: back to the review state
+                                else -> { unavailable = !facade.startLessonRedo(stop, trail, restart = false); redoIndex = redo + 1 }
+                            }
+                        } finally { advancing = false }
                     }
                 },
                 Modifier.fillMaxWidth(),
