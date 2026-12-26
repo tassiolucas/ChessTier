@@ -15,6 +15,7 @@ import app.chesstier.chess.rotateSquare180
 import app.chesstier.engine.ChessEngine
 import app.chesstier.platform.SystemTimeSource
 import app.chesstier.platform.TimeSource
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
