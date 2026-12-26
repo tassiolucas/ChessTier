@@ -1127,13 +1127,17 @@ class TrainingFacade(
     /** True while the open puzzle is a redo of a done lesson: solving it changes nothing persistent. */
     private var practiceOnly = false
 
-    /** Drops the game in progress without recording a result; the puzzle takes the board. */
-    fun discardUnfinishedGame() {
+    /**
+     * Drops the game in progress without recording a result; the puzzle takes the board. [keepSaved] leaves the saved game on disk
+     * (AC-JOG-17.2, #1024): "Nova partida" replaces it only when the new game exists (startGame), so leaving before that keeps "Continuar partida".
+     */
+    fun discardUnfinishedGame(keepSaved: Boolean = false) {
         if (!_gameActive.value) return
         teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
         loop = null
-        sessions.clear()
+        if (keepSaved) restoreAttempted = false // the game left memory but not disk: Continuar must be able to load it again
+        else sessions.clear()
         _gameActive.value = false
     }
 
@@ -2900,8 +2904,6 @@ class TrainingFacade(
         teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
         loop = null
-        restoreAttempted = true
-        sessions.clear()
         resetAnalyses()
         gameStartFen = trailFen
         movesUci.value = emptyList()
@@ -2923,6 +2925,10 @@ class TrainingFacade(
         val opponentName = if (spec.kind == EngineKind.HUMAN_MAIA) "Maia ${spec.maiaBin}" else "Stockfish ${spec.elo}"
         currentOpponentName = opponentName
         currentOpponentId = opponentId?.takeIf { app.chesstier.journey.Roster.byId(it) != null }
+        // AC-JOG-17.2 (#1024): the saved game is replaced only now that the new one exists. Leaving while the opponent loads (or a failed start)
+        // keeps it, and restoreLastSession stays open so "Continuar partida" still finds it.
+        restoreAttempted = true
+        sessions.clear()
         currentGameFree = freeMatch != null
         _moves.value = emptyList()
         _gameActive.value = true
