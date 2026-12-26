@@ -158,6 +158,19 @@
 - **Issue/PR:** #1016
 - **Status conhecido:** corrigido no PR do #1016; falta o QA no aparelho. Causa do erro com a Maia: `stockfishNetOptions()` era avaliado antes do `takeIf` do tipo de motor. Causa da corrupção do arquivo não provada.
 
+### AC-JOG-19: o motor do adversário não sobrevive à partida nem à saída dela
+- **Pedido:** achado do QA do #1017 (2026-12-26, #1018): o processo do adversário (`lc0` ou Stockfish real) seguia vivo depois de voltar à Início e depois de a partida terminar por desistência (mais de 75 s no emulador); com a Maia muda, 25 s depois de sair o log ainda dizia "motor real falhou (não respondeu em 30s)".
+- **Critério:**
+  1. Partida terminada por qualquer motivo (mate, empate, desistência, tempo): o motor do adversário é parado e nenhum processo dele fica vivo. A análise e a revisão da partida têm motor próprio e seguem funcionando.
+  2. Saiu da partida (Voltar, outra aba, Início): o motor é parado, inclusive um motor mudo no meio da leitura. Sair não é falha do motor (nada de "motor real falhou" nem aviso de erro depois da saída) e não segura a tela.
+  3. Voltou à partida em andamento: o motor inicia de novo na mesma posição; se era a vez do adversário, ele joga uma vez só, nunca duas.
+  4. App em segundo plano e girar a tela não param nem reiniciam o motor e não perdem o lance que ele está pensando.
+  5. Partida nova logo depois de sair: só um motor vivo; o stop atrasado da partida velha não mata o motor da nova.
+- **Prova:** unit (`OpponentEngineLifecycleTest`, `OnDemandNetEngineTest`, e com thread bloqueada de verdade `OnDemandNetEngineBlockingTest`).
+- **Roteiro:** unit; QA no aparelho (Android, Maia muda, `ps` do `lc0` depois de sair e depois de desistir).
+- **Issue/PR:** #1018
+- **Status conhecido:** corrigido no PR do #1018; falta o QA no aparelho. iOS não tem motor nativo (usa `FallbackHumanEngine`, sem processo), então não tinha o defeito do processo vivo.
+
 ### AC-JOG-17: "Iniciar Jogo Livre" da Início abre a preparação de partida nova; Voltar nas abas volta à Início
 - **Pedido:** achados baixos do QA do #946 (2026-12-19, #958): com partida livre salva, "Iniciar" abria a partida em andamento (relógio correndo), e Voltar nas abas Academia e Jogo livre abertas pelo botão da Início saía do app em vez de voltar à Início.
 - **Critério:**
