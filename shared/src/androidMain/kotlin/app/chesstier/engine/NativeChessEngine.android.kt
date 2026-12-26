@@ -236,7 +236,7 @@ internal class EnginePack(
     fun stockfishNetOptions(): List<String> {
         if (!isLeanStockfish(context)) return emptyList()
         return STOCKFISH_NET_KEYS.zip(STOCKFISH_NET_OPTIONS).map { (key, option) ->
-            val file = Lc0Runtime.nets.cachedPath(key) ?: error("A rede $key ainda não foi baixada.")
+            val file = Lc0Runtime.nets.cachedPath(key) ?: throw EngineNetMissingException("A rede $key ainda não foi baixada.")
             "setoption name $option value $file"
         }
     }

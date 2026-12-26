@@ -23,6 +23,9 @@ fun netKeysFor(settings: EngineSettings): List<String> = when (settings.kind) {
     EngineKind.STOCKFISH -> STOCKFISH_NET_KEYS
 }
 
+/** A rede que o motor precisa não está no disco (ainda não baixada ou recém-descartada por estar corrompida): esperado, a fila baixa de novo. */
+class EngineNetMissingException(message: String) : IllegalStateException(message)
+
 sealed interface NetResult {
     data object Ready : NetResult
     data object WaitingForWifi : NetResult

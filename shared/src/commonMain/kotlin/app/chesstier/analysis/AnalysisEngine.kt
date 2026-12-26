@@ -7,6 +7,9 @@ package app.chesstier.analysis
 interface AnalysisEngine {
     val name: String
     suspend fun stop() {}
+
+    /** Fila ou partida nova (takeback, nova partida): zera o limite de reinícios de um motor que travou. */
+    fun newRound() {}
     /** Analisa [fen] com [multiPv] linhas por cerca de [movetimeMs]. */
     suspend fun analyse(fen: String, multiPv: Int = 3, movetimeMs: Long = 250): PositionAnalysis
 }
