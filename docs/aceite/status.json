@@ -543,7 +543,7 @@
     "issue": "#958",
     "roteiro": "unit e desktop",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-21: StartFreePlayFromHomeTest e FreeSetupContinueTest; falta o QA no aparelho."
+    "ultima_evidencia": "2026-12-26: SavedGameSurvivesInterruptedStartTest (critério 5, #1024); 2026-12-21: StartFreePlayFromHomeTest e FreeSetupContinueTest; falta o QA no aparelho."
   },
   "AC-JOG-16": {
     "issue": "#945",

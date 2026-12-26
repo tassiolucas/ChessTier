@@ -481,7 +481,7 @@ fun ChessTierApp(
                                     onPickBoard = { stack = stack.push(Destination.BoardPicker) },
                                     onContinue = if (resumableFree) ({ freeTab = freeTab.resume() }) else null,
                                     onStart = {
-                                        facade.discardUnfinishedGame() // AC-JOG-17: "Nova partida" troca a que estava salva ou em curso
+                                        facade.discardUnfinishedGame(keepSaved = true) // AC-JOG-17: "Nova partida" troca a em curso; a salva só sai quando a nova existe (#1024)
                                         facade.beginFreeMatch(it)
                                         freeTab = freeTab.start()
                                     },

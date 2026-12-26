@@ -166,10 +166,11 @@
   2. Com partida salva ou em curso, a preparação mostra "Continuar partida" (volta a ela) e o botão de começar vira "Nova partida" (troca a salva pela nova). Sem partida salva, só "Começar a partida".
   3. A aba "Jogo livre" da barra inferior continua retomando a partida em andamento (AC-JOG-06, AC-JOG-07).
   4. Voltar do sistema numa aba que não é a Início (Academia, Jogo livre, Colecionáveis…) leva à Início; na Início, sai do app.
-- **Prova:** unit (`StartFreePlayFromHomeTest`) e tela (`FreeSetupContinueTest`).
+  5. (#1024) "Nova partida" + "Jogar" só troca a partida salva quando a partida nova passa a existir (motor aberto). Sair antes disso (QA: cerca de 0,3 s depois de "Jogar") deixa a salva intacta: "Continuar partida" continua na preparação e abre a partida salva. Nunca volta sozinha à partida anterior (AC-JOG-19.9). Desistir e fim de partida seguem salvando o resultado; abrir lição ou desafio segue trocando a salva (só "Nova partida" muda de regra).
+- **Prova:** unit (`StartFreePlayFromHomeTest`, `SavedGameSurvivesInterruptedStartTest`) e tela (`FreeSetupContinueTest`).
 - **Roteiro:** unit e desktop; QA no aparelho (Android e iOS).
-- **Issue/PR:** #958
-- **Status conhecido:** corrigido no PR do #958; falta o QA no aparelho.
+- **Issue/PR:** #958, #1024
+- **Status conhecido:** corrigido no PR do #958; critério 5 corrigido no PR do #1024; falta o QA no aparelho.
 
 ### AC-JOG-16: a revanche do Jogo livre continua Jogo livre
 - **Pedido:** achado do QA do #941 (2026-12-19, #945): na tela de fim do Jogo livre sem tutor, "Brancas"/"Pretas" abriam a partida da história com a Sarah (ANDAR 1, "Primeira partida", relógio 10:00), contra o AC-JOG-12.
