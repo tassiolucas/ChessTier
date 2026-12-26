@@ -56,6 +56,8 @@ class NetBackedAnalysisEngine(
 
     override suspend fun stop() = delegate.stop()
 
+    override fun newRound() = delegate.newRound()
+
     override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
         val needed = keys()
         if (!nets.allCached(needed)) {

@@ -534,10 +534,10 @@
     "ultima_evidencia": "lance do motor após o fim por tempo reabria a partida; corrigido em GameLoop.engineReply; falta o Tássio ver no aparelho."
   },
   "AC-JOG-18": {
-    "issue": "#1016",
+    "issue": "#1016, #1020",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-26: OnDemandNetEngineTest (28 testes novos); falta o QA no aparelho."
+    "ultima_evidencia": "2026-12-26: OnDemandNetEngineTest (28 testes novos) e GuardedAnalystTest (critério 9, #1020); falta o QA no aparelho."
   },
   "AC-JOG-17": {
     "issue": "#958",

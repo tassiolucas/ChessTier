@@ -39,6 +39,7 @@ class AnalysisQueue(
     /** Descarta análises pendentes (posição mudou por takeback ou nova partida). */
     fun invalidate() {
         generation++
+        engine.newRound()
     }
 
     /** Para o motor (processo nativo); a próxima análise o inicia de novo. */
@@ -95,6 +96,9 @@ class AnalysisQueue(
             throw e
         } catch (e: AnalysisUnavailableException) {
             logInfo("Análise indisponível (${e.reason}): rede do motor a caminho", "ChessTier/Engine")
+            null
+        } catch (e: AnalystGaveUpException) {
+            logInfo("Análise pulada: ${e.message}", "ChessTier/Engine")
             null
         } catch (e: Exception) {
             logError("O motor de análise falhou", e)
