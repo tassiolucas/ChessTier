@@ -15,6 +15,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.layout
@@ -102,7 +104,7 @@ fun SpeechBubble(
             drawLine(colors.bubble, Offset(edge, y - half + line), Offset(edge, y + half - line), strokeWidth = line * 1.5f)
         }
         Box(
-            Modifier.fillMaxWidth().background(colors.bubble).hairline(colors.ink)
+            Modifier.fillMaxWidth().testTag("speech-bubble").background(colors.bubble).hairline(colors.ink)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTap)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
@@ -169,16 +171,29 @@ fun TypingSpeechBubble(
     cue: SpeechCue? = null,
     /** Accessibility: the whole page at once, no typing and no sync with the voice. */
     showAllAtOnce: Boolean = false,
+    /** True while something covers the bubble (a dialog): nothing is typed or revealed by the voice until it goes away. */
+    paused: Boolean = false,
+    /** AC-PAR-12: page read, kept by the caller above a layout that may rebuild the bubble elsewhere. Null: the bubble keeps it. */
+    page: Int? = null,
+    onPageChange: ((Int) -> Unit)? = null,
 ) {
     val parsed = remember(pages) { pages.map(::parseTermMarks) }
-    var state by remember(pages) { mutableStateOf(TypewriterState(parsed.map { it.plain }).let { if (showAllAtOnce) it.tap() else it }) }
+    // AC-PAR-12: the page being read survives a recreation (rotation, font change); it comes back whole, not typed again.
+    var ownPage by rememberSaveable(pages) { mutableStateOf(0) }
+    val savedPage = page ?: ownPage
+    var state by remember(pages) {
+        val plain = parsed.map { it.plain }
+        val page = savedPage.coerceIn(plain.indices)
+        mutableStateOf(TypewriterState(plain, page, if (page > 0) plain[page].length else 0).let { if (showAllAtOnce) it.tap() else it })
+    }
+    SideEffect { if (onPageChange != null) onPageChange(state.page) else ownPage = state.page }
     // The sync follows the audio only if the cue is this page's line and has timings; otherwise normal typing.
-    val synced = cue?.takeIf { !showAllAtOnce && it.alignment != null && cleanForSpeech(pages[state.page]) == it.text }
+    val synced = cue?.takeIf { !paused && !showAllAtOnce && it.alignment != null && cleanForSpeech(pages[state.page]) == it.text }
     LaunchedEffect(showAllAtOnce) { if (showAllAtOnce) state = state.tap() }
     // The frame loops stop when the page is complete (and start again on the next page): a loop that never ends keeps the UI busy.
     val pageDone = state.isPageComplete
-    LaunchedEffect(pages, charsPerSecond, synced == null, state.page, pageDone) {
-        if (synced != null || showAllAtOnce || pageDone) return@LaunchedEffect
+    LaunchedEffect(pages, charsPerSecond, synced == null, state.page, pageDone, paused) {
+        if (synced != null || showAllAtOnce || pageDone || paused) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameMillis { now ->

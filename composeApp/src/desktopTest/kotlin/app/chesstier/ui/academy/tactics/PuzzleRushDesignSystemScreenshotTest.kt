@@ -157,6 +157,20 @@ class PuzzleRushDesignSystemScreenshotTest {
         assertEquals(0, onAllNodesWithText("Sem recorde ainda").fetchSemanticsNodes().size, "the Inicio row has no record line of its own")
     }
 
+    @Test fun `AC-TRE-37 the Inicio run row shows the saved record and nothing without one`() = runScreenTest {
+        val state = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 300), JourneyProgress(), null, LessonProgress(), lessonsEntered = true)
+        val best = androidx.compose.runtime.mutableStateOf(25)
+        setContent {
+            ChessTierTheme(night = false) {
+                AppPaper { HomeHubContent(state, HomeHubActions({}, {}, {}, {}), rushEntry = true, rushBest = best.value) }
+            }
+        }
+        onNodeWithText("Recorde: 25 · 3 minutos, 3 vidas").performScrollTo().assertExists()
+        best.value = 0
+        waitForIdle()
+        onNodeWithText("3 minutos, 3 vidas, puzzles cada vez mais difíceis.").assertExists()
+    }
+
     @Test fun `AC-LAY-19 the scope files use only the design system - no own card, fixed colour, glyph icon, round corner or private clock`() {
         val root = File("src/commonMain/kotlin/app/chesstier/ui")
         assertFalse(File(root, "home/RushCard.kt").exists(), "RushCard has its own look: the Inicio uses LinkRow")

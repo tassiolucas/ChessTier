@@ -55,6 +55,7 @@ import app.chesstier.ui.match.matchPortrait
 import org.jetbrains.compose.resources.painterResource
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_rush_card_body
+import app.chesstier.resources.academy_rush_card_record
 import app.chesstier.resources.academy_rush_title
 import app.chesstier.resources.home_badges_count
 import app.chesstier.resources.home_badges_title
@@ -196,12 +197,14 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
         }
     }
     // AC-PAR-06: the history row carries the numbers of every finished game, not only the last one.
+    // AC-TRE-37: the record is read when Início enters the composition, so it is fresh after a run.
+    val rushBest = remember { facade.rushRecord.best }
     val history = remember(games) { MatchHistory.statsOf(games.mapNotNull(MatchHistory::entryOf)) }
-    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel, history = history, rushEntry = true)
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel, history = history, rushEntry = true, rushBest = rushBest)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null, history: MatchStats? = null, rushEntry: Boolean = false) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null, history: MatchStats? = null, rushEntry: Boolean = false, rushBest: Int = 0) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -218,7 +221,7 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         BadgesStrip(state)
         PlayButtons(state, actions)
         val played = history?.takeIf { it.total > 0 }
-        if (state.showTraining || state.showReview || rushEntry || played != null) LinkList(state, actions, rushEntry, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis, played)
+        if (state.showTraining || state.showReview || rushEntry || played != null) LinkList(state, actions, rushEntry, rushBest, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis, played)
     }
 }
 
@@ -364,7 +367,7 @@ private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot
 }
 
 @Composable
-private fun LinkList(state: HomeUiState, actions: HomeHubActions, rushEntry: Boolean, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit, history: MatchStats?) {
+private fun LinkList(state: HomeUiState, actions: HomeHubActions, rushEntry: Boolean, rushBest: Int, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit, history: MatchStats?) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
@@ -372,7 +375,7 @@ private fun LinkList(state: HomeUiState, actions: HomeHubActions, rushEntry: Boo
             LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
         }
         // AC-TRE-33: a Corrida de puzzles tem entrada na Início, na mesma linha dos outros atalhos.
-        if (rushEntry) LinkRow(stringResource(Res.string.academy_rush_title), stringResource(Res.string.academy_rush_card_body), actions.onRush, Modifier.testTag(RUSH_ROW_TAG))
+        if (rushEntry) LinkRow(stringResource(Res.string.academy_rush_title), if (rushBest > 0) stringResource(Res.string.academy_rush_card_record, rushBest) else stringResource(Res.string.academy_rush_card_body), actions.onRush, Modifier.testTag(RUSH_ROW_TAG))
         state.lastGame?.let { last ->
             // Penpot 5d: one "Revisar partidas" row. Once a game is finished it opens the list of games (AC-PAR-06, AC-LAY-01); before that, the review of the last one.
             if (history != null) Box(Modifier.testTag("home-history")) { LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onHistory) }

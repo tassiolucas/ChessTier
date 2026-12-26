@@ -72,6 +72,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 const val RUSH_TIME_TAG = "rush-time"
@@ -312,7 +313,7 @@ private fun RushOver(result: RushResult, onBack: () -> Unit, onAgain: () -> Unit
             Overline(stringResource(Res.string.academy_rush_points))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(result.score.toString(), Modifier.testTag(RUSH_FINAL_TAG), style = ChessTier.type.characterName.copy(color = ChessTier.colors.ink, fontSize = 52.sp, lineHeight = 56.sp))
-                Text(stringResource(Res.string.academy_rush_solved, result.solved), Modifier.weight(1f).padding(start = 12.dp), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 15.sp), textAlign = TextAlign.End)
+                Text(pluralStringResource(Res.plurals.academy_rush_solved, result.solved, result.solved), Modifier.weight(1f).padding(start = 12.dp), style = ChessTier.type.action.copy(color = ChessTier.colors.ink, fontSize = 15.sp), textAlign = TextAlign.End)
             }
         }
         HardCard(Modifier.fillMaxWidth(), shadow = 4.dp) {

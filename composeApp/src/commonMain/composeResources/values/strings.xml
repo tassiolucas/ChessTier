@@ -1213,7 +1213,11 @@
     <string name="academy_rush_over_time">Acabou o tempo</string>
     <string name="academy_rush_over_lives">Acabaram as vidas</string>
     <string name="academy_rush_over_empty">Você resolveu todos os puzzles da faixa</string>
-    <string name="academy_rush_solved">%1$d puzzles resolvidos</string>
+    <plurals name="academy_rush_solved">
+        <item quantity="one">%1$d puzzle resolvido</item>
+        <item quantity="other">%1$d puzzles resolvidos</item>
+    </plurals>
+    <string name="academy_rush_card_record">Recorde: %1$d · 3 minutos, 3 vidas</string>
     <string name="academy_rush_header">Táticas · Corrida</string>
     <string name="academy_rush_how">Como funciona</string>
     <string name="academy_rush_cell_minutes">Minutos</string>
