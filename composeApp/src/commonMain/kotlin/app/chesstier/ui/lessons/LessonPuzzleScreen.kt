@@ -98,8 +98,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             // Cold open: the bank may still be loading; "no puzzle" only counts once the load has really ended.
             if (!ok && !locked && facade.puzzleBankLoading) {
                 loading = true
-                facade.awaitPuzzleBank()
-                loading = false
+                // A restart of this effect cancels the wait: "loading" must not outlive it (AC-AUL-36).
+                try { facade.awaitPuzzleBank() } finally { loading = false }
                 ok = facade.ensureTrailPuzzle(stop, trail)
             }
             unavailable = !ok

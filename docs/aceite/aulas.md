@@ -333,6 +333,7 @@
   - Parada liberada cujo pacote de posições não carregou (leitura falhou, primeira abertura) mostra "Não há quebra-cabeças disponíveis agora…" **com o botão "Tentar de novo"**; ao tocar, a posição abre assim que o pacote carrega. Pacote ausente não fica guardado: a nova tentativa lê de novo.
   - Parada liberada com pacote ok abre a posição como antes.
   - Abertura a frio com o banco de puzzles ainda carregando em segundo plano (sem pacote da lição): a tela mostra "Carregando os quebra-cabeças…", nunca "Não há quebra-cabeças disponíveis"; ao terminar o carregamento a posição abre sozinha. A mensagem de vazio (com "Tentar de novo") só aparece depois que o carregamento terminou de verdade. (Pista do QA do #754.)
+  - "Carregando os quebra-cabeças…" nunca fica preso: se o progresso muda enquanto a tela espera o banco (a espera é cancelada e recomeçada), o estado de carregando sai junto com a espera e, ao fim da carga, a posição abre (`loadingStateIsNotStuckWhenTheEffectRestartsDuringTheBankLoad`).
 - **Prova:** unit (`TrailPuzzleLockedTest`, `LessonPuzzleUnavailableTest`).
 - **Roteiro:** unit
 - **Issue/PR:** #704
