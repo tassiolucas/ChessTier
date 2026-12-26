@@ -67,4 +67,4 @@ class EngineNets(
 
 /** UCI lines that point Stockfish to its nets; other engines get none and [options] is not even asked (it needs the Stockfish nets). */
 fun netOptionsFor(kind: EngineKind, options: () -> List<String>): List<String> =
-    options().takeIf { kind == EngineKind.STOCKFISH }.orEmpty() // red stub: same eager shape as the Android bug
+    if (kind == EngineKind.STOCKFISH) options() else emptyList()

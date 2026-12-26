@@ -27,6 +27,9 @@ class OnDemandNetEngine(
     private var active: ChessEngine = light
     private var download: Job? = null
 
+    /** The real engine failed in this game: not retried on every move, only after a new [start] or a download that ends later. */
+    private var realFailed = false
+
     override fun setStatusListener(listener: (String) -> Unit) {
         status = listener
         real.setStatusListener(listener)
@@ -35,6 +38,7 @@ class OnDemandNetEngine(
 
     override suspend fun start(settings: EngineSettings) {
         this.settings = settings
+        realFailed = false
         val keys = keysFor(settings)
         if (nets.allCached(keys)) {
             log("rede em cache ${keys.joinToString()}")
@@ -51,7 +55,7 @@ class OnDemandNetEngine(
     override suspend fun stop() {
         download?.cancel()
         light.stop()
-        if (active === real) real.stop()
+        real.stop() // also when it failed halfway: a half-started process must not stay alive
     }
 
     override suspend fun bestMove(game: ChessGame): Move = withFallback { it.bestMove(game) }
@@ -68,14 +72,14 @@ class OnDemandNetEngine(
             throw e
         } catch (e: Exception) {
             log("motor real falhou (${e.message}): jogando com o motor básico")
-            active = light
+            markRealFailed()
             call(light)
         }
     }
 
     /** The real engine as soon as the nets are there, even if the download finished in the middle of the game. */
     private suspend fun current(): ChessEngine {
-        if (active !== real && nets.allCached(keysFor(settings))) switchToReal()
+        if (active !== real && !realFailed && nets.allCached(keysFor(settings))) switchToReal()
         return active
     }
 
@@ -88,8 +92,14 @@ class OnDemandNetEngine(
         throw e
     } catch (e: Exception) {
         log("motor real não iniciou (${e.message}): jogando com o motor básico")
-        active = light
+        markRealFailed()
         false
+    }
+
+    private suspend fun markRealFailed() {
+        active = light
+        realFailed = true
+        try { real.stop() } catch (e: CancellationException) { throw e } catch (_: Exception) { }
     }
 
     /** A failed download (corrupt file, dropped link) is retried up to [MAX_DOWNLOAD_ATTEMPTS] times with a growing wait. */
@@ -97,7 +107,7 @@ class OnDemandNetEngine(
         val names = keys.joinToString()
         for (attempt in 1..MAX_DOWNLOAD_ATTEMPTS) {
             when (val r = nets.ensure(keys)) {
-                NetResult.Ready -> { log("rede pronta $names"); status(READY); return }
+                NetResult.Ready -> { log("rede pronta $names"); realFailed = false; status(READY); return }
                 NetResult.WaitingForWifi -> { log("rede aguardando wifi $names (Opções: Wi-Fi e dados móveis)"); status(WAITING_WIFI); return }
                 is NetResult.Failed -> {
                     log("rede falhou $names: ${r.reason}")

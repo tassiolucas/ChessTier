@@ -148,10 +148,12 @@
   1. Sem a rede (ausente, corrompida ou motor real que não sobe), o adversário joga com o motor básico; nenhum lance do jogador fica sem resposta nem vira "engine_error" por causa da rede.
   2. Arquivo com sha256 errado nunca é aceito: é descartado e o download é tentado de novo na mesma partida, no máximo 4 vezes, com espera crescente (2 s, 4 s, 8 s). Esgotadas, segue com o motor básico ("Sem rede: jogando com o motor básico.") e a próxima partida tenta de novo.
   3. Um arquivo parcial sobrando de outra versão não trava a rede para sempre.
-- **Prova:** unit (`OnDemandNetEngineTest`: `realEngineThatCannotStartWithCachedNetFallsBackToLight`, `corruptDownloadIsDiscardedAndRetriedInTheSameGame`, `staleHalfFileFromAnotherVersionDoesNotBlockTheNetForever`, `alwaysCorruptDownloadStopsAfterTheLimitAndNeverCachesTheFile`).
+  4. A Maia joga com a própria rede mesmo sem as redes do Stockfish no aparelho: abrir a Maia nunca pede as opções de rede do Stockfish.
+  5. Motor real que falhou ao iniciar ou jogar é parado (sem processo vivo) e não é reiniciado a cada lance na mesma partida; tenta de novo só num novo início de partida ou quando um download termina depois da falha.
+- **Prova:** unit (`OnDemandNetEngineTest`: `realEngineThatCannotStartWithCachedNetFallsBackToLight`, `corruptDownloadIsDiscardedAndRetriedInTheSameGame`, `staleHalfFileFromAnotherVersionDoesNotBlockTheNetForever`, `alwaysCorruptDownloadStopsAfterTheLimitAndNeverCachesTheFile`, `maiaNeverAsksForTheStockfishNetOptions`, `realEngineThatFailedIsNotRestartedOnEveryMove`, `realEngineIsRetriedWhenADownloadEndsAfterItFailed`, `realEngineThatFailedToStartIsStopped`, `realEngineThatFailedMidGameIsStoppedAndStopStopsItToo`).
 - **Roteiro:** unit; QA no aparelho (Android, rede corrompida ou sem rede).
 - **Issue/PR:** #1016
-- **Status conhecido:** corrigido no PR do #1016; falta o QA no aparelho. Causa da corrupção do arquivo não provada.
+- **Status conhecido:** corrigido no PR do #1016; falta o QA no aparelho. Causa do erro com a Maia: `stockfishNetOptions()` era avaliado antes do `takeIf` do tipo de motor. Causa da corrupção do arquivo não provada.
 
 ### AC-JOG-17: "Iniciar Jogo Livre" da Início abre a preparação de partida nova; Voltar nas abas volta à Início
 - **Pedido:** achados baixos do QA do #946 (2026-12-19, #958): com partida livre salva, "Iniciar" abria a partida em andamento (relógio correndo), e Voltar nas abas Academia e Jogo livre abertas pelo botão da Início saía do app em vez de voltar à Início.

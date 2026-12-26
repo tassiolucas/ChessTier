@@ -90,7 +90,7 @@ internal class ProcessChessEngine : ChessEngine {
         reader = BufferedReader(InputStreamReader(proc.inputStream))
         send("uci")
         waitFor("uciok")
-        pack.stockfishNetOptions().takeIf { settings.kind == EngineKind.STOCKFISH }?.forEach(::send)
+        netOptionsFor(settings.kind, pack::stockfishNetOptions).forEach(::send)
         applyOptions(settings)
         send("isready")
         waitFor("readyok")
