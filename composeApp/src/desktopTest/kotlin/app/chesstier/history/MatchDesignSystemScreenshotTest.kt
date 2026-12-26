@@ -115,8 +115,8 @@ class MatchDesignSystemScreenshotTest {
             assertTrue(plate.top < 48f, "${vp.slug}: plate on the header line")
             // No result square with a letter, no coloured bar.
             listOf("V", "E", "D").forEach { assertEquals(0, onAllNodesWithText(it).fetchSemanticsNodes().size, "${vp.slug}: square $it") }
-            // The row speaks the result: "Vitória · 4 lances · de brancas".
-            assertTrue(onAllNodesWithText("Vitória · 4 lances · de brancas").fetchSemanticsNodes().isNotEmpty(), "${vp.slug}: row line")
+            // The row speaks the result: "Vitória · 7 lances · de brancas".
+            assertTrue(onAllNodesWithText("Vitória · 7 lances · de brancas").fetchSemanticsNodes().isNotEmpty(), "${vp.slug}: row line")
         }
     }
 
@@ -149,7 +149,7 @@ class MatchDesignSystemScreenshotTest {
         every("partida-lance-a-lance-final", { MatchReplayContent(checkNotNull(MatchHistory.entryOf(record)), MatchReplay.of(record), review, {}, {}) }) { vp ->
             onNodeWithText("PARTIDA").assertExists()
             onNodeWithText("Lição 13 · Raffi").assertExists()
-            onNodeWithText("Vitória · 4 lances · de brancas").assertExists()
+            onNodeWithText("Vitória · 7 lances · de brancas").assertExists()
             assertNotNull(onNodeWithTag("replay-board").fetchSemanticsNode(), vp.slug)
             listOf("V", "E", "D").forEach { assertEquals(0, onAllNodesWithText(it).fetchSemanticsNodes().size, "${vp.slug}: square $it") }
             onNodeWithTag("replay-review").assertExists()
@@ -178,7 +178,7 @@ class MatchDesignSystemScreenshotTest {
         val home = HomeUiState.from(PlayerProfile(name = "Tássio", estimatedRating = 312), JourneyProgress(), record, LessonProgress(completed = 4, firstSteps = true))
         every("inicio-com-partidas", { HomeHubContent(home, HomeHubActions({}, {}, {}, {}), history = history().stats) }) {
             onNodeWithText("Revisar partidas").assertExists()
-            onNodeWithText("Última: vitória contra Raffi · 4 lances").assertExists()
+            onNodeWithText("Última: vitória contra Raffi · 7 lances").assertExists()
         }
     }
 

@@ -1546,5 +1546,59 @@
     "roteiro": "unit e desktop-print",
     "status": "pendente",
     "ultima_evidencia": "em PR: TutoresCanceladosTest (vermelho sem a correção, verde com ela)."
+  },
+  "AC-TRE-36": {
+    "issue": "#1004",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: PuzzleRushScreenshotTest.AC-TRE-36 vermelho sem a correção, verde com ela."
+  },
+  "AC-TRE-37": {
+    "issue": "#1004",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: PuzzleRushDesignSystemScreenshotTest.AC-TRE-37 vermelho sem a correção, verde com ela."
+  },
+  "AC-PAR-11": {
+    "issue": "#1008",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: ChallengeNoticeFlowScreenshotTest.AC-PAR-11 vermelho sem a correção, verde com ela; falta o aparelho."
+  },
+  "AC-PAR-12": {
+    "issue": "#1008",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: ChallengeNoticeFlowScreenshotTest.AC-PAR-12 vermelho sem a correção, verde com ela."
+  },
+  "AC-PAR-13": {
+    "issue": "#1008",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: ChallengeNoticeFlowScreenshotTest.AC-PAR-13 verde também sem mudança de código: sem defeito no app."
+  },
+  "AC-PAR-14": {
+    "issue": "#1010",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: ChallengeNoticeFlowScreenshotTest.AC-PAR-14 vermelho sem a correção, verde com ela."
+  },
+  "AC-PAR-15": {
+    "issue": "#1010",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: MatchHistoryScreenTest.acPar15*, MatchHistoryTest e HomeUiStateTest; vermelho sem a correção, verde com ela."
+  },
+  "AC-LAY-21": {
+    "issue": "#1008",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: ChallengeNoticeFlowScreenshotTest.AC-LAY-21 vermelho sem a correção, verde com ela."
+  },
+  "AC-TUT-15": {
+    "issue": "#1010",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: RemovedCoachSaveMigrationTest vermelho sem a correção, verde com ela."
   }
 }
