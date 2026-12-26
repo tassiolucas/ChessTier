@@ -77,6 +77,7 @@ class OnDemandNetEngine(
 
     companion object {
         const val ENGINE_LOG_TAG = "ChessTier/Engine"
+        const val MAX_DOWNLOAD_ATTEMPTS = 4
         const val DOWNLOADING = "Baixando a rede do nível… você já pode jogar."
         const val READY = "Rede pronta."
         const val WAITING_WIFI = "Sem Wi-Fi: jogando com o motor básico. Para baixar a rede do nível em dados móveis, mude em Opções."

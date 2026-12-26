@@ -1,6 +1,8 @@
 package app.chesstier.engine
 
 import app.chesstier.assets.AssetManifest
+import app.chesstier.assets.AssetSink
+import app.chesstier.assets.AssetSource
 import app.chesstier.assets.FakeDisk
 import app.chesstier.assets.FakeSource
 import app.chesstier.chess.ChessGame
@@ -139,5 +141,75 @@ class OnDemandNetEngineTest {
         val game = ChessGame.fromFen("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1")
         assertEquals("d1d5", LightEngine().bestMove(game).uci())
         assertFalse(LightEngine().bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)).uci().isEmpty())
+    }
+
+    // AC-JOG-18: com a rede ausente ou corrompida o adversário sempre responde; o download ruim é descartado e refeito, com limite.
+    private class FailingStartEngine : ChessEngine {
+        var moves = 0
+        override suspend fun start(settings: EngineSettings) { error("A rede maia/1500 ainda não foi baixada.") }
+        override suspend fun stop() {}
+        override suspend fun bestMove(game: ChessGame): Move { moves++; error("sem processo") }
+        override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+    }
+
+    /** Serves a corrupt body (right size, wrong bytes) for the first [bad] fetches, then the good one. */
+    private class FlakySource(private val bad: Int, private val json: String = manifest()) : AssetSource {
+        var fetches = 0
+        override suspend fun manifest(): String? = json
+        override suspend fun fetch(url: String, from: Long, sink: AssetSink): Boolean {
+            fetches++
+            sink.begin(resumed = false)
+            sink.write(if (fetches <= bad) "9999999999".encodeToByteArray() else "0123456789".encodeToByteArray())
+            return true
+        }
+    }
+
+    @Test fun realEngineThatCannotStartWithCachedNetFallsBackToLight() = runTest {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = "0123456789".encodeToByteArray() }
+        val real = FailingStartEngine(); val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null), disk), this)
+        engine.start(MAIA_1500)
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves)
+        assertEquals(0, real.moves)
+    }
+
+    @Test fun corruptDownloadIsDiscardedAndRetriedInTheSameGame() = runTest {
+        val real = RecordingEngine("real"); val light = RecordingEngine("light")
+        val source = FlakySource(bad = 2)
+        val n = EngineNets(source, FakeDisk(), { false }, { true })
+        val engine = OnDemandNetEngine(real, light, n, this)
+        engine.start(MAIA_1500)
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves)
+        advanceUntilIdle()
+        assertEquals(3, source.fetches)
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, real.moves)
+    }
+
+    @Test fun staleHalfFileFromAnotherVersionDoesNotBlockTheNetForever() = runTest {
+        val disk = FakeDisk().also { it.parts[MAIA_PATH] = "xxxx".encodeToByteArray() } // resume would give xxxx456789: wrong sha
+        val n = nets(FakeSource(manifest = manifest()), disk)
+        val engine = OnDemandNetEngine(RecordingEngine("real"), RecordingEngine("light"), n, this)
+        engine.start(MAIA_1500)
+        advanceUntilIdle()
+        assertNotNull(n.cachedPath("maia/1500"))
+    }
+
+    @Test fun alwaysCorruptDownloadStopsAfterTheLimitAndNeverCachesTheFile() = runTest {
+        val source = FlakySource(bad = Int.MAX_VALUE)
+        val n = EngineNets(source, FakeDisk(), { false }, { true })
+        val messages = mutableListOf<String>()
+        val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(RecordingEngine("real"), light, n, this)
+        engine.setStatusListener { messages += it }
+        engine.start(MAIA_1500)
+        advanceUntilIdle()
+        assertEquals(OnDemandNetEngine.MAX_DOWNLOAD_ATTEMPTS, source.fetches)
+        assertNull(n.cachedPath("maia/1500"))
+        assertEquals(OnDemandNetEngine.OFFLINE, messages.last())
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves)
     }
 }
