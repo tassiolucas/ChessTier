@@ -91,6 +91,8 @@ fun TrainingRoute(
     track: String, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?,
     /** The student played a wrong move: the position and the line's move (UCI), for the mistake log (#569). */
     onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
+    /** A variant or trap of the pack to train instead of its main line (#467); trained whole, with no chapters, stars or review of the ficha. */
+    lineId: String? = null,
 ) {
     var round by rememberSaveable { mutableStateOf(0) }
     var pack by remember(round) { mutableStateOf<TrainingPack?>(null) }
@@ -109,24 +111,30 @@ fun TrainingRoute(
         loaded != null -> {
             // A configuration change (font scale, theme, language, density) recreates the screen: the flow is saved as its action log and replayed (#609).
             val learning = LocalAcademyLearning.current ?: remember { AcademyLearning.local() }
-            val total = remember(loaded) { TrainingSession.of(loaded)?.moveCount }
+            val line = remember(loaded, lineId) { lineId?.takeIf { id -> loaded.lines.drop(1).any { it.id == id } } }
+            val total = remember(loaded, line) { TrainingSession.of(loaded, line)?.moveCount }
             // Openings are split into chapters of 4 to 6 moves (AC-ACA-23); a line that fits in one trains as a whole.
-            val chapters = remember(loaded, total) { if (loaded.phase == PackPhase.OPENING && total != null) Chapters.of(total).takeIf { it.size > 1 }.orEmpty() else emptyList() }
+            val chapters = remember(loaded, total, line) { if (line == null && loaded.phase == PackPhase.OPENING && total != null) Chapters.of(total).takeIf { it.size > 1 }.orEmpty() else emptyList() }
             var chapterNumber by rememberSaveable(loaded) { mutableStateOf(1) }
             val chapter = chapters.firstOrNull { it.number == chapterNumber }
-            val playable = remember(loaded, chapter) { TrainingSession.of(loaded, chapter = chapter) != null }
+            val playable = remember(loaded, chapter, line) { TrainingSession.of(loaded, line, chapter = chapter) != null }
             if (!playable) Box(Modifier.fillMaxSize().padding(24.dp)) {
                 Text(stringResource(Res.string.academy_training_not_found), style = ChessTier.type.speech.copy(color = ChessTier.colors.support))
             } else {
                 val onQuiz = { right: Boolean -> if (right) learning.onPlanQuizRight() }
-                val flow = rememberSaveable(loaded, chapter, saver = trainingFlowSaver(loaded, chapter, onQuiz, onMistake)) { checkNotNull(newFlow(loaded, onMistake, chapter, onQuiz)) }
+                val flow = rememberSaveable(loaded, chapter, line, saver = trainingFlowSaver(loaded, chapter, onQuiz, line, onMistake)) { checkNotNull(newFlow(loaded, onMistake, chapter, onQuiz, line)) }
                 val book by learning.chapters.book.collectAsState()
                 val rows = chapters.map { ChapterRow(it.number, it.from, it.count, book.of(subject.id, it.number)) }
+                // A variant says which one it is in the heading (its moves share the first ones with the main line, so the subtitle stays).
+                val shown = loaded.lines.firstOrNull { it.id == line }?.let { l ->
+                    TrainingSubject(subject.id, "${subject.title ?: loaded.title}: ${l.name}", subject.subtitle, subject.levels, subject.groupLabel)
+                } ?: subject
                 TrainingContent(
-                    flow, subject, reviews, onBack, onFinished, onTrainAgain = { round++ },
+                    flow, shown, reviews, onBack, onFinished, onTrainAgain = { round++ },
                     chapters = rows, chapter = chapter?.number ?: 1, medal = if (rows.isEmpty()) null else ChapterMastery.of(rows.map { it.stars }),
                     onPickChapter = { chapterNumber = it },
                     onChapterFinished = { stars -> chapter?.let { learning.onChapterFinished(subject.id, it.number, stars) } },
+                    recordReview = line == null,
                 )
             }
         }
@@ -138,19 +146,21 @@ private val EloChangeSaver: Saver<EloChange?, Any> = Saver(
     restore = { v -> (v as? List<*>)?.let { EloChange(it[0] as Int, it[1] as Int, it[2] as Boolean) } },
 )
 
-private fun newFlow(pack: TrainingPack, onMistake: (fen: String, expectedUci: String) -> Unit, chapter: Chapter? = null, onQuiz: (Boolean) -> Unit = {}): TrainingFlow? =
-    TrainingSession.of(pack, chapter = chapter)?.let { TrainingFlow(pack, it, onMistake, onQuiz) }
+private fun newFlow(pack: TrainingPack, onMistake: (fen: String, expectedUci: String) -> Unit, chapter: Chapter? = null, onQuiz: (Boolean) -> Unit = {}, lineId: String? = null): TrainingFlow? =
+    TrainingSession.of(pack, lineId, chapter = chapter)?.let { TrainingFlow(pack, it, onMistake, onQuiz) }
 
 /** Saves a [TrainingFlow] as its action log ([TrainingFlow.saved]) and rebuilds it by replaying it on a fresh flow of [pack]. */
 internal fun trainingFlowSaver(
-    pack: TrainingPack, chapter: Chapter? = null, onQuiz: (Boolean) -> Unit = {}, onMistake: (fen: String, expectedUci: String) -> Unit,
+    pack: TrainingPack, chapter: Chapter? = null, onQuiz: (Boolean) -> Unit = {}, lineId: String? = null, onMistake: (fen: String, expectedUci: String) -> Unit,
 ): Saver<TrainingFlow, String> =
-    Saver(save = { it.saved }, restore = { log -> newFlow(pack, onMistake, chapter, onQuiz)?.also { it.restore(log) } })
+    Saver(save = { it.saved }, restore = { log -> newFlow(pack, onMistake, chapter, onQuiz, lineId)?.also { it.restore(log) } })
 
 @Composable
 internal fun TrainingContent(
     flow: TrainingFlow, subject: TrainingSubject, reviews: ReviewBook, onBack: () -> Unit, onFinished: suspend () -> EloChange?, onTrainAgain: () -> Unit,
     chapters: List<ChapterRow> = emptyList(), chapter: Int = 1, medal: Medal? = null, onPickChapter: (Int) -> Unit = {}, onChapterFinished: (stars: Int) -> Unit = {},
+    /** False for a variant trained from the history (#467): the review schedule belongs to the ficha's main line. */
+    recordReview: Boolean = true,
 ) {
     // The session is plain mutable state: this counter makes the screen read the flow again after each action.
     var tick by remember { mutableStateOf(0) }
@@ -164,7 +174,7 @@ internal fun TrainingContent(
     LaunchedEffect(view is TrainingView.Done) {
         if (view is TrainingView.Done && flow.claimCompletion()) { // Elo and review count once per conclusion
             val grade = if (flow.unaidedErrors == 0) Grade.PASS else Grade.FAIL
-            reviewDays = reviews.record(subject.id, grade, currentTimeMillis() / DAY_MS).intervalDays
+            if (recordReview) reviewDays = reviews.record(subject.id, grade, currentTimeMillis() / DAY_MS).intervalDays
             onChapterFinished(flow.stars)
             scope.launch { eloChange = onFinished() }
         }

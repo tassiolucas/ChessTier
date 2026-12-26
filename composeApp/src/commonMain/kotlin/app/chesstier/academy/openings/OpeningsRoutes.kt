@@ -109,10 +109,11 @@ fun FichaRoute(id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: ()
 fun TrainRoute(
     id: String, reviews: ReviewBook, resume: ResumeTarget, onBack: () -> Unit, onFinished: suspend () -> EloChange? = { null },
     onMistake: (fen: String, expectedUci: String, openingName: String) -> Unit = { _, _, _ -> },
+    lineId: String? = null,
 ) {
     val book = rememberFichaBook() ?: return Loading(onBack, 0)
     val ficha = book.fichas.firstOrNull { it.id == id } ?: return Loading(onBack, 1)
     RecordResume(resume, ficha.id, ficha.name, stringResource(Res.string.academy_resume_openings_train))
     app.chesstier.academy.training.TrainingRoute("openings", app.chesstier.academy.training.TrainingSubject.of(ficha), reviews, onBack, onFinished,
-        onMistake = { fen, uci -> onMistake(fen, uci, ficha.name) })
+        onMistake = { fen, uci -> onMistake(fen, uci, ficha.name) }, lineId = lineId)
 }

@@ -409,6 +409,8 @@ fun ChessTierApp(
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
+                                val playedGames by facade.recentGames.collectAsState()
+                                val suggestion = app.chesstier.academy.training.rememberOpeningSuggestion(playedGames)
                                 LaunchedEffect(Unit) { academyWelcome = facade.academyWelcome.onEntry() }
                                 val welcome = academyWelcome
                                 AcademyHomeScreen(
@@ -420,6 +422,8 @@ fun ChessTierApp(
                                     onOpenHelp = { stack = stack.push(Destination.Help) },
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },
                                     onContinue = { resume -> Destination.forResume(resume)?.let { stack = stack.push(it) } },
+                                    suggestion = suggestion,
+                                    onTrainSuggestion = { stack = stack.push(Destination.OpeningTrain(it.packId, it.lineId)) },
                                 )
                             }
                             is Destination.AcademyArea -> {
@@ -496,7 +500,7 @@ fun ChessTierApp(
                                 onTrain = { stack = stack.push(Destination.OpeningTrain(destination.id)) },
                                 onPlayHere = { openingStudy = destination.id; stack = stack.push(Destination.FreeSetup) },
                             )
-                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
+                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack, lineId = destination.lineId,
                                 onFinished = { facade.awardAcademyTraining() },
                                 onMistake = { fen, uci, name -> facade.reportMistake(app.chesstier.mistakes.MistakeOrigin.OPENING, fen, uci, name, openingThemeLabel) })
                             Destination.FreeSetup -> FreeSetupRoute(

@@ -237,3 +237,12 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #979
 - **Status conhecido:** pedido novo.
+
+### AC-ACA-27: treino de aberturas montado pelo histórico de partidas
+- **Pedido:** "observar o histórico de jogo da pessoa nas aberturas que ela faz e a tendência de jogo dela, e ir apresentando exatamente o que ela joga para evoluir" (Tássio, 2026-12-25, #467)
+- **Critério:** o app lê as últimas partidas salvas no aparelho (sem lições, sem partida inacabada), reconhece a abertura de cada uma pelo livro que já tem, separa por cor e pesa mais as recentes. Com histórico suficiente (3 partidas e a abertura jogada 2 vezes, do lado do pacote), a Academia mostra um card "Pelo seu histórico" com a linha a treinar: a que ela mais joga e em que mais perde ou sai do livro. O texto só traz contagens do histórico ("Você jogou X em N das últimas M partidas", partidas perdidas, saídas do livro e a jogada da última). Tocar em "Treinar" abre a sessão guiada daquela linha (variante ou armadilha incluídas), não a primeira do pacote. Partida que o livro não reconhece não ganha nome. Com pouco ou nenhum histórico, a Academia e o treino ficam como eram.
+- **Prova:** unit (`OpeningHistoryTest`, `TrainingLineChoiceTest`) e prints em `docs/screenshots/treino-historico/` (sem histórico, com histórico, sessão da variante, fonte 1,3).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #467
+- **Status conhecido:** pedido novo. Variante treinada pelo histórico não grava capítulos, estrelas nem revisão da ficha (isso é da linha principal); a maestria é do #1009.
+

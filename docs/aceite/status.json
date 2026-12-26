@@ -149,6 +149,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: AcademyWelcomeScrollTest, HelpDocsTest e goldens boas-vindas regravados; prints antes/depois. Falta QA no aparelho."
   },
+  "AC-ACA-27": {
+    "issue": "#467",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-26: OpeningHistoryTest e TrainingLineChoiceTest; prints em docs/screenshots/treino-historico. Falta aprovação do Dono e QA no aparelho."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
