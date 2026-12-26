@@ -268,6 +268,9 @@ class TrainingFacade(
     /** Estrelas por capítulo de cada abertura da Academia (AC-ACA-23, AC-ACA-24), junto do progresso local. */
     val chapters = app.chesstier.training.learn.ChapterBook(boardStore)
 
+    /** Saved reading of the game history for the Academia card and the Treino livre (#467): computed once per set of games, never while a screen waits. */
+    val historyInsights = app.chesstier.academy.openings.HistoryInsightsAccess(app.chesstier.academy.openings.HistoryInsightsStore(boardStore))
+
     /** Stars and medals of the Academy trainings that have no chapters (AC-ACA-26), in the same local store as the rest of the Academy. */
     val academyMastery = app.chesstier.academy.mastery.MasteryStore(boardStore)
 

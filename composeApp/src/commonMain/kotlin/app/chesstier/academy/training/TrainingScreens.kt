@@ -213,9 +213,9 @@ private fun IntroScreen(v: TrainingView.Intro, ctx: TrainingContext, a: Training
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             TrainingBoard(v.fen, ctx.white, emptyList(), null, Modifier.width(INTRO_BOARD))
         }
-        HardCard(Modifier.fillMaxWidth()) {
-            Overline(stringResource(ctx.kind.whyLabel()))
-            BodyText(v.why, size = 16)
+        // A variant without a text of its own has no "why" (the pack's belongs to the main line); its concepts still show.
+        if (v.why != null || v.tags.isNotEmpty()) HardCard(Modifier.fillMaxWidth()) {
+            v.why?.let { Overline(stringResource(ctx.kind.whyLabel())); BodyText(it, size = 16) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { v.tags.forEach { ConceptChip(it.cap()) } }
         }
         if (ctx.chapters.isNotEmpty()) ChaptersCard(ctx.chapters, ctx.chapter, ctx.medal, a.onPickChapter)

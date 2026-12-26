@@ -39,7 +39,7 @@ data class CardBack(val fen: String, val moveNumber: Int, val white: Boolean, va
 /** What the training screen shows now. The screen only draws it; every decision lives in [TrainingFlow]. */
 sealed interface TrainingView {
     data class Intro(
-        val fen: String, val why: String, val plan: String?, val tags: List<String>, val moves: Int, val minutes: Int,
+        val fen: String, val why: String?, val plan: String?, val tags: List<String>, val moves: Int, val minutes: Int,
     ) : TrainingView
 
     /** A move of the line, guided or alone. [mistake] is set after a wrong move; [why] after help; [learned] after the right move (AC-ACA-21). */
@@ -111,7 +111,7 @@ class TrainingFlow(
     private var quiz: PlanQuiz? = null
     private var quizChosen: Int? = null
     private var quizAsked = false
-    private val quizPool: List<String> by lazy { PlanQuiz.poolOf(pack, pack.lines.first().id) }
+    private val quizPool: List<String> by lazy { PlanQuiz.poolOf(pack, session.lineId) }
     private val cardsByFen: Map<String, TrainingCard> =
         TrainingCards.of(pack).groupBy { it.fen }.mapValues { it.value.first() }
 
@@ -278,8 +278,8 @@ class TrainingFlow(
 
     private fun intro(): TrainingView.Intro {
         val moves = totalMoves()
-        val tags = pack.lines.first().moves.flatMap { it.tags }.distinct().take(INTRO_TAGS)
-        return TrainingView.Intro(session.fen, session.intro.why, session.intro.plan, tags, moves, minutes = (moves / 2).coerceAtLeast(1))
+        val tags = (pack.lines.firstOrNull { it.id == session.lineId } ?: pack.lines.first()).moves.flatMap { it.tags }.distinct().take(INTRO_TAGS)
+        return TrainingView.Intro(session.fen, session.intro?.why, session.intro?.plan, tags, moves, minutes = (moves / 2).coerceAtLeast(1))
     }
 
     private fun run(phase: RunPhase): TrainingView.Run {

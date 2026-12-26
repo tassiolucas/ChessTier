@@ -13,6 +13,9 @@ object TrainingHeading {
             if (i % 2 == 0) "${i / 2 + 1}.$move" else move
         }
 
+    /** The heading moves of one pack line: a variant or trap starts differently from the main line, so it never borrows the main line's. */
+    fun line(line: app.chesstier.training.pack.PackLine, plies: Int = SHOWN_PLIES): String = moves(line.moves.joinToString(" ") { it.san }, plies)
+
     /** `1, 2` → `N1–N2`; one level (or none apart) → `N1`. */
     fun levels(from: Int, to: Int): String = if (from >= to) "N$from" else "N$from–N$to"
 

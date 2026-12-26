@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Treino livre: assuntos que a pessoa já tocou e ainda não domina (#467). Cada motivo vem de um dado que o app já grava. -->
+    <string name="touched_topics_title">Assuntos que você já tocou</string>
+    <string name="touched_topic_open">Abrir</string>
+    <string name="touched_topic_use">Usou bem em %1$d de %2$d partidas para dominar.</string>
+    <string name="touched_topic_avoid">Evitou o erro em %1$d de %2$d partidas seguidas.</string>
+    <string name="touched_topic_presented">Apresentado, ainda sem prática.</string>
+    <string name="touched_topic_practicing">Em prática, ainda sem dominar.</string>
+    <string name="touched_topic_chapters">Fez %1$d de %2$d capítulos.</string>
+    <string name="touched_topic_stars">Faltam estrelas para o ouro.</string>
+    <string name="touched_topic_started">Começou e não terminou.</string>
+    <string name="touched_topics_more_one">Ver mais 1 assunto</string>
+    <string name="touched_topics_more_many">Ver mais %1$d assuntos</string>
+    <string name="touched_topics_less">Ver menos</string>
+    <string name="mistake_empty_body_topics">Quando você errar um lance numa lição, num quebra-cabeça, numa tática, no treino de abertura ou numa partida, a posição vem para cá. Enquanto isso, treine os assuntos acima.</string>
+</resources>

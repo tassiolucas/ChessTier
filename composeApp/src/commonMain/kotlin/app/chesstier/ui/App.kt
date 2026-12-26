@@ -406,11 +406,17 @@ fun ChessTierApp(
                                 )
                             }
                             Destination.TodayReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) }, startReviewing = true, onSessionStep = goBack)
-                            Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) })
+                            Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(
+                                facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) },
+                                topics = app.chesstier.ui.lessons.rememberTouchedSelection(facade), onOpenTopic = { stack = stack.push(it) },
+                            )
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
+                                val suggestion = app.chesstier.academy.training.rememberOpeningSuggestion(
+                                    facade, shownOpeningId = home.resume?.takeIf { it.areaKey == app.chesstier.academy.AcademyAreaId.OPENINGS.key }?.itemId,
+                                )
                                 LaunchedEffect(Unit) { academyWelcome = facade.academyWelcome.onEntry() }
                                 val welcome = academyWelcome
                                 AcademyHomeScreen(
@@ -422,6 +428,8 @@ fun ChessTierApp(
                                     onOpenHelp = { stack = stack.push(Destination.Help) },
                                     onOpenArea = { stack = stack.push(Destination.forArea(it)) },
                                     onContinue = { resume -> Destination.forResume(resume)?.let { stack = stack.push(it) } },
+                                    suggestion = suggestion,
+                                    onTrainSuggestion = { stack = stack.push(Destination.OpeningTrain(it.packId, it.lineId)) },
                                 )
                             }
                             is Destination.AcademyArea -> {
@@ -433,7 +441,7 @@ fun ChessTierApp(
                                     app.chesstier.ui.academy.LocalNotationProgress provides facade.notationProgress,
                                     app.chesstier.ui.academy.LocalMiddlegameResume provides androidx.compose.runtime.remember(facade) { app.chesstier.ui.academy.ResumeTarget(facade.middlegameArea, facade.academyStore) },
                                 ) {
-                                    AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack)
+                                    AcademyAreaRoute(destination.areaId, destination.itemId, onBack = goBack, direct = destination.direct)
                                 }
                             }
                             Destination.Collectibles -> {
@@ -498,7 +506,7 @@ fun ChessTierApp(
                                 onTrain = { stack = stack.push(Destination.OpeningTrain(destination.id)) },
                                 onPlayHere = { openingStudy = destination.id; stack = stack.push(Destination.FreeSetup) },
                             )
-                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack,
+                            is Destination.OpeningTrain -> app.chesstier.academy.openings.TrainRoute(destination.id, facade.openingReviews, openingsResume, onBack = goBack, lineId = destination.lineId,
                                 onFinished = { facade.awardAcademyTraining() },
                                 onMistake = { fen, uci, name -> facade.reportMistake(app.chesstier.mistakes.MistakeOrigin.OPENING, fen, uci, name, openingThemeLabel) })
                             Destination.FreeSetup -> FreeSetupRoute(

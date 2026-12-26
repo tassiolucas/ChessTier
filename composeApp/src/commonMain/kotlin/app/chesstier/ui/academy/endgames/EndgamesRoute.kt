@@ -29,10 +29,12 @@ import org.jetbrains.compose.resources.getString
  * The "play" card opens the first lesson not completed yet.
  */
 @Composable
-fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
+fun EndgamesRoute(itemId: String?, onBack: () -> Unit, direct: Boolean = false) {
     val env = LocalEndgamesEnvironment.current ?: remember { EndgamesEnvironment.isolated() }
     var lessonId by rememberSaveable { mutableStateOf(itemId?.takeIf { EndgameCatalog.byId(it) != null }) }
     var progress by remember { mutableIntStateOf(0) }
+    // Opened from the Treino livre: Back leaves to it in one step; once the player goes to the area's list, the list rules again.
+    var byLink by rememberSaveable { mutableStateOf(direct && lessonId != null) }
     val lesson = lessonId?.let(EndgameCatalog::byId)
 
     // Opening Finais fetches the tablebase pack (sha256-checked, resumable, Wi-Fi only if the user chose so).
@@ -49,7 +51,7 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
     val canTrain = themes != null && packId != null && rememberHasTrainingPack("endgames", packId)
     var training by rememberSaveable(lessonId) { mutableStateOf(false) }
     // AC-ACA-17 / #735: the system Back takes the same step as the screen's arrow (training/lesson -> list -> Academia).
-    val stepBack: () -> Unit = { if (training) training = false else if (lessonId != null) lessonId = null else onBack() }
+    val stepBack: () -> Unit = { if (training) training = false else if (lessonId != null && byLink) onBack() else if (lessonId != null) lessonId = null else onBack() }
     app.chesstier.ui.PlatformBackHandler(enabled = training || lessonId != null, onBack = stepBack)
     if (training && lesson != null && packId != null && themes != null) {
         val subject = TrainingSubject(packId, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
