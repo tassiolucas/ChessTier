@@ -35,6 +35,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Testes de ouro (#575): as 3 partidas do Anexo C da spec #561 passam pelo pipeline do app (classificador, detectores,
@@ -177,7 +178,7 @@ class GoldenGamesTest {
 
     /** O que o diretor diz em cada lance das 3 partidas, conferido linha a linha com `golden/falas.txt` (revisado contra as tabelas da seção 8). */
     @Test
-    fun theThreeGamesSayWhatTheSnapshotExpects() = runTest {
+    fun theThreeGamesSayWhatTheSnapshotExpects() = runTest(timeout = 5.minutes) {
         val actual = all().flatMap { r -> r.spoken.map { line(r.game.id, it) } }
         System.getenv("GOLDEN_UPDATE")?.let { File(it, "falas.txt").writeText(actual.joinToString("\n", postfix = "\n")); return@runTest }
         val expected = GoldenGamesTest::class.java.getResourceAsStream("/golden/falas.txt")!!.readBytes().decodeToString().trim().lines()
@@ -185,7 +186,7 @@ class GoldenGamesTest {
     }
 
     @Test
-    fun metricsOfSection36() = runTest {
+    fun metricsOfSection36() = runTest(timeout = 5.minutes) {
         val m = Section36(all())
         println("GOLDEN-METRICS\n" + m.summary())
         assertTrue(m.rate in 0.18..0.30, "falas por meio-lance fora de 18%–30%: ${"%.1f".format(m.rate * 100)}%")
@@ -196,7 +197,7 @@ class GoldenGamesTest {
 
     /** O pacote de casos de ouro da seção 8.4: cada um é uma linha da tabela da spec reproduzida com as análises reais. */
     @Test
-    fun gameAFindsTheMistakeTheTacticPairAndTheMate() = runTest {
+    fun gameAFindsTheMistakeTheTacticPairAndTheMate() = runTest(timeout = 5.minutes) {
         val a = Golden.replay("L97oJWw4")
         assertEquals(CommentaryEvent.P6, a.spoken.first().spec.event, "o nome da abertura abre a conversa")
         assertTrue(a.spoken.first().ply <= 7, "1.e4 e5 2.Cf3 ou 3.d4: ${a.spoken.first().ply}")
@@ -218,7 +219,7 @@ class GoldenGamesTest {
     }
 
     @Test
-    fun gameBSupportsInsteadOfPraisingOnceTheGameIsLost() = runTest {
+    fun gameBSupportsInsteadOfPraisingOnceTheGameIsLost() = runTest(timeout = 5.minutes) {
         val b = Golden.replay("RTKlY8qY")
         assertEquals(CommentaryEvent.E1, b.at(16)?.spec?.event, "8...Ce5: a peça solta que decide a partida")
         val after = b.spoken.filter { it.ply > 16 }
@@ -235,7 +236,7 @@ class GoldenGamesTest {
     }
 
     @Test
-    fun gameCExplainsTheErrorsByTheirCause() = runTest {
+    fun gameCExplainsTheErrorsByTheirCause() = runTest(timeout = 5.minutes) {
         val c = Golden.replay("48pqG1UH")
         assertEquals(CommentaryEvent.P7, c.at(6)?.spec?.event, "3...e6: saímos da teoria (a spec marcava 2...c6; o livro do app vai um lance a mais)")
         assertEquals(CommentaryEvent.A2, c.at(17)?.spec?.event, "9.dxc5: ameaça do tutor")
@@ -253,7 +254,7 @@ class GoldenGamesTest {
     }
 
     @Test
-    fun theDirectorNeverSpeaksTwiceOnTheSameMoveAndNeverOnTutorMovesWithPlayerEvents() = runTest {
+    fun theDirectorNeverSpeaksTwiceOnTheSameMoveAndNeverOnTutorMovesWithPlayerEvents() = runTest(timeout = 5.minutes) {
         for (r in all()) {
             assertEquals(r.spoken.map { it.ply }.distinct(), r.spoken.map { it.ply }, "duas falas no mesmo lance em ${r.game.id}")
             for (s in r.spoken) {

@@ -392,7 +392,7 @@ class MaestroScriptsTest {
         assertTrue(flow.indexOf("tap_exact \"Jogar\"") in 0 until flow.indexOf("Sem lances ainda"), "walk.sh: 'Jogar' vem antes de esperar a partida")
     }
 
-    // AC-VOZ-07 (lote 5, #759/#766), gate v7: um roteiro de aberturas prova no log a Vienense, o Londres e o Caro-Kann nomeados pela Sarah.
+    // AC-VOZ-07 (lote 5, #759/#766), gate v7: um roteiro de aberturas prova no log a Vienense, o London e o Caro-Kann nomeados pela Sarah.
     @Test
     fun `ac-voz-07 openings script plays the three lines against the chosen sarah and checks the spoken names in the log`() {
         val text = File("../.maestro/ac-voz-07-aberturas.yaml").readText()
@@ -402,7 +402,7 @@ class MaestroScriptsTest {
         lines.filter { it.startsWith("- openLink:") }.forEach { assertEquals("sarah", freeMatchParams(it)["tutor"], it) }
         // O anúncio é evento do jogador: nenhuma lista termina no lance do oponente (o Caro-Kann `e4,c6` ficaria mudo).
         assertTrue(moves.all { it!!.split(',').size % 2 == 1 }, "a lista tem de terminar num lance do jogador: $moves")
-        assertTrue("fala-id=NOME.27,NOME.37,NOME.09" in text, "o log tem de provar Vienense (NOME.27), Londres (NOME.37) e Caro-Kann (NOME.09), nessa ordem")
+        assertTrue("fala-id=NOME.27,NOME.37,NOME.09" in text, "o log tem de provar Vienense (NOME.27), London (NOME.37) e Caro-Kann (NOME.09), nessa ordem")
         assertTrue("sem-tts-sarah" in text && "sem-miss" in text)
         assertEquals(3, lines.count { it == "- clearState" }, "um clearState antes de cada partida")
     }

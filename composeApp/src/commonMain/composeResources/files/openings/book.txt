@@ -1194,13 +1194,13 @@ c	D02	Queen's Pawn Game: Zukertort Variation		2	Nf3
 c	D02	Queen's Gambit Declined: Baltic Defense, Pseudo-Slav		3	Bf5 c4 e6 Nc3 c6
 c	D02	Queen's Pawn Game: Chigorin Variation		3	Nc6
 c	D02	Queen's Pawn Game: Symmetrical Variation		3	Nf6
-m	D02	Sistema Londres	london	4	Bf4
+m	D02	Sistema London	london	4	Bf4
 c	D02	Queen's Pawn Game: London System		5	
 c	D02	Queen's Pawn Game: London System		5	c5 e3
 c	D02	Queen's Pawn Game: London System		7	Nc6 Nbd2
 c	D02	Queen's Pawn Game: London System		9	e6 c3
-v	D02	Sistema Londres: Ataque a b2	london	7	Qb6 Nc3 c4 Bd3 Bf5
-v	D02	Sistema Londres: Desenvolvimento típico	london	5	e6 e3 c5 c3 Nc6
+v	D02	Sistema London: Ataque a b2	london	7	Qb6 Nc3 c4 Bd3 Bf5
+v	D02	Sistema London: Desenvolvimento típico	london	5	e6 e3 c5 c3 Nc6
 c	D03	Queen's Pawn Game: Torre Attack		4	Bg5
 c	D03	Queen's Pawn Game: Torre Attack, Gossip Variation		5	Ne4
 c	D03	Queen's Pawn Game: Torre Attack		5	e6 Nbd2 Be7 c3 Nbd7 e3

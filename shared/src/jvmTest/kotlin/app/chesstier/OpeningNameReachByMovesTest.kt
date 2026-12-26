@@ -99,13 +99,13 @@ class OpeningNameReachByMovesTest {
 
     /**
      * QA #766, segunda reprovação (AC-VOZ-07): 1.d4 d5 2.Bf4 é "Queen's Pawn Game: Accelerated London System" no livro completo; a Sarah dizia
-     * NOME.38 (Abertura do Peão da Dama, a família genérica do rótulo) e o texto menor "Sistema Acelerado de Londres". Tem de dizer NOME.37.
+     * NOME.38 (Abertura do Peão da Dama, a família genérica do rótulo) e o texto menor "Sistema London Acelerado". Tem de dizer NOME.37.
      */
     @Test
     fun londonIsAnnouncedAsTheLondonSystemNotAsTheQueensPawnFamily() = runBlocking {
         val said = announcements("d2d4 d7d5 c1f4".split(' '), playerWhite = true)
-        assertTrue(said.any { it.second == "NOME.37" }, "Londres não anunciada por 1.d4 d5 2.Bf4: $said")
-        assertTrue(said.none { it.second == "NOME.38" }, "Londres anunciada como Abertura do Peão da Dama: $said")
+        assertTrue(said.any { it.second == "NOME.37" }, "London não anunciada por 1.d4 d5 2.Bf4: $said")
+        assertTrue(said.none { it.second == "NOME.38" }, "London anunciada como Abertura do Peão da Dama: $said")
     }
 
     /** A causa no aparelho: com o livro embutido (carga do completo ainda não terminou) a Vienense não é teoria nem tem nome. */
