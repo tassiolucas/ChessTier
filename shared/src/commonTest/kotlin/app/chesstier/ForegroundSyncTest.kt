@@ -58,4 +58,48 @@ class ForegroundSyncTest {
         q.speak("Oi.", owner = "sarah")
         assertEquals(listOf("Oi."), engine.spoken)
     }
+
+    // AC-VOZ-12 / #728 (QA do #1005): `am start -d chesstier-debug://...` sem force-stop cria OUTRA MainActivity (standard) no mesmo
+    // processo. A ordem real é: nova.onStart, (facade já pronto) nova.attach, e só então antiga.onStop. O estado é do PROCESSO.
+    @Test fun secondActivityStartedThenOldStopsKeepsProcessForeground() {
+        val engine = Engine()
+        val q = queue(engine)
+        val old = ForegroundSync()
+        old.onStart(); old.attach(q::setForeground)
+
+        val fresh = ForegroundSync()
+        fresh.onStart(); fresh.attach(q::setForeground)
+        old.onStop() // a antiga para DEPOIS de a nova estar na frente
+        q.speak("Lance desfeito.", owner = "sarah")
+
+        assertEquals(listOf("Lance desfeito."), engine.spoken, "a nova activity está iniciada: processo em primeiro plano")
+    }
+
+    @Test fun lateAttachOfOldActivityDoesNotOverwriteForeground() {
+        val engine = Engine()
+        val q = queue(engine)
+        val old = ForegroundSync()
+        old.onStart() // facade ainda nulo
+        val fresh = ForegroundSync()
+        fresh.onStart()
+        old.onStop() // facade ainda nulo
+        fresh.attach(q::setForeground) // a nova publica primeiro: primeiro plano
+        old.attach(q::setForeground) // attach TARDIO da antiga (já parada) termina depois do AppStartup da nova
+        q.speak("Lance desfeito.", owner = "sarah")
+
+        assertEquals(listOf("Lance desfeito."), engine.spoken, "attach tardio da antiga usa o estado do processo")
+    }
+
+    @Test fun homeWithTwoActivitiesStillCutsSpeech() {
+        val engine = Engine()
+        val q = queue(engine)
+        val old = ForegroundSync()
+        old.onStart(); old.attach(q::setForeground)
+        val fresh = ForegroundSync()
+        fresh.onStart(); fresh.attach(q::setForeground)
+        old.onStop()
+        fresh.onStop() // HOME: nenhuma activity iniciada
+        q.speak("Oi.", owner = "sarah")
+        assertEquals(emptyList(), engine.spoken, "HOME corta a fala")
+    }
 }
