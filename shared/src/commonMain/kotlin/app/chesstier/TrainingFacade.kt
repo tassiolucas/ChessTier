@@ -52,6 +52,7 @@ import app.chesstier.coach.director.TeachingMoment
 import app.chesstier.coach.director.TeachingMoments
 import app.chesstier.analysis.MoveQuality
 import kotlin.concurrent.Volatile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -1133,6 +1134,7 @@ class TrainingFacade(
         teachingAnswer?.complete(TeachingChoice.CONTINUE)
         loop?.close()
         loop = null
+        stopOpponentEngine()
         sessions.clear()
         _gameActive.value = false
     }
@@ -1846,6 +1848,63 @@ class TrainingFacade(
         }
     }
 
+    /** True while the player is away from the match screen: the opponent engine is stopped and [resumeOpponent] starts it again (#1018). */
+    private var opponentParked = false
+
+    /** The engine of the game in progress: the facade's own, or the debug script that wraps it. */
+    private var gameOpponent: ChessEngine = engine
+
+    /** The last stop queued. Every engine start waits for it, so a late stop of the game left never lands on the engine of the next one. */
+    private var engineStop: Job? = null
+
+    /**
+     * Stops the opponent engine (the process dies, even a mute one in the middle of a read). Runs after any stop still in progress;
+     * whoever needs it done joins the returned job, and an engine start waits for it ([beginEngineLife]).
+     */
+    private fun stopOpponentEngine(): Job {
+        val previous = engineStop
+        return scope.launch {
+            previous?.join()
+            withContext(NonCancellable) {
+                try { engine.stop() } catch (e: Exception) { logError("Falha ao parar o oponente", e) }
+            }
+        }.also { engineStop = it }
+    }
+
+    /** Before an engine start: waits for the stop queued by the game left, so only one engine is alive. */
+    private suspend fun beginEngineLife() {
+        opponentParked = false
+        engineStop?.join()
+    }
+
+    /**
+     * The player left the game screen (back, other tab, Início) without ending the game: the opponent engine is stopped, a mute one
+     * included, and a reply still pending is dropped without being an engine failure. Not called for background or rotation, which
+     * keep the game as it is. [resumeOpponent] undoes it. Idempotent.
+     */
+    suspend fun parkOpponent() {
+        val gl = loop?.takeIf { it.phase != GamePhase.GAME_OVER } ?: return // a finished game already stopped its engine
+        if (opponentParked) return
+        opponentParked = true
+        gl.parkEngine()
+        stopOpponentEngine().join()
+    }
+
+    /** The player is back on the game screen: if it was parked the engine starts again on the same position and, if it is its turn, it plays once. */
+    suspend fun resumeOpponent() {
+        if (!opponentParked) return
+        val gl = loop?.takeIf { it.phase != GamePhase.GAME_OVER } ?: return
+        beginEngineLife() // clears the mark before the engine starts; a park that comes in meanwhile sets it again
+        try {
+            gameOpponent.start(engineSettings())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logError("Falha ao reiniciar o oponente", e)
+        }
+        if (!opponentParked) gl.unparkEngine()
+    }
+
     private var pausedForBackground = false
 
     /**
@@ -2520,6 +2579,8 @@ class TrainingFacade(
         }
         listenToEngine()
         try {
+            beginEngineLife()
+            gameOpponent = engine
             engine.start(engineSettings())
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente na retomada", error)
@@ -2556,6 +2617,7 @@ class TrainingFacade(
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
+        if (opponentParked) gl.parkEngine() // the player is away (board switch): the engine stays stopped until they are back
         if (!gl.resume(
                 session.movesUci,
                 orientation,
@@ -2911,7 +2973,9 @@ class TrainingFacade(
         listenToEngine()
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
-            (scripted ?: engine).start(engineSettings())
+            beginEngineLife()
+            gameOpponent = scripted ?: engine
+            gameOpponent.start(engineSettings())
             logInfo("Oponente pronto")
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente", error)
@@ -3139,6 +3203,7 @@ class TrainingFacade(
             }
             "game_over" -> {
                 saveSession(gl, finished = true)
+                if (loop === gl) stopOpponentEngine().join() // #1018: no process of the opponent outlives its game (the analysis has its own engine)
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
                 val pgn = gl.exportPgn(pgnDate())
                 val result = event.detail["result"].orEmpty()
