@@ -80,10 +80,10 @@ class HomeUiStateTest {
     }
 
     @Test
-    fun `last game maps result from the player's colour and counts full moves`() {
+    fun `last game maps result from the player's colour and counts the moves of both sides like the move bar (AC-PAR-15)`() {
         val pgn = "[Event \"x\"]\n[Result \"0-1\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 0-1"
         val win = GameRecord(result = "0-1", userColor = "black", pgn = pgn)
-        assertEquals(LastGame(LastGameOutcome.Win, 3, null), HomeUiState.from(profile, JourneyProgress(), win).lastGame)
+        assertEquals(LastGame(LastGameOutcome.Win, 5, null), HomeUiState.from(profile, JourneyProgress(), win).lastGame)
         assertEquals(LastGameOutcome.Loss, HomeUiState.from(profile, JourneyProgress(), win.copy(userColor = "white")).lastGame?.outcome)
         assertEquals(LastGameOutcome.Draw, HomeUiState.from(profile, JourneyProgress(), win.copy(result = "1/2-1/2")).lastGame?.outcome)
     }
@@ -112,10 +112,11 @@ class HomeUiStateTest {
     }
 
     @Test
-    fun `fullMoves tolerates empty and header-only pgn`() {
-        assertEquals(0, HomeUiState.fullMoves(""))
-        assertEquals(0, HomeUiState.fullMoves("[Result \"*\"]\n\n*"))
-        assertEquals(1, HomeUiState.fullMoves("1. e4 *"))
+    fun `an empty or header-only pgn counts no moves`() {
+        fun moves(pgn: String) = HomeUiState.from(profile, JourneyProgress(), GameRecord(result = "1-0", pgn = pgn)).lastGame?.moves
+        assertEquals(0, moves(""))
+        assertEquals(0, moves("[Result \"*\"]\n\n*"))
+        assertEquals(1, moves("1. e4 *"))
     }
 
     @Test

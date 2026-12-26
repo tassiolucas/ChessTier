@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -257,12 +258,17 @@ fun PlayScreen(
         facade.startMarkedGame(opponentId)
     }
 
-    // O relógio não anda por trás do diálogo "Primeira partida": para enquanto ele cobre a tela, volta ao "Começar" (#625).
-    var pausedForIntro by remember { mutableStateOf(false) }
-    LaunchedEffect(showIntro, gameActive) {
-        val intro = MatchPlate.introShown(showIntro, facade.inFreeMatch)
-        if (intro && gameActive) { facade.pauseGame(); pausedForIntro = true }
-        else if (!intro && pausedForIntro) { pausedForIntro = false; facade.resumeGame() }
+    // AC-PAR-11: the notice of the challenge counts as read when its last page is tapped or the first move is made; it comes back with the next game.
+    var noticeRead by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(moves.isNotEmpty()) { if (moves.isNotEmpty()) noticeRead = false }
+    val noticeKind = MatchNotice.of(opponentId, facade.inFreeMatch, gameActive, moves.isEmpty()).let { if (it == MatchNotice.Kind.Challenge && noticeRead) MatchNotice.Kind.None else it }
+    val introShown = MatchPlate.introShown(showIntro, facade.inFreeMatch)
+    // O relógio não anda por trás do diálogo "Primeira partida" (#625) nem enquanto o aviso do desafio está aberto (AC-PAR-11): para enquanto eles cobrem a partida e volta ao fechar.
+    var clockHeld by remember { mutableStateOf(false) }
+    val holdClock = gameActive && (introShown || noticeKind == MatchNotice.Kind.Challenge)
+    LaunchedEffect(holdClock) {
+        if (holdClock) { facade.pauseGame(); clockHeld = true }
+        else if (clockHeld) { clockHeld = false; facade.resumeGame() }
     }
 
     val game = remember(fen) { fen?.let { runCatching { ChessGame.fromFen(it) }.getOrNull() } }
@@ -344,7 +350,6 @@ fun PlayScreen(
     val boardSlideMs = if (rv != null) reviewWalk.slideMs else walk.slideMs
     // Marked terms ([[term]]) stay in the text: the bubble underlines them and opens the glossary.
     val spoken = feed.firstOrNull()
-    val noticeKind = MatchNotice.of(opponentId, facade.inFreeMatch, gameActive, moves.isEmpty())
     val bubble = when {
         !cursor.isLive -> stringResource(Res.string.match_viewing_history)
         // AC-REV-13: na revisão o balão é só o que a revisão diz; nunca o "Sua vez." de partida em andamento.
@@ -386,7 +391,9 @@ fun PlayScreen(
         onMenu = { menuOpen = true },
         onNavigate = { ply -> storedCursor = cursor.navigateTo(ply) },
         onTermClick = { glossaryTerm = it },
-        onBubbleTap = { historyOpen = true },
+        // The last tap of the challenge notice closes it; only a regular bubble opens the coach's lines.
+        onBubbleTap = { if (challengeBubble) noticeRead = true else historyOpen = true },
+        bubblePaused = introShown,
         onNotationTap = { token -> notationFocus = NotationTarget.resolve(token, fen) },
         plate = when (MatchPlate.of(facade.inOpeningBookMatch, facade.inFreeMatch)) {
             MatchPlate.Kind.Academy -> stringResource(Res.string.match_plate_academy)
@@ -513,12 +520,12 @@ fun PlayScreen(
         }
     }
     if (historyOpen) {
-        PaperDialog(title = stringResource(Res.string.match_coach_history_title, LocalCoach.current.trainerOf), onDismiss = { historyOpen = false }) {
+        PaperDialog(title = stringResource(Res.string.match_coach_history_title, LocalCoach.current.nameOf), onDismiss = { historyOpen = false }) {
             CoachFeed(feed, Modifier.fillMaxWidth().height(320.dp), onTermClick = { historyOpen = false; glossaryTerm = it })
             DsButton(stringResource(Res.string.match_menu_close), { historyOpen = false }, Modifier.fillMaxWidth())
         }
     }
-    if (MatchPlate.introShown(showIntro, facade.inFreeMatch)) {
+    if (introShown) {
         PaperDialog(title = stringResource(Res.string.match_intro_title), onDismiss = onIntroDismissed) {
             Text(
                 stringResource(Res.string.match_intro_coach_comments, LocalCoach.current.withArticleCap),
@@ -626,7 +633,7 @@ internal fun ColumnScope.GameMenuContent(
         }
         if (section == 1) {
             VoiceAndCoachSettings(facade, scope)
-            ChessButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.trainerOf), ButtonKind.Secondary, { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
+            ChessButton(stringResource(Res.string.match_menu_coach_lines, LocalCoach.current.nameOf), ButtonKind.Secondary, { onDismiss(); onCoachLines() }, Modifier.fillMaxWidth())
         }
         ChessButton(stringResource(Res.string.match_menu_lessons), ButtonKind.Secondary, { onDismiss(); onLessons() }, Modifier.fillMaxWidth())
         ChessButton(stringResource(Res.string.match_menu_close), ButtonKind.Secondary, onDismiss, Modifier.fillMaxWidth())

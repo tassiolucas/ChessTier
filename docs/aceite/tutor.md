@@ -137,3 +137,11 @@
 - **Roteiro:** unit e desktop-print
 - **Issue/PR:** #88, #89, #99
 - **Status conhecido:** em PR.
+
+### AC-TUT-15: o perfil de Lia ou Phael é gravado como Sarah ao abrir o save
+- **Pedido:** QA do lote #1003, issue #1010 (item 2): `lia` e `phael` eram trocados só em memória; o arquivo continuava com os ids antigos até a próxima gravação.
+- **Critério:** ao abrir o save, o perfil com `lia` ou `phael` é regravado com `sarah` na hora, mexendo só no campo do tutor (Elo, partidas, nome, opções e campos desconhecidos ficam como estavam); outros tutores não são tocados.
+- **Prova:** unit `RemovedCoachSaveMigrationTest` (`AC-TUT-15`; vermelho sem a correção, verde com ela).
+- **Roteiro:** unit
+- **Issue/PR:** #1010
+- **Status conhecido:** no PR.

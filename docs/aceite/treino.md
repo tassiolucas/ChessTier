@@ -334,3 +334,19 @@
 - **Roteiro:** unit
 - **Issue/PR:** PR #1003 (QA)
 - **Status conhecido:** corrigido no PR. Nenhuma linha do asset era descartada pela validação antiga (11.932 de 11.932), então o asset e o gerador não mudaram.
+
+### AC-TRE-36: "1 puzzle resolvido" no singular no fim da Corrida
+- **Pedido:** achado baixo do QA do PR #1003 (issue #1004, Refs #978): "o fim da corrida mostra '1 puzzles resolvidos'; o singular precisa de plural resource".
+- **Critério:** o fim da corrida diz "1 puzzle resolvido" com um puzzle e "N puzzles resolvidos" nos demais casos (inclusive 0), por recurso de plural (`academy_rush_solved`). Nada muda em layout, fonte, espaçamento ou tabuleiro.
+- **Prova:** unit de tela `PuzzleRushScreenshotTest` (`AC-TRE-36`; vermelho sem a correção, verde com ela).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #1004
+- **Status conhecido:** no PR.
+
+### AC-TRE-37: a linha "Corrida de puzzles" do Início mostra o recorde salvo
+- **Pedido:** achado baixo do QA do PR #1003 (issue #1004): "a linha 'Corrida de puzzles' no Início mostra sempre o texto fixo, mesmo com recorde salvo".
+- **Critério:** com recorde salvo, a linha do Início (a `LinkRow` de sempre) diz "Recorde: N · 3 minutos, 3 vidas"; sem recorde, mantém o texto de antes. O recorde é lido de novo ao voltar para o Início depois de uma corrida.
+- **Prova:** unit de tela `PuzzleRushDesignSystemScreenshotTest` (`AC-TRE-37`; vermelho sem a correção, verde com ela).
+- **Roteiro:** desktop-print
+- **Issue/PR:** #1004
+- **Status conhecido:** no PR.

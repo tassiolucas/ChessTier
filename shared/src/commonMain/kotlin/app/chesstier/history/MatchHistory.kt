@@ -52,7 +52,7 @@ data class MatchEntry(
     val opponent: Opponent?,
     val engineElo: Int,
     val playedWhite: Boolean,
-    /** Full moves played. */
+    /** Moves played by both sides, one per half-move: the same count the move bar of the replay shows (AC-PAR-15). */
     val moves: Int,
     /** "xeque-mate", "tempo esgotado"...; null when the save has none. */
     val endReason: String?,
@@ -128,7 +128,7 @@ object MatchHistory {
         return MatchEntry(
             record = record, outcome = outcome, kind = MatchKind.of(record),
             opponent = record.opponentId?.let(Roster::byId), engineElo = record.engineElo,
-            playedWhite = record.userColor != "black", moves = (PgnMoves.sans(record.pgn).size + 1) / 2,
+            playedWhite = record.userColor != "black", moves = PgnMoves.sans(record.pgn).size,
             endReason = record.endReason?.trim()?.takeIf { it.isNotEmpty() },
             lessonNumber = record.lessonNumber?.takeIf { it > 0 },
             playedAtMs = playedAtMs(record),
