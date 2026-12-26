@@ -4,15 +4,20 @@ import app.chesstier.assets.FakeDisk
 import app.chesstier.assets.FakeSource
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.ContinuationInterceptor
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -45,6 +50,11 @@ private class Light : ChessEngine {
     override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
 }
 
+/** Test dispatcher until [onRealThread] is set: a start that does not block must not race the virtual clock, which jumps while a real thread works. */
+private class EngineDispatcher(private val test: CoroutineDispatcher, @Volatile var onRealThread: Boolean) : CoroutineDispatcher() {
+    override fun dispatch(context: CoroutineContext, block: Runnable) = (if (onRealThread) Dispatchers.Default else test).dispatch(context, block)
+}
+
 private const val MAIA_PATH = "v1/engines/maia/maia-1500.pb.gz"
 
 // AC-JOG-18: o lc0 mudo bloqueia uma thread de verdade (readLine); o limite de tempo tem que soltá-la matando o motor.
@@ -53,13 +63,17 @@ class OnDemandNetEngineBlockingTest {
     private val settings = EngineSettings(kind = EngineKind.HUMAN_MAIA, maiaRatingBin = 1500)
     private fun cached() = FakeDisk().also { it.done[MAIA_PATH] = "0123456789".encodeToByteArray() }
     private fun nets(disk: FakeDisk) = EngineNets(FakeSource(manifest = null), disk, { false }, { true })
-    private fun CoroutineScope.engine(real: ChessEngine, light: ChessEngine) =
-        OnDemandNetEngine(real, light, nets(cached()), this, engineContext = Dispatchers.Default)
+    private fun CoroutineScope.dispatcher(onRealThread: Boolean) = EngineDispatcher(coroutineContext[ContinuationInterceptor] as CoroutineDispatcher, onRealThread)
+    private fun CoroutineScope.engine(real: ChessEngine, light: ChessEngine, dispatcher: EngineDispatcher) =
+        OnDemandNetEngine(real, light, nets(cached()), this, engineContext = dispatcher)
 
     @Test fun blockedStartIsCutByTheTimeoutAndItsThreadIsReleased() = runTest {
         val real = BlockingEngine(blockStart = true, blockMove = false); val light = Light()
-        val engine = engine(real, light)
-        engine.start(settings)
+        val engine = engine(real, light, dispatcher(onRealThread = true))
+        val start = async { engine.start(settings) }
+        runCurrent()
+        assertTrue(real.entered.await(5, TimeUnit.SECONDS), "the call never reached the blocked read") // blocks the test thread, so the virtual clock waits
+        start.await()
         assertEquals(OnDemandNetEngine.START_TIMEOUT_MS, testScheduler.currentTime)
         assertTrue(real.exited.await(5, TimeUnit.SECONDS), "thread still blocked after stop()")
         assertFalse(real.freedByWatchdog, "only stop() may free the read")
@@ -69,9 +83,14 @@ class OnDemandNetEngineBlockingTest {
 
     @Test fun blockedMoveIsCutByTheTimeoutAndTheLightEngineAnswers() = runTest {
         val real = BlockingEngine(blockStart = false, blockMove = true); val light = Light()
-        val engine = engine(real, light)
+        val dispatcher = dispatcher(onRealThread = false)
+        val engine = engine(real, light, dispatcher)
         engine.start(settings)
-        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        dispatcher.onRealThread = true
+        val move = async { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)) }
+        runCurrent()
+        assertTrue(real.entered.await(5, TimeUnit.SECONDS), "the call never reached the blocked read")
+        move.await()
         assertEquals(1, light.moves)
         assertTrue(real.exited.await(5, TimeUnit.SECONDS), "thread still blocked after stop()")
         assertFalse(real.freedByWatchdog, "only stop() may free the read")
@@ -80,8 +99,10 @@ class OnDemandNetEngineBlockingTest {
 
     @Test fun leavingTheGameDoesNotWaitForTheBlockedReadAndStopFreesTheThread() = runTest {
         val real = BlockingEngine(blockStart = false, blockMove = true)
-        val engine = engine(real, Light())
+        val dispatcher = dispatcher(onRealThread = false)
+        val engine = engine(real, Light(), dispatcher)
         engine.start(settings)
+        dispatcher.onRealThread = true
         val move = launch(Dispatchers.Default) { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)) }
         assertTrue(real.entered.await(5, TimeUnit.SECONDS), "the call never reached the blocked read")
         val t0 = System.nanoTime()
