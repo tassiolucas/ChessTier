@@ -3,13 +3,15 @@ package app.chesstier.engine
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.platform.logInfo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * Plays with [real] once its nets are on disk; until then plays with [light] and downloads the nets in the background,
- * so a game never waits for the network (#509). Without network the light engine keeps playing; the next start retries.
+ * so a game never waits for the network (#509). Without network (or with a corrupt download) the light engine keeps playing and the download is retried, bounded.
  */
 class OnDemandNetEngine(
     private val real: ChessEngine,
@@ -36,9 +38,10 @@ class OnDemandNetEngine(
         val keys = keysFor(settings)
         if (nets.allCached(keys)) {
             log("rede em cache ${keys.joinToString()}")
-            return switchToReal()
+            if (switchToReal()) return
         }
-        log("rede ausente ${keys.filter { nets.cachedPath(it) == null }.joinToString()}: baixando")
+        val missing = keys.filter { nets.cachedPath(it) == null }
+        if (missing.isNotEmpty()) log("rede ausente ${missing.joinToString()}: baixando")
         active = light
         light.start(settings)
         status(DOWNLOADING)
@@ -51,9 +54,24 @@ class OnDemandNetEngine(
         if (active === real) real.stop()
     }
 
-    override suspend fun bestMove(game: ChessGame): Move = current().bestMove(game)
+    override suspend fun bestMove(game: ChessGame): Move = withFallback { it.bestMove(game) }
 
-    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = current().analyse(game, depth)
+    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = withFallback { it.analyse(game, depth) }
+
+    /** The opponent always answers: if the real engine cannot (net missing or unusable), the light one plays this move. */
+    private suspend fun <T> withFallback(call: suspend (ChessEngine) -> T): T {
+        val engine = current()
+        if (engine === light) return call(light)
+        return try {
+            call(engine)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log("motor real falhou (${e.message}): jogando com o motor básico")
+            active = light
+            call(light)
+        }
+    }
 
     /** The real engine as soon as the nets are there, even if the download finished in the middle of the game. */
     private suspend fun current(): ChessEngine {
@@ -61,23 +79,40 @@ class OnDemandNetEngine(
         return active
     }
 
-    private suspend fun switchToReal() {
+    /** True when the real engine is running; false (staying on [light]) when it could not start. */
+    private suspend fun switchToReal(): Boolean = try {
         real.start(settings)
         active = real
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log("motor real não iniciou (${e.message}): jogando com o motor básico")
+        active = light
+        false
     }
 
+    /** A failed download (corrupt file, dropped link) is retried up to [MAX_DOWNLOAD_ATTEMPTS] times with a growing wait. */
     private suspend fun fetch(keys: List<String>) {
         val names = keys.joinToString()
-        when (val r = nets.ensure(keys)) {
-            NetResult.Ready -> { log("rede pronta $names"); status(READY) }
-            NetResult.WaitingForWifi -> { log("rede aguardando wifi $names (Opções: Wi-Fi e dados móveis)"); status(WAITING_WIFI) }
-            is NetResult.Failed -> { log("rede falhou $names: ${r.reason}"); status(OFFLINE) }
+        for (attempt in 1..MAX_DOWNLOAD_ATTEMPTS) {
+            when (val r = nets.ensure(keys)) {
+                NetResult.Ready -> { log("rede pronta $names"); status(READY); return }
+                NetResult.WaitingForWifi -> { log("rede aguardando wifi $names (Opções: Wi-Fi e dados móveis)"); status(WAITING_WIFI); return }
+                is NetResult.Failed -> {
+                    log("rede falhou $names: ${r.reason}")
+                    if (attempt == MAX_DOWNLOAD_ATTEMPTS) { status(OFFLINE); return }
+                    log("rede: nova tentativa ${attempt + 1}/$MAX_DOWNLOAD_ATTEMPTS de $names")
+                    delay(RETRY_BASE_DELAY_MS shl (attempt - 1))
+                }
+            }
         }
     }
 
     companion object {
         const val ENGINE_LOG_TAG = "ChessTier/Engine"
         const val MAX_DOWNLOAD_ATTEMPTS = 4
+        const val RETRY_BASE_DELAY_MS = 2_000L
         const val DOWNLOADING = "Baixando a rede do nível… você já pode jogar."
         const val READY = "Rede pronta."
         const val WAITING_WIFI = "Sem Wi-Fi: jogando com o motor básico. Para baixar a rede do nível em dados móveis, mude em Opções."

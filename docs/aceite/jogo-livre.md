@@ -142,6 +142,17 @@
 - **Issue/PR:** branch `fix/jogo-livre-trava-fim`
 - **Status conhecido:** o mate sem tutor já passa nos testes (não reproduz sozinho); o caminho do relógio do motor zerando com ele pensando reproduziu e foi corrigido. Falta confirmar no aparelho.
 
+### AC-JOG-18: com a rede do motor ausente ou corrompida, o adversário sempre responde o lance
+- **Pedido:** achado do QA do #1012 (2026-12-26, #1016): com a rede do Stockfish baixada corrompida (sha256 errado), o adversário não jogou e o app ficou em "A rede … ainda não foi baixada", sem se recuperar em 3 partidas novas.
+- **Critério:**
+  1. Sem a rede (ausente, corrompida ou motor real que não sobe), o adversário joga com o motor básico; nenhum lance do jogador fica sem resposta nem vira "engine_error" por causa da rede.
+  2. Arquivo com sha256 errado nunca é aceito: é descartado e o download é tentado de novo na mesma partida, no máximo 4 vezes, com espera crescente (2 s, 4 s, 8 s). Esgotadas, segue com o motor básico ("Sem rede: jogando com o motor básico.") e a próxima partida tenta de novo.
+  3. Um arquivo parcial sobrando de outra versão não trava a rede para sempre.
+- **Prova:** unit (`OnDemandNetEngineTest`: `realEngineThatCannotStartWithCachedNetFallsBackToLight`, `corruptDownloadIsDiscardedAndRetriedInTheSameGame`, `staleHalfFileFromAnotherVersionDoesNotBlockTheNetForever`, `alwaysCorruptDownloadStopsAfterTheLimitAndNeverCachesTheFile`).
+- **Roteiro:** unit; QA no aparelho (Android, rede corrompida ou sem rede).
+- **Issue/PR:** #1016
+- **Status conhecido:** corrigido no PR do #1016; falta o QA no aparelho. Causa da corrupção do arquivo não provada.
+
 ### AC-JOG-17: "Iniciar Jogo Livre" da Início abre a preparação de partida nova; Voltar nas abas volta à Início
 - **Pedido:** achados baixos do QA do #946 (2026-12-19, #958): com partida livre salva, "Iniciar" abria a partida em andamento (relógio correndo), e Voltar nas abas Academia e Jogo livre abertas pelo botão da Início saía do app em vez de voltar à Início.
 - **Critério:**
