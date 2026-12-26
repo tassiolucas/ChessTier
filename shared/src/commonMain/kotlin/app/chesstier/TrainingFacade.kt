@@ -1857,12 +1857,26 @@ class TrainingFacade(
     /** The last stop queued. Every engine start waits for it, so a late stop of the game left never lands on the engine of the next one. */
     private var engineStop: Job? = null
 
+    /** An engine start may have spawned the process and no stop was queued since: [parkOpponent] must stop it even when already parked. */
+    private var engineLive = false
+
+    /** The engine start of a game that has no loop yet is running (open the game, open the challenge): the loop is born after it (#1018). */
+    private var startingOpponent = false
+
+    /** The player left while [startingOpponent]: the loop is born parked and the process the start spawned is stopped. */
+    private var leftWhileStarting = false
+
+    /** A [resumeOpponent] is starting the engine; counts the parks so a park that comes in meanwhile wins. */
+    private var resumeInFlight = false
+    private var parkCount = 0
+
     /**
      * Stops the opponent engine (the process dies, even a mute one in the middle of a read). Runs after any stop still in progress;
      * whoever needs it done joins the returned job, and an engine start waits for it ([beginEngineLife]).
      */
     private fun stopOpponentEngine(): Job {
         val previous = engineStop
+        engineLive = false
         return scope.launch {
             previous?.join()
             withContext(NonCancellable) {
@@ -1875,34 +1889,84 @@ class TrainingFacade(
     private suspend fun beginEngineLife() {
         opponentParked = false
         engineStop?.join()
+        engineLive = true
+    }
+
+    /**
+     * Starts the engine of a game whose loop does not exist yet. Until [adoptLeftWhileStarting] (right after the loop is assigned),
+     * [parkOpponent] knows a start is running. A start cut by leaving (the screen effect is cancelled) stops what it may have spawned.
+     */
+    private suspend fun startOpponent(toStart: ChessEngine, settings: app.chesstier.engine.EngineSettings) {
+        startingOpponent = true
+        leftWhileStarting = false
+        try {
+            beginEngineLife()
+            gameOpponent = toStart
+            toStart.start(settings)
+        } catch (e: Throwable) {
+            startingOpponent = false
+            if (e is CancellationException) stopOpponentEngine()
+            throw e
+        }
+    }
+
+    /** The loop of the game just started exists: if the player left meanwhile, it starts parked and the engine goes down. */
+    private fun adoptLeftWhileStarting() {
+        startingOpponent = false
+        if (!leftWhileStarting) return
+        leftWhileStarting = false
+        opponentParked = true
+        parkCount++
+        stopOpponentEngine()
     }
 
     /**
      * The player left the game screen (back, other tab, Início) without ending the game: the opponent engine is stopped, a mute one
      * included, and a reply still pending is dropped without being an engine failure. Not called for background or rotation, which
-     * keep the game as it is. [resumeOpponent] undoes it. Idempotent.
+     * keep the game as it is. [resumeOpponent] undoes it. Idempotent. Without a game and without a start in progress it does nothing
+     * (the screen effect also runs when the app opens).
      */
     suspend fun parkOpponent() {
+        if (startingOpponent) {
+            leftWhileStarting = true
+            stopOpponentEngine().join()
+            return
+        }
         val gl = loop?.takeIf { it.phase != GamePhase.GAME_OVER } ?: return // a finished game already stopped its engine
-        if (opponentParked) return
+        if (opponentParked && !engineLive) return
         opponentParked = true
+        parkCount++
         gl.parkEngine()
         stopOpponentEngine().join()
     }
 
-    /** The player is back on the game screen: if it was parked the engine starts again on the same position and, if it is its turn, it plays once. */
+    /**
+     * The player is back on the game screen: if it was parked the engine starts again on the same position and, if it is its turn, it plays once.
+     * The mark only goes away once the engine started, so a call cut in the middle (Activity recreated) leaves the game parked for the next one.
+     */
     suspend fun resumeOpponent() {
-        if (!opponentParked) return
+        if (!opponentParked || resumeInFlight) return
         val gl = loop?.takeIf { it.phase != GamePhase.GAME_OVER } ?: return
-        beginEngineLife() // clears the mark before the engine starts; a park that comes in meanwhile sets it again
+        resumeInFlight = true
+        val parksSeen = parkCount
         try {
+            engineStop?.join()
+            engineLive = true
             gameOpponent.start(engineSettings())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             logError("Falha ao reiniciar o oponente", e)
+        } finally {
+            resumeInFlight = false
         }
-        if (!opponentParked) gl.unparkEngine()
+        if (parkCount != parksSeen) return // left again while it started: that park stopped it and stays in force
+        opponentParked = false
+        if (adaptiveBand != null && appliedElo != adaptiveElo) { // the strength earned while away is the one that just started
+            appliedElo = adaptiveElo
+            currentOpponentElo = opponentFor(adaptiveElo).elo
+        }
+        gl.unparkEngine()
     }
 
     private var pausedForBackground = false
@@ -2579,9 +2643,7 @@ class TrainingFacade(
         }
         listenToEngine()
         try {
-            beginEngineLife()
-            gameOpponent = engine
-            engine.start(engineSettings())
+            startOpponent(engine, engineSettings())
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente na retomada", error)
             freeMatch = null
@@ -2617,6 +2679,7 @@ class TrainingFacade(
         gl.onEvent { event -> handleEvent(event, gl, color) }
         gl.beforeEngineReply = { moves -> gateEngineReply(gl, moves) }
         loop = gl
+        adoptLeftWhileStarting()
         if (opponentParked) gl.parkEngine() // the player is away (board switch): the engine stays stopped until they are back
         if (!gl.resume(
                 session.movesUci,
@@ -2840,6 +2903,7 @@ class TrainingFacade(
     /** Moves the engine to the strength the player's last moves earned, before it replies (never mid-search). */
     private suspend fun applyAdaptiveStrength() {
         if (adaptiveBand == null || adaptiveElo == appliedElo) return
+        if (opponentParked) return // the player is away: the strength earned is applied when [resumeOpponent] starts the engine
         appliedElo = adaptiveElo
         currentOpponentElo = opponentFor(adaptiveElo).elo
         runCatching { engine.start(engineSettings()) }.onFailure { logError("Falha ao ajustar a força", it) }
@@ -2973,9 +3037,7 @@ class TrainingFacade(
         listenToEngine()
         try {
             logInfo("Iniciando oponente: ${spec.kind} elo=${spec.elo} maia=${spec.maiaBin}")
-            beginEngineLife()
-            gameOpponent = scripted ?: engine
-            gameOpponent.start(engineSettings())
+            startOpponent(scripted ?: engine, engineSettings())
             logInfo("Oponente pronto")
         } catch (error: Exception) {
             logError("Falha ao iniciar oponente", error)
@@ -2990,7 +3052,7 @@ class TrainingFacade(
         currentGameFree = freeMatch != null
         _moves.value = emptyList()
         _gameActive.value = true
-        loop = GameLoop(
+        val gl = GameLoop(
             activeBoard, scripted ?: freeMatch?.book?.let { app.chesstier.openings.book.BookEngine(engine, it.tree, it.studiedLine) } ?: engine,
             userColor, opponentName = opponentName, startFen = trailFen, timeSource = gameTime,
             timeControl = if (freeMatch != null) freeMatch?.clock
@@ -3001,12 +3063,14 @@ class TrainingFacade(
                     app.chesstier.game.OpponentPause.gameTargetMs(opponentPace.selected, random.nextDouble()), engineMs,
                 )
             },
-        ).also { gl ->
-            gl.onEvent { event -> handleEvent(event, gl, userColor) }
-            gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }
-            gl.start()
-            _orientation.value = gl.orientation
-        }
+        )
+        loop = gl // before start(): a leave during the first engine reply (the player has black) must find the loop
+        adoptLeftWhileStarting()
+        if (opponentParked) gl.parkEngine()
+        gl.onEvent { event -> handleEvent(event, gl, userColor) }
+        gl.beforeEngineReply = { moves -> applyAdaptiveStrength(); gateEngineReply(gl, moves) }
+        gl.start()
+        _orientation.value = gl.orientation
         openGame()
         if (scripted != null) playScriptedMoves(script, trailFen, userColor)
     }

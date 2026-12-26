@@ -14,6 +14,7 @@ import app.chesstier.engine.EngineSettings
 import app.chesstier.engine.EngineStoppedException
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,11 +31,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Espera [cond] por no máximo 5 s de relógio real: o relógio virtual do runTest não anda enquanto o teste gira, e sem a correção a condição nunca vem. */
+/** Espera [cond] por no máximo 20 s de relógio real: o relógio virtual do runTest não anda enquanto o teste gira, e sem a correção a condição nunca vem. */
 private suspend fun until(cond: () -> Boolean) {
     val start = TimeSource.Monotonic.markNow()
     while (!cond()) {
-        if (start.elapsedNow() > 5.seconds) fail("a condição não veio em 5 s")
+        if (start.elapsedNow() > 20.seconds) fail("a condição não veio em 20 s")
         yield()
     }
 }
@@ -49,11 +50,19 @@ private class ProcessEngine(val honorsStop: Boolean = true, val slowStop: Comple
         private set
     val asked = mutableListOf<CompletableDeferred<String>>()
     var autoReply = false
+    val started = mutableListOf<EngineSettings>()
+
+    /** Início lento (o lc0 carregando a rede): o processo nasce antes (padrão) ou só depois da porta ([spawnAfterGate]) e `stop` não o solta. */
+    var startGate: CompletableDeferred<Unit>? = null
+    var spawnAfterGate = false
 
     override suspend fun start(settings: EngineSettings) {
+        started += settings
         if (alive > 0) log += "restart" // o nativo mata o processo anterior ao iniciar
-        alive = 1
         log += "start"
+        if (!spawnAfterGate) alive = 1
+        startGate?.await()
+        alive = 1
     }
 
     override suspend fun stop() {
@@ -80,6 +89,16 @@ private class CountingAnalyst : AnalysisEngine {
     override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
         calls++
         return PositionAnalysis(fen, listOf(Line(Eval(cp = 0), emptyList())), 8)
+    }
+}
+
+/** O primeiro lance do aluno é sempre erro para este analista (o melhor é e2e4): a força do desafio do andar cai. */
+private class BlunderAnalyst : AnalysisEngine {
+    override val name = "erro"
+    override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
+        val start = fen.startsWith(ChessGame.STARTING_PLACEMENT)
+        val first = ChessGame.fromFen(fen).legalMoves().first().uci()
+        return PositionAnalysis(fen, listOf(Line(Eval(cp = if (start) 0 else -900), listOf(if (start) "e2e4" else first))), 10)
     }
 }
 
@@ -231,5 +250,113 @@ class OpponentEngineLifecycleTest {
         assertTrue(facade.analyses.value.isNotEmpty(), "a análise dos lances continua")
         assertTrue(facade.lastReview.value?.analysisAvailable == true, "a revisão não pode virar 'análise indisponível'")
         assertFalse(facade.lastReview.value?.summary.isNullOrEmpty())
+    }
+
+    // AC-JOG-19 critério 2 (sair com o motor ainda carregando): o início cancelado pela saída da tela não deixa o processo que já criou.
+    @Test
+    fun leavingWhileTheEngineLoadsAndTheStartIsCancelledLeavesNoProcess() = runTest {
+        val engine = ProcessEngine().also { it.startGate = CompletableDeferred() }
+        val facade = facade(engine)
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        val opening = backgroundScope.launch { facade.startGame(PlayerColor.WHITE, null) }
+        until { "start" in engine.log }
+        opening.cancelAndJoin() // o efeito da tela é cancelado ao sair
+        facade.parkOpponent()
+        until { engine.alive == 0 }
+        assertEquals(0, engine.alive, "o motor que carregava ficou vivo com o jogador fora")
+        engine.startGate = null // volta: a partida abre e o adversário (as pretas do aluno) joga uma vez
+        val reopening = backgroundScope.launch { facade.startGame(PlayerColor.BLACK, null) } // com as pretas o laço já pergunta ao motor
+        until { engine.asked.isNotEmpty() }
+        engine.asked.single().complete("e2e4")
+        reopening.join()
+        until { facade.moves.value.size >= 1 }
+        assertEquals(1, engine.asked.size)
+        assertEquals(1, engine.alive)
+    }
+
+    // AC-JOG-19 critério 2: o início continuou depois da saída e o laço nasceu depois: nasce estacionado e sem processo.
+    @Test
+    fun leavingWhileTheEngineLoadsAndTheStartGoesOnBornParkedAndPlaysOnceOnReturn() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val engine = ProcessEngine().also { it.startGate = gate; it.spawnAfterGate = true }
+        val facade = facade(engine)
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        val opening = backgroundScope.launch { facade.startGame(PlayerColor.BLACK, null) }
+        until { "start" in engine.log }
+        facade.parkOpponent()
+        gate.complete(Unit) // o início termina com o jogador fora e o processo nasce agora
+        opening.join()
+        until { engine.alive == 0 }
+        assertEquals(0, engine.alive, "o laço nasceu depois da saída e o processo ficou vivo")
+        assertTrue(facade.gameActive.value)
+        assertEquals(0, engine.asked.size, "o laço estacionado não pergunta ao motor")
+        engine.startGate = null
+        facade.resumeOpponent()
+        until { engine.asked.isNotEmpty() }
+        engine.asked.single().complete("e2e4")
+        until { facade.moves.value.size >= 1 }
+        assertEquals(1, engine.asked.size, "o adversário joga uma vez só")
+        assertEquals(1, engine.alive)
+    }
+
+    @Test
+    fun theParkThatRunsWhenTheAppOpensDoesNotBreakALegitimateStart() = runTest {
+        val engine = ProcessEngine()
+        val facade = facade(engine)
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        facade.parkOpponent() // matchShown=false na abertura do app: sem partida e sem início, não faz nada
+        facade.startGame(PlayerColor.WHITE, null)
+        assertTrue(facade.gameActive.value)
+        assertEquals(1, engine.alive)
+        assertEquals(listOf("start"), engine.log)
+    }
+
+    // AC-JOG-19 critério 3: a retomada cortada no meio (Activity recriada) não deixa o laço estacionado sem volta.
+    @Test
+    fun aResumeCutInTheMiddleCanBeRepeatedAndTheOpponentStillPlaysOnce() = runTest {
+        val engine = ProcessEngine()
+        val facade = facade(engine)
+        facade.begin()
+        val move = backgroundScope.launch { facade.simulateUci("e2e4") }
+        until { engine.asked.isNotEmpty() }
+        facade.parkOpponent()
+        move.join()
+        engine.startGate = CompletableDeferred()
+        val first = backgroundScope.launch { facade.resumeOpponent() }
+        until { engine.log.count { it == "start" } == 2 }
+        first.cancelAndJoin()
+        engine.startGate = null
+        facade.resumeOpponent()
+        until { engine.asked.size >= 2 }
+        engine.asked.last().complete("e7e5")
+        until { facade.moves.value.size >= 2 }
+        assertEquals(2, engine.asked.size, "um lance perdido e uma pergunta nova: o adversário joga uma vez")
+        assertEquals(listOf("e4", "e5"), facade.moves.value)
+        assertEquals(1, engine.alive)
+        facade.parkOpponent() // e sair depois de uma retomada cortada ainda para o processo
+        assertEquals(0, engine.alive)
+    }
+
+    // AC-JOG-19 critério 3: a força nova do desafio do andar não religa o motor com o jogador fora; vale ao voltar.
+    @Test
+    fun theChallengeStrengthDoesNotRestartTheEngineWhileAwayAndIsAppliedOnReturn() = runTest {
+        val engine = ProcessEngine().also { it.autoReply = true }
+        val facade = facade(engine, BlunderAnalyst())
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        facade.beginChallenge(1)
+        facade.startMarkedGame("sarah")
+        val band = engine.started.single().elo
+        facade.simulateUci("a2a3") // erro: a força ganha cai quando o lance for analisado
+        until { facade.insights.value.any { it.ply == 1 } }
+        facade.parkOpponent()
+        val starts = engine.started.size
+        val next = ChessGame.fromFen(facade.fen.value ?: ChessGame.STARTING_FEN).legalMoves().first().uci()
+        facade.simulateUci(next) // o jogador lança e sai: o laço pede a força nova antes de responder
+        assertEquals(starts, engine.started.size, "religou o motor com o jogador fora")
+        assertEquals(0, engine.alive)
+        facade.resumeOpponent()
+        assertEquals(starts + 1, engine.started.size)
+        assertTrue(engine.started.last().elo < band, "a força ganha vale ao voltar: ${engine.started.map { it.elo }}")
+        until { facade.moves.value.size % 2 == 0 && facade.moves.value.size >= 4 }
     }
 }

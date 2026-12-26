@@ -166,6 +166,9 @@
   3. Voltou à partida em andamento: o motor inicia de novo na mesma posição; se era a vez do adversário, ele joga uma vez só, nunca duas.
   4. App em segundo plano e girar a tela não param nem reiniciam o motor e não perdem o lance que ele está pensando.
   5. Partida nova logo depois de sair: só um motor vivo; o stop atrasado da partida velha não mata o motor da nova.
+  6. Sair enquanto o motor ainda carrega (abrir a partida ou o desafio e voltar em 1-3 s): nenhum processo do adversário fica vivo, tanto se o início foi cancelado pela saída quanto se ele continuou e a partida nasceu depois (ela nasce estacionada). Ao voltar, a partida abre e o adversário responde uma vez. Abrir o app não derruba um início legítimo.
+  7. Voltar cortado no meio (Activity recriada por fonte, densidade ou tema): a próxima volta retoma a partida e o adversário joga uma vez só.
+  8. Estacionado, a força nova do desafio do andar não religa o motor; vale ao voltar.
 - **Prova:** unit (`OpponentEngineLifecycleTest`, `OnDemandNetEngineTest`, e com thread bloqueada de verdade `OnDemandNetEngineBlockingTest`).
 - **Roteiro:** unit; QA no aparelho (Android, Maia muda, `ps` do `lc0` depois de sair e depois de desistir).
 - **Issue/PR:** #1018
