@@ -1,6 +1,7 @@
 package app.chesstier.analysis
 
 import app.chesstier.chess.ChessGame
+import app.chesstier.engine.EngineNetMissingException
 import app.chesstier.engine.EnginePack
 import app.chesstier.engine.STOCKFISH_NET_KEYS
 import app.chesstier.engine.Lc0Runtime
@@ -115,7 +116,7 @@ class StockfishAnalyst(private val context: android.content.Context) : UciAnalys
                 s.send("uci"); s.waitFor("uciok")
                 val netOptions = try {
                     EnginePack(context) {}.stockfishNetOptions()
-                } catch (error: IllegalStateException) {
+                } catch (error: EngineNetMissingException) {
                     // Rede recém-descartada (#1016): a fila baixa de novo e tenta outra vez; não é erro do app, sem stack trace.
                     logInfo("analista sem rede: ${error.message}", ENGINE_TAG)
                     throw error

@@ -1,6 +1,7 @@
 package app.chesstier.analysis
 
 import app.chesstier.chess.ChessGame
+import app.chesstier.engine.EngineNetMissingException
 import app.chesstier.chess.Move
 import app.chesstier.chess.replayMoves
 import app.chesstier.platform.logError
@@ -97,8 +98,11 @@ class AnalysisQueue(
         } catch (e: AnalysisUnavailableException) {
             logInfo("Análise indisponível (${e.reason}): rede do motor a caminho", "ChessTier/Engine")
             null
-        } catch (e: AnalystGaveUpException) {
+        } catch (e: AnalystSkippedException) {
             logInfo("Análise pulada: ${e.message}", "ChessTier/Engine")
+            null
+        } catch (e: EngineNetMissingException) {
+            logInfo("Análise sem a rede do motor (descartada há pouco): ${e.message}", "ChessTier/Engine")
             null
         } catch (e: Exception) {
             logError("O motor de análise falhou", e)

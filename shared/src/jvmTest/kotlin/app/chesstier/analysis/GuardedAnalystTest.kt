@@ -6,6 +6,9 @@ import app.chesstier.engine.EngineNets
 import app.chesstier.engine.NetResult
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Runnable
@@ -89,6 +92,56 @@ private class MuteProcess(val dispatcher: AnalystDispatcher, @Volatile var block
     }
 }
 
+/**
+ * Processo falso para os testes em tempo real (cancelar de fora, stop no início): cada início/posição "segura" uma thread de
+ * verdade até o teste abrir a [Hold] ([Hold.open], termina bem) ou [stop] matar o processo (termina como falha de processo morto).
+ */
+private class HeldProcess : UciAnalystProcess {
+    class Hold {
+        val gate = CountDownLatch(1)
+        val entered = CountDownLatch(1)
+        @Volatile var killed = false
+        fun open() = gate.countDown()
+    }
+
+    override val name = "falso"
+    @Volatile var running = false
+    @Volatile var starts = 0
+    @Volatile var stops = 0
+    @Volatile var positions = mutableListOf<String>()
+    @Volatile var concurrent = 0
+    @Volatile var maxConcurrent = 0
+    @Volatile var holdStart: Hold? = null
+    @Volatile var holdPosition: Hold? = null
+    private val holds = CopyOnWriteArrayList<Hold>()
+    override val isRunning get() = running
+
+    fun holdNextStart() = Hold().also { holdStart = it; holds += it }
+    fun holdNextPosition() = Hold().also { holdPosition = it; holds += it }
+
+    private fun wait(h: Hold) {
+        h.entered.countDown()
+        // Rede de segurança: sem a correção o teste falha em vez de travar o build.
+        check(h.gate.await(15, TimeUnit.SECONDS)) { "watchdog: nobody opened or killed the hold" }
+    }
+
+    override suspend fun start() {
+        starts++
+        holdStart?.let { holdStart = null; wait(it); if (it.killed) throw kotlinx.coroutines.CancellationException("parado durante o início") }
+        running = true
+    }
+
+    override suspend fun analyse(fen: String, multiPv: Int, movetimeMs: Long): PositionAnalysis {
+        synchronized(this) { positions += fen; concurrent++; maxConcurrent = maxOf(maxConcurrent, concurrent) }
+        try {
+            holdPosition?.let { holdPosition = null; wait(it); if (it.killed) error("processo morto durante a posição") }
+            return PositionAnalysis(fen, emptyList(), 0)
+        } finally { synchronized(this) { concurrent-- } }
+    }
+
+    override suspend fun stop() { stops++; running = false; holds.forEach { it.killed = true; it.gate.countDown() } }
+}
+
 // AC-JOG-18 (critério 9): o analista mudo (processo vivo que nunca responde) não trava a fila de análise;
 // passado o limite o processo morre, a thread é solta, a posição falha e a fila segue com um processo novo.
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -134,21 +187,6 @@ class GuardedAnalystTest {
         assertTrue(withTimeout(1_000) { nets.ensure(listOf("stockfish/nn-x")) } is NetResult.Failed)
     }
 
-    @Test fun cancellingFromOutsideDoesNotWaitForTheReadAndIsNotAStall() = runTest {
-        val p = MuteProcess(dispatcher())
-        val analyst = guard(p, maxStalls = 1) // se o cancelamento contasse como estouro, a próxima chamada desistiria
-        p.armPosition()
-        p.dispatcher.onRealThread = true
-        val call = launch(Dispatchers.Default) { analyst.analyse(FEN_1, 3, 250) }
-        assertTrue(p.entered.await(5, TimeUnit.SECONDS), "the call never reached the blocked wait")
-        val t0 = System.nanoTime()
-        call.cancelAndJoin() // volta mesmo com a leitura presa
-        assertTrue(System.nanoTime() - t0 < TimeUnit.SECONDS.toNanos(5), "cancel waited for the blocked read")
-        p.assertAllThreadsReleased() // o processo com o fluxo pela metade morre, a thread é solta
-        p.dispatcher.onRealThread = false
-        assertNotNull(analyst.analyse(FEN_2, 3, 250), "cancelling is not a stall")
-    }
-
     @Test fun afterTooManyStallsInARowItStopsRestartingUntilANewRound() = runTest {
         val p = MuteProcess(dispatcher())
         val analyst = guard(p, maxStalls = 2)
@@ -182,4 +220,97 @@ class GuardedAnalystTest {
         assertNotNull(GuardedAnalyst(p, this, log = {}).analyse(FEN_3, 3, 250))
         assertEquals(0, p.stops)
     }
+
+    // ---- tempo real (thread de verdade, limites curtos): o relógio virtual não entra ----
+    private fun realAnalyst(p: HeldProcess, scope: CoroutineScope, maxStalls: Int = GuardedAnalyst.MAX_STALLS) =
+        GuardedAnalyst(p, scope, Dispatchers.Default, startTimeoutMs = 1_500, positionSlackMs = 600, maxStalls = maxStalls, log = {})
+
+    private suspend fun <T> inRealTime(block: suspend CoroutineScope.() -> T): T = withContext(Dispatchers.Default) {
+        val scope = CoroutineScope(coroutineContext + Job())
+        try { block(scope) } finally { scope.cancel() }
+    }
+
+    @Test fun cancellingAHealthyPositionKeepsTheProcessAndTheNextAnalysisWaitsForItsResultWithoutMixing() = runTest {
+        inRealTime {
+            val p = HeldProcess()
+            val analyst = realAnalyst(p, this, maxStalls = 1) // cancelar não pode contar como estouro
+            analyst.analyse(FEN_1, 3, 250) // sobe o processo
+            val hold = p.holdNextPosition()
+            val closed = launch { analyst.analyse(FEN_2, 3, 250) }
+            assertTrue(hold.entered.await(5, TimeUnit.SECONDS))
+            val t0 = System.nanoTime()
+            closed.cancelAndJoin() // fechar a revisão: solto na hora, mesmo com a leitura ainda presa
+            assertTrue(System.nanoTime() - t0 < TimeUnit.SECONDS.toNanos(1), "cancel waited for the read")
+            assertEquals(0, p.stops, "a healthy process must not be killed by a cancel")
+            val next = async { analyse(analyst, FEN_3) }
+            delay(150)
+            assertFalse(next.isCompleted, "the next analysis must wait for the pending one")
+            assertEquals(listOf(FEN_1, FEN_2), p.positions, "the process must not be used before the pending call ends")
+            hold.open()
+            assertEquals(FEN_3, next.await().fen, "the result must be the one of the second position")
+            assertEquals(listOf(FEN_1, FEN_2, FEN_3), p.positions)
+            assertEquals(1, p.maxConcurrent)
+            assertEquals(1, p.starts, "one process start only")
+            assertEquals(0, p.stops)
+        }
+    }
+
+    @Test fun cancellingWithAMuteEngineKillsItWithinTheLimitOnTheNextAnalysisAndTheOneAfterWorks() = runTest {
+        inRealTime {
+            val p = HeldProcess()
+            val analyst = realAnalyst(p, this)
+            analyst.analyse(FEN_1, 3, 250)
+            val hold = p.holdNextPosition() // nunca é aberta: o motor está mudo
+            val closed = launch { analyst.analyse(FEN_2, 3, 250) }
+            assertTrue(hold.entered.await(5, TimeUnit.SECONDS))
+            closed.cancelAndJoin()
+            assertEquals(0, p.stops)
+            val t0 = System.nanoTime()
+            val next = analyse(analyst, FEN_3) // espera a pendente até o limite dela (250 + 600 ms), mata e sobe um novo
+            val elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0)
+            assertTrue(elapsedMs < 5_000, "took ${elapsedMs}ms")
+            assertTrue(elapsedMs >= 800, "the pending call must get its own limit (${elapsedMs}ms)")
+            assertEquals(FEN_3, next.fen)
+            assertEquals(1, p.stops, "the mute process dies")
+            assertEquals(2, p.starts, "and a new one comes up")
+            assertTrue(hold.killed)
+            assertEquals(FEN_2, analyse(analyst, FEN_2).fen, "the following one works")
+        }
+    }
+
+    @Test fun cancellingDuringTheStartLetsTheNextAnalysisUseTheStartInProgress() = runTest {
+        inRealTime {
+            val p = HeldProcess()
+            val analyst = realAnalyst(p, this)
+            val hold = p.holdNextStart()
+            val closed = launch { analyst.analyse(FEN_1, 3, 250) }
+            assertTrue(hold.entered.await(5, TimeUnit.SECONDS))
+            closed.cancelAndJoin()
+            val next = async { analyse(analyst, FEN_2) }
+            delay(150)
+            assertEquals(1, p.starts, "no second process while the first is still starting")
+            hold.open()
+            assertEquals(FEN_2, next.await().fen)
+            assertEquals(1, p.starts)
+            assertEquals(0, p.stops)
+            assertEquals(listOf(FEN_2), p.positions)
+        }
+    }
+
+    @Test fun stopDuringTheStartIsAFailureForWhoAskedNotACancellationOfTheirCoroutine() = runTest {
+        inRealTime {
+            val p = HeldProcess()
+            val analyst = realAnalyst(p, this)
+            val queue = AnalysisQueue(analyst, movetimeMs = 250)
+            val hold = p.holdNextStart()
+            val asked = async { queue.position(FEN_1) } // quem pediu NÃO é cancelado
+            assertTrue(hold.entered.await(5, TimeUnit.SECONDS))
+            analyst.stop() // o início lança CancellationException por dentro (como a época do StockfishAnalyst)
+            assertNull(asked.await(), "the position fails (null) through the existing failure path")
+            assertTrue(asked.isCompleted && !asked.isCancelled, "the caller coroutine must stay alive")
+            assertNotNull(queue.position(FEN_2), "the queue goes on with a new process")
+        }
+    }
+
+    private suspend fun analyse(a: GuardedAnalyst, fen: String) = a.analyse(fen, 3, 250)
 }
