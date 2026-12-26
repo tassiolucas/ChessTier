@@ -212,4 +212,75 @@ class OnDemandNetEngineTest {
         engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
         assertEquals(1, light.moves)
     }
+
+    // AC-JOG-18: a Maia não pede as redes do Stockfish; falha do motor real não é refeita a cada lance; o real que falhou é parado.
+    @Test fun maiaNeverAsksForTheStockfishNetOptions() {
+        var asked = 0
+        val opts = { asked++; listOf("setoption name EvalFile value /x") }
+        assertEquals(emptyList(), netOptionsFor(EngineKind.HUMAN_MAIA, opts))
+        assertEquals(0, asked)
+        assertEquals(1, netOptionsFor(EngineKind.STOCKFISH, opts).size)
+        assertEquals(1, asked)
+    }
+
+    private class CountingEngine(var failStart: Boolean = true) : ChessEngine {
+        var starts = 0; var stops = 0
+        override suspend fun start(settings: EngineSettings) { starts++; if (failStart) error("A rede stockfish/nn-b1a57edbea57 ainda não foi baixada.") }
+        override suspend fun stop() { stops++ }
+        override suspend fun bestMove(game: ChessGame): Move = game.legalMoves().first()
+        override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+    }
+
+    private fun cachedDisk() = FakeDisk().also { it.done[MAIA_PATH] = "0123456789".encodeToByteArray() }
+
+    @Test fun realEngineThatFailedIsNotRestartedOnEveryMove() = runTest {
+        val real = CountingEngine()
+        val engine = OnDemandNetEngine(real, RecordingEngine("light"), nets(FakeSource(manifest = null), cachedDisk()), this)
+        engine.start(MAIA_1500)
+        repeat(3) { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)) }
+        assertEquals(1, real.starts)
+    }
+
+    @Test fun aNewStartTriesTheRealEngineAgain() = runTest {
+        val real = CountingEngine()
+        val engine = OnDemandNetEngine(real, RecordingEngine("light"), nets(FakeSource(manifest = null), cachedDisk()), this)
+        engine.start(MAIA_1500)
+        real.failStart = false
+        engine.start(MAIA_1500)
+        assertEquals(2, real.starts)
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(2, real.starts)
+    }
+
+    @Test fun realEngineIsRetriedWhenADownloadEndsAfterItFailed() = runTest {
+        val real = CountingEngine()
+        val engine = OnDemandNetEngine(real, RecordingEngine("light"), nets(FakeSource(manifest = manifest())), this)
+        engine.start(MAIA_1500)
+        advanceUntilIdle() // download ends: real is tried (and fails) once
+        repeat(3) { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)) }
+        assertEquals(1, real.starts)
+    }
+
+    @Test fun realEngineThatFailedToStartIsStopped() = runTest {
+        val real = CountingEngine()
+        val engine = OnDemandNetEngine(real, RecordingEngine("light"), nets(FakeSource(manifest = null), cachedDisk()), this)
+        engine.start(MAIA_1500)
+        assertTrue(real.stops >= 1, "stops=${real.stops}")
+    }
+
+    @Test fun realEngineThatFailedMidGameIsStoppedAndStopStopsItToo() = runTest {
+        val real = object : ChessEngine {
+            var stops = 0
+            override suspend fun start(settings: EngineSettings) {}
+            override suspend fun stop() { stops++ }
+            override suspend fun bestMove(game: ChessGame): Move = error("processo morreu")
+            override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+        }
+        val engine = OnDemandNetEngine(real, RecordingEngine("light"), nets(FakeSource(manifest = null), cachedDisk()), this)
+        engine.start(MAIA_1500)
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, real.stops)
+        engine.stop()
+        assertEquals(2, real.stops)
+    }
 }
