@@ -52,6 +52,8 @@ import app.chesstier.mistakes.ThemeGroup
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.saveable.rememberSaveable
 import app.chesstier.mistakes.MistakeOrigin
+import app.chesstier.academy.TouchedSelection
+import app.chesstier.navigation.Destination
 import app.chesstier.mistakes.MistakeOriginLabel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -71,7 +73,11 @@ internal fun themeRowTag(theme: String) = "mistake-theme:${MistakeThemes.keyOf(t
  * positions, and when they run out the screen comes back to the list. Without any mistake it explains the feature (#569).
  */
 @Composable
-fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit, startReviewing: Boolean = false, onSessionStep: (() -> Unit)? = null) =
+fun MistakeReviewScreen(
+    facade: TrainingFacade, onBack: () -> Unit, onPlay: () -> Unit, startReviewing: Boolean = false, onSessionStep: (() -> Unit)? = null,
+    /** Subjects the player touched and does not master (#467), under the mistakes; null keeps the screen as it was. */
+    topics: TouchedSelection? = null, onOpenTopic: (Destination.FullScreen) -> Unit = {},
+) =
     ProvideLessonVoice(facade) {
         val log by facade.mistakes.collectAsState()
         // false = on the list; true = reviewing [theme] (null = every theme). Saved so a rotation keeps the place.
@@ -83,22 +89,28 @@ fun MistakeReviewScreen(facade: TrainingFacade, onBack: () -> Unit, onPlay: () -
         val toList = { reviewing = false; scope.launch { facade.endPuzzle() }; Unit }
         PlatformBackHandler(enabled = reviewing) { toList() }
         if (reviewing) MistakeReviewBody(facade, theme, onBack = if (onSessionStep != null) onBack else toList, onPlay, onListDone = if (onSessionStep != null) onBack else toList, onSessionStep = onSessionStep)
-        else MistakeThemesScreen(facade, log, onBack, onPlay) { picked -> theme = picked; reviewing = true }
+        else MistakeThemesScreen(facade, log, onBack, onPlay, topics, onOpenTopic) { picked -> theme = picked; reviewing = true }
     }
 
 @Composable
-private fun MistakeThemesScreen(facade: TrainingFacade, log: MistakeLog, onBack: () -> Unit, onPlay: () -> Unit, onPick: (String?) -> Unit) {
+private fun MistakeThemesScreen(
+    facade: TrainingFacade, log: MistakeLog, onBack: () -> Unit, onPlay: () -> Unit,
+    topics: TouchedSelection?, onOpenTopic: (Destination.FullScreen) -> Unit, onPick: (String?) -> Unit,
+) {
     val groups = remember(log) { facade.mistakeThemes() }
     BoardColumn(Modifier.padding(16.dp)) {
         DsButton(stringResource(Res.string.lesson_back), onBack)
         Text(stringResource(Res.string.review_title), style = MaterialTheme.typography.titleLarge.copy(color = ChessTier.colors.ink))
+        val hasTopics = topics?.isEmpty == false
         if (groups.isEmpty()) {
-            MistakeReviewEmpty(hasPending = log.pending.isNotEmpty(), onPlay = onPlay)
+            if (hasTopics) TouchedTopicsSection(checkNotNull(topics), onOpenTopic)
+            MistakeReviewEmpty(hasPending = log.pending.isNotEmpty(), onPlay = onPlay, hasTopics = hasTopics)
         } else {
             // Fala do catálogo da Sarah (sarah.opening-lines.07); sem áudio gravado, o balão mostra só o texto.
             TutorSays(stringResource(Res.string.mistake_themes_bubble), speak = false)
             MistakeThemeList(groups, onPick)
             if (groups.sumOf { it.due } == 0) MistakeReviewEmpty(hasPending = true, onPlay = onPlay)
+            if (hasTopics) TouchedTopicsSection(checkNotNull(topics), onOpenTopic)
         }
     }
 }
@@ -245,13 +257,16 @@ private fun mistakeOriginText(entry: MistakeEntry): String = when (entry.origin)
 
 /** Nothing to review: either no mistake was recorded yet (explains the feature) or today's queue is done. */
 @Composable
-fun MistakeReviewEmpty(hasPending: Boolean, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+fun MistakeReviewEmpty(hasPending: Boolean, onPlay: () -> Unit, modifier: Modifier = Modifier, hasTopics: Boolean = false) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(if (hasPending) Res.string.mistake_empty_done_title else Res.string.mistake_empty_title),
             style = MaterialTheme.typography.titleMedium.copy(color = ChessTier.colors.ink),
         )
-        Text(stringResource(if (hasPending) Res.string.mistake_empty_done_body else Res.string.mistake_empty_body), color = ChessTier.colors.support)
+        Text(
+            stringResource(if (hasPending) Res.string.mistake_empty_done_body else if (hasTopics) Res.string.mistake_empty_body_topics else Res.string.mistake_empty_body),
+            color = ChessTier.colors.support,
+        )
         DsButton(stringResource(Res.string.mistake_empty_play), onPlay, Modifier.fillMaxWidth(), primary = true)
     }
 }

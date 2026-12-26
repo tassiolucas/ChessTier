@@ -246,3 +246,11 @@
 - **Issue/PR:** #467
 - **Status conhecido:** pedido novo. Variante treinada pelo histórico não grava capítulos, estrelas nem revisão da ficha (isso é da linha principal); a maestria é do #1009.
 
+### AC-ACA-28: Treino livre mostra os assuntos que a pessoa já tocou e ainda não domina
+- **Pedido:** "Eu achei que no modo treinamento ele iria aparecer os cards e assuntos relativos aos conteúdos que você tangenciou mas não tem conhecimento completo." (Tássio, 2026-12-26, #467)
+- **Critério:** a tela "Treino livre" ganha a seção "Assuntos que você já tocou", abaixo dos erros por tema (que ficam como estão): um item por assunto, de todas as áreas (aberturas, táticas, meio-jogo e finais). Entram só os que o app já grava como tocados e não dominados: conhecimentos apresentados ou em prática, aberturas que ela joga (regras do AC-ACA-27) ou com capítulos começados sem o ouro, e a última lição de Meio-jogo ou Finais aberta e não concluída. Cada item traz o nome que a Academia dá ao assunto, um motivo curto tirado do dado ("Em 4 das suas últimas 10 partidas.", "Usou bem em 1 de 3 partidas para dominar.", "Começou e não terminou.") e abre direto a lição ou o treino daquele assunto; sem destino real, o assunto não aparece. O mesmo assunto de duas fontes é um item só, e o que já está em "Seus erros por tema" não se repete. Assunto dominado some. Ordem: tocado mais recentemente primeiro, com as áreas se alternando. Mostra até 6 e uma linha "Ver mais N assuntos" abre o resto. Sem nada tocado a seção não aparece e a tela é a de antes; com assuntos e sem erros, o texto de "nenhum erro" manda treinar os assuntos acima. Voltar do assunto retorna ao Treino livre. Sem estilo, fonte, ícone ou tabuleiro novo: só as linhas que a tela já usa.
+- **Prova:** unit (`TouchedTopicsTest`), teste de tela (`TouchedTopicsSectionTest`) e prints em `docs/screenshots/treino-historico/` (`treino-livre-*`: vários assuntos, mais de seis, sem erros com assuntos, perfil novo; celular, fonte 1,3, tablet e lista inteira; dia e noite).
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #467
+- **Status conhecido:** pedido novo. Tática só entra pelos conhecimentos da árvore (o app não grava "dominado" por tema do catálogo); 21 dos 42 nós da árvore não têm lição ou treino para abrir e ficam de fora até terem destino.
+

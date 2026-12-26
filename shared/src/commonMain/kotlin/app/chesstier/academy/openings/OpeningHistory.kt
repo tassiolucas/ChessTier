@@ -31,6 +31,8 @@ data class OpeningGame(
     val recognized: Recognition?,
     val studied: List<Recognition>,
     val exit: BookExit?,
+    /** When the game was played (ms); null when the save has no readable date. */
+    val playedAtMs: Long? = null,
 )
 
 /** What to train next, with only numbers the history proves. Counts are over the last [window] games. */
@@ -82,7 +84,7 @@ object OpeningHistory {
             .take(WINDOW)
             .map { entry ->
                 val color = if (entry.playedWhite) PackSide.WHITE else PackSide.BLACK
-                walk(PgnMoves.sans(entry.record.pgn), color, entry.outcome, tree)
+                walk(PgnMoves.sans(entry.record.pgn), color, entry.outcome, tree).copy(playedAtMs = entry.playedAtMs)
             }
             .toList()
 
@@ -136,18 +138,18 @@ object OpeningHistory {
     private class Tally(val pack: TrainingPack, val lineId: String, val color: PackSide) {
         var weight = 0
         var trouble = 0
+        var games = 0
         var lost = 0
         var leftBook = 0
         var lastLeftMove: Int? = null
         var newest = Int.MAX_VALUE
+        var lastPlayedAtMs: Long? = null
     }
 
-    /**
-     * The line to train next, or null while the history is too short to say (the Academy then stays as it is).
-     * Among the lines of openings played at least [MIN_IN_OPENING] times from the player's side, the winner is the one with most
-     * weighted trouble (games lost, games the player left the book in), then the most played, then the most recent.
-     */
-    fun suggest(games: List<OpeningGame>, packs: Map<String, TrainingPack>): OpeningSuggestion? {
+    private class Tallies(val lines: List<Tally>, val inOpening: Map<String, Int>)
+
+    /** Lines of openings played from the pack's side at least [MIN_IN_OPENING] times, most "trouble" first (see [suggest]). */
+    private fun tally(games: List<OpeningGame>, packs: Map<String, TrainingPack>): Tallies? {
         if (games.size < MIN_GAMES) return null
         val tallies = LinkedHashMap<Triple<String, String, PackSide>, Tally>()
         val inOpening = HashMap<String, Int>()
@@ -160,13 +162,37 @@ object OpeningHistory {
             val left = game.exit?.byPlayer == true
             t.weight += w
             t.trouble += w * ((if (lost) 1 else 0) + (if (left) 1 else 0))
+            t.games++
             if (lost) t.lost++
             if (left) { t.leftBook++; if (t.lastLeftMove == null) t.lastLeftMove = game.exit?.moveNumber }
             t.newest = minOf(t.newest, i)
+            game.playedAtMs?.let { at -> t.lastPlayedAtMs = maxOf(t.lastPlayedAtMs ?: at, at) }
         }
-        val best = tallies.values.filter { (inOpening[it.pack.id] ?: 0) >= MIN_IN_OPENING }
+        val lines = tallies.values.filter { (inOpening[it.pack.id] ?: 0) >= MIN_IN_OPENING }
             .sortedWith(compareByDescending<Tally> { it.trouble }.thenByDescending { it.weight }.thenBy { it.newest }.thenBy { it.pack.id }.thenBy { it.lineId })
-            .firstOrNull() ?: return null
+        return Tallies(lines, inOpening)
+    }
+
+    /** One opening the player plays: the [lineId] to train in it is the one with most trouble ([suggest]'s rule), [games] counts the whole opening. */
+    data class PlayedOpening(val pack: TrainingPack, val lineId: String, val games: Int, val window: Int, val lastPlayedAtMs: Long?)
+
+    /** Every opening the player plays often enough to be a habit, one entry each, the most troubled first. Empty with too little history. */
+    fun played(games: List<OpeningGame>, packs: Map<String, TrainingPack>): List<PlayedOpening> {
+        val t = tally(games, packs) ?: return emptyList()
+        return t.lines.groupBy { it.pack.id }.map { (packId, lines) ->
+            PlayedOpening(lines.first().pack, lines.first().lineId, t.inOpening.getValue(packId), games.size, lines.mapNotNull { it.lastPlayedAtMs }.maxOrNull())
+        }
+    }
+
+    /**
+     * The line to train next, or null while the history is too short to say (the Academy then stays as it is).
+     * Among the lines of openings played at least [MIN_IN_OPENING] times from the player's side, the winner is the one with most
+     * weighted trouble (games lost, games the player left the book in), then the most played, then the most recent.
+     */
+    fun suggest(games: List<OpeningGame>, packs: Map<String, TrainingPack>): OpeningSuggestion? {
+        val t = tally(games, packs) ?: return null
+        val best = t.lines.firstOrNull() ?: return null
+        val inOpening = t.inOpening
         val main = best.pack.lines.first().id == best.lineId
         return OpeningSuggestion(
             packId = best.pack.id, lineId = best.lineId, title = best.pack.title,

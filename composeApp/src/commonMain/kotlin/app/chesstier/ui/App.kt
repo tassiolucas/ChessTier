@@ -404,7 +404,10 @@ fun ChessTierApp(
                                 )
                             }
                             Destination.TodayReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) }, startReviewing = true, onSessionStep = goBack)
-                            Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) })
+                            Destination.LessonReview -> app.chesstier.ui.lessons.MistakeReviewScreen(
+                                facade, onBack = goBack, onPlay = { stack = stack.selectTab(Destination.FreePlay) },
+                                topics = app.chesstier.ui.lessons.rememberTouchedSelection(facade), onOpenTopic = { stack = stack.push(it) },
+                            )
                             Destination.Academy -> {
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
