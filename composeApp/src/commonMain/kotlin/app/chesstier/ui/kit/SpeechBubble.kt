@@ -173,16 +173,20 @@ fun TypingSpeechBubble(
     showAllAtOnce: Boolean = false,
     /** True while something covers the bubble (a dialog): nothing is typed or revealed by the voice until it goes away. */
     paused: Boolean = false,
+    /** AC-PAR-12: page read, kept by the caller above a layout that may rebuild the bubble elsewhere. Null: the bubble keeps it. */
+    page: Int? = null,
+    onPageChange: ((Int) -> Unit)? = null,
 ) {
     val parsed = remember(pages) { pages.map(::parseTermMarks) }
     // AC-PAR-12: the page being read survives a recreation (rotation, font change); it comes back whole, not typed again.
-    var savedPage by rememberSaveable(pages) { mutableStateOf(0) }
+    var ownPage by rememberSaveable(pages) { mutableStateOf(0) }
+    val savedPage = page ?: ownPage
     var state by remember(pages) {
         val plain = parsed.map { it.plain }
         val page = savedPage.coerceIn(plain.indices)
         mutableStateOf(TypewriterState(plain, page, if (page > 0) plain[page].length else 0).let { if (showAllAtOnce) it.tap() else it })
     }
-    SideEffect { savedPage = state.page }
+    SideEffect { if (onPageChange != null) onPageChange(state.page) else ownPage = state.page }
     // The sync follows the audio only if the cue is this page's line and has timings; otherwise normal typing.
     val synced = cue?.takeIf { !paused && !showAllAtOnce && it.alignment != null && cleanForSpeech(pages[state.page]) == it.text }
     LaunchedEffect(showAllAtOnce) { if (showAllAtOnce) state = state.tap() }

@@ -1,6 +1,9 @@
 package app.chesstier.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -106,7 +109,7 @@ class ChallengeNoticeFlowScreenshotTest {
         assertTrue(kotlin.math.abs(first - facade.remainingMs(PlayerColor.WHITE)!!) >= 1_000, "AC-PAR-11: the rule of the clock outside the notice changed")
     }
 
-    @Test fun `AC-PAR-12 the page of the notice survives a rotation`() = runSkikoComposeUiTest(size = Size(720f, 1280f), density = Density(2f, 1f)) {
+    @Test fun `AC-PAR-12 the page of the notice survives a recreation of the activity (theme, font)`() = runSkikoComposeUiTest(size = Size(720f, 1280f), density = Density(2f, 1f)) {
         val pages = listOf("um", "dois", "tres")
         // A recreation (rotation, font change): the composition is dropped and built again over the state that was saved.
         var alive by mutableStateOf(true)
@@ -127,6 +130,53 @@ class ChallengeNoticeFlowScreenshotTest {
         alive = true; waitForIdle()
         onNodeWithText("dois").assertExists()
         onNodeWithText("um").assertDoesNotExist()
+    }
+
+    /** The same composition of the real screen, resized from portrait to landscape and back: no recreation, the layout switches (manifest configChanges). */
+    private fun ComposeUiTest.rotatingScreen(facade: TrainingFacade, landscape: () -> Boolean) {
+        val coach = momentCoach(CoachCharacters.Sarah, raffi)
+        setContent {
+            ChessTierTheme(night = false) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalCoach provides coach) {
+                    PaperBackground {
+                        val size = if (landscape()) androidx.compose.ui.unit.DpSize(800.dp, 360.dp) else androidx.compose.ui.unit.DpSize(360.dp, 800.dp)
+                        Box(Modifier.requiredSize(size)) { PlayScreen(facade, {}, false, {}, {}, opponentId = raffi.id) }
+                    }
+                }
+            }
+        }
+        waitUntil(timeoutMillis = 30_000L) { facade.gameActive.value && facade.moves.value.isEmpty() }
+    }
+
+    @Test fun `AC-PAR-12 the page of the notice stays when the same screen is rotated to landscape and back`() = runSkikoComposeUiTest(size = Size(1600f, 1600f), density = Density(2f, 1f)) {
+        val facade = newFacade()
+        var landscape by mutableStateOf(false)
+        rotatingScreen(facade) { landscape }
+        val page2 = "Ele ajusta a força conforme a partida."
+        waitUntil(timeoutMillis = 10_000L) { onAllText(page1) }
+        onNodeWithTag("speech-bubble").performClick()
+        waitUntil(timeoutMillis = 10_000L) { onAllText(page2) }
+        for (turn in 1..2) {
+            landscape = !landscape; waitForIdle()
+            onNodeWithText(page2).assertExists()
+            assertEquals(0, onAllNodesWithTextCount(page1), "AC-PAR-12: back on page 1 after turning (turn $turn)")
+        }
+        // Page 3: the clock stays held and the last tap still closes the notice, across the turns.
+        onNodeWithTag("speech-bubble").performClick()
+        waitUntil(timeoutMillis = 10_000L) { onAllText(page3) }
+        val held = facade.remainingMs(PlayerColor.WHITE)!!
+        for (turn in 1..2) {
+            landscape = !landscape; waitForIdle()
+            onNodeWithText(page3).assertExists()
+            assertEquals(0, onAllNodesWithTextCount(page2), "AC-PAR-12: back to page 2 after turning (turn $turn)")
+        }
+        Thread.sleep(1_500); waitForIdle()
+        assertEquals(held, facade.remainingMs(PlayerColor.WHITE), "AC-PAR-12: the clock ran while the notice was open")
+        onNodeWithTag("speech-bubble").performClick()
+        waitForIdle()
+        val atClose = facade.remainingMs(PlayerColor.WHITE)!!
+        Thread.sleep(1_500); waitForIdle()
+        assertTrue(kotlin.math.abs(atClose - facade.remainingMs(PlayerColor.WHITE)!!) >= 1_000, "AC-PAR-12: the last tap did not close the notice")
     }
 
     @Test fun `AC-PAR-13 the options menu opens by a short and by a long touch`() = runSkikoComposeUiTest(size = Size(720f, 1280f), density = Density(2f, 1f)) {

@@ -37,6 +37,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlin.math.ceil
 import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.kit.LocalBubbleLines
@@ -134,6 +138,8 @@ fun MatchContent(
     bubblePaused: Boolean = false,
     board: @Composable BoardColumnScope.() -> Unit,
 ) {
+    // AC-PAR-12: the page being read lives above the layout switch (portrait/landscape), which moves the bubble to another place in the tree.
+    var bubblePage by rememberSaveable(bubblePages) { mutableStateOf(0) }
     BoxWithConstraints(modifier.fillMaxSize()) {
     val landscape = maxWidth > maxHeight
     // The landscape panel is what the board leaves (62 % of the width at most, a square of the height) minus the paddings; narrow, the bust stacks over the bubble and has no room to spare.
@@ -150,7 +156,7 @@ fun MatchContent(
             if (landscape && state.showMoveBar) MoveBar(state.moves, barPly, onNavigate, anchorPly = cursor.shownPly)
             // #632: same for the player's line (turn and his clock): at font 1,3 it sat under the fold, behind the choice bar; with a wide panel it stays in view next to the move bar.
             if (widePanel) PlayerRow(state, gameOver)
-            if (withTutor) OpponentRow(state, bubblePages, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, bubblePaused, underBubble)
+            if (withTutor) OpponentRow(state, bubblePages, bubblePage, { bubblePage = it }, onTermClick, onBubbleTap, onNotationTap, speechCue, showAllAtOnce, bubblePaused, underBubble)
             else EngineRow(state, underBubble)
             aboveBoard()
             board()
@@ -198,7 +204,7 @@ fun GameHeader(plate: String, onBack: () -> Unit, onMenu: (() -> Unit)? = null) 
 }
 
 @Composable
-private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean, bubblePaused: Boolean, underBubble: @Composable () -> Unit) {
+private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, bubblePage: Int, onBubblePage: (Int) -> Unit, onTermClick: ((String) -> Unit)?, onBubbleTap: () -> Unit, onNotationTap: ((String) -> Unit)?, speechCue: app.chesstier.speech.SpeechCue?, showAllAtOnce: Boolean, bubblePaused: Boolean, underBubble: @Composable () -> Unit) {
     CoachRow(
         name = state.opponentName,
         pose = state.pose,
@@ -207,7 +213,7 @@ private fun OpponentRow(state: MatchUiState, bubblePages: List<String>, onTermCl
         beside = { if (state.showClocks) GameClock(state.opponentClockSeconds, state.opponentClockRunning) },
         underBubble = underBubble,
     ) {
-        TypingSpeechBubble(bubblePages, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce, paused = bubblePaused)
+        TypingSpeechBubble(bubblePages, page = bubblePage, onPageChange = onBubblePage, tailSide = TailSide.Start, onTermClick = onTermClick, onFinishedTap = onBubbleTap, onMove = onNotationTap, cue = speechCue, showAllAtOnce = showAllAtOnce, paused = bubblePaused)
     }
 }
 

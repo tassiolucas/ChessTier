@@ -95,7 +95,7 @@
 ### AC-PAR-12: a página do aviso sobrevive à rotação
 - **Pedido:** QA do #1002, issue #1008 (item 2): girar o aparelho com o aviso aberto voltava para a página 1.
 - **Critério:** a página que a pessoa está lendo no balão volta inteira (sem ser digitada de novo) depois de girar o aparelho ou trocar a fonte.
-- **Prova:** unit de tela `ChallengeNoticeFlowScreenshotTest` (`AC-PAR-12`; vermelho sem a correção, verde com ela).
+- **Prova:** unit de tela `ChallengeNoticeFlowScreenshotTest`: `AC-PAR-12 the page of the notice stays when the same screen is rotated to landscape and back` (a mesma composição de `PlayScreen` trocada de retrato para paisagem e de volta, nas páginas 2 e 3, relógio parado e toque final fechando o aviso; vermelho sem a correção, verde com ela) e `AC-PAR-12 the page of the notice survives a recreation of the activity (theme, font)` (recriação real, com `SaveableStateRegistry`). A rotação não recria a Activity (`configChanges`), por isso a página mora em `MatchContent`, acima da troca de layout.
 - **Roteiro:** desktop-print
 - **Issue/PR:** #1008
 - **Status conhecido:** no PR.
