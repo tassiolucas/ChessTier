@@ -78,6 +78,37 @@ class LessonPuzzleUnavailableTest {
         check(count("lesson-puzzle-unavailable") == 0 && count("lesson-puzzle-loading") == 0)
     }
 
+    /**
+     * AC-AUL-36 (#704, intermitente do #1009): o efeito da tela reinicia quando o progresso muda enquanto espera o banco
+     * (aqui, Dev Mode liga e desliga). O "Carregando…" não pode ficar preso: ao fim da carga a posição abre.
+     * Determinístico: o banco só termina quando o teste libera [gate]; sem relógio de parede na causa.
+     */
+    @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+    @Test fun loadingStateIsNotStuckWhenTheEffectRestartsDuringTheBankLoad() = runScreenTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val loader = app.chesstier.puzzle.PuzzleBankLoader(
+            read = { gate.await(); app.chesstier.resources.Res.readBytes(app.chesstier.ui.PUZZLES_PATH).decodeToString() },
+            dispatcher = kotlinx.coroutines.Dispatchers.Default,
+        )
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = loader,
+            lessonPacks = { floor -> if (gate.isCompleted) readLessonPack(floor) else null },
+        )
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
+        check(await(5_000) { count("lesson-puzzle-loading") == 1 }) { "cold open must show the loading state" }
+        // Progress changes while the bank loads (the effect restarts and is cancelled mid-wait); the load then ends.
+        facade.confirmDevMode(); mainClock.advanceTimeBy(200)
+        gate.complete(Unit)
+        runBlocking { loader.awaitLoaded() }
+        mainClock.advanceTimeBy(200)
+        facade.disableDevMode(); mainClock.advanceTimeBy(200)
+        check(await(30_000) { count(PUZZLE_BOARD_TAG) == 1 || count("lesson-puzzle-retry") == 1 }) {
+            "stuck: loading=" + count("lesson-puzzle-loading") + " after the bank finished"
+        }
+        check(count("lesson-puzzle-loading") == 0)
+    }
+
     /** Wall-clock deadline: the desktop `waitUntil` never times out when the condition cannot hold, so the test would hang instead of failing. */
     private fun androidx.compose.ui.test.ComposeUiTest.await(ms: Long, cond: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms

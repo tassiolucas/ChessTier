@@ -148,7 +148,7 @@ Prioridade 0–100 (o app já usa 90+ como fala de prioridade alta na `SpeechQue
 | P2 | **Peão passado avança / coroação** | Peão passado chega à 6ª ou 7ª fileira; coroação. Só lance do jogador (promoção do tutor sai pelos alertas). **Final de rei e peão (#758, decisão do Tássio 30/11): se o mesmo lance cria a regra do quadrado, o P1 do quadrado fala primeiro e o aviso do peão fica para um lance seguinte, se ainda fizer sentido (AC-TUT-11).** | 60 / 85 | 10 / 4 plies | `PLANO.avanca`, `PLANO.coroa` |
 | P4 | **Roque** | Primeiro roque de cada lado. | 45 (jogador) / 40 (tutor) | 1 por lado | `ROQUE.*` |
 | P5 | **Troca** | Captura seguida de recaptura (2 plies) com material igual e ≥ 8 peças maiores e menores. Damas trocadas valem mais. A fala depende de quem está na frente (chance ≥ 65, ≤ 35, ou igual). | 40 / damas 60 | 10 plies | `TROCA.*` |
-| P6 | **Nome da abertura** | Família nova pelo livro (`BOOK_OPENING`). Uma fala por família (36 do `ideas.json` mais Londres, Peão da Dama e Rei Cavalo). **O nome sai no lance em que a partida entra na família** (ex.: Rei Cavalo no 2.Cf3, Italiana no 3.Bc4, Ruy Lopez no 3.Bb5), mesmo logo depois do nome da família anterior; não espera a janela de rotina e não se repete enquanto a partida segue dentro da família (#740, AC-TUT-06). Classe L. | 60 | 1 por família | `NOME.*` |
+| P6 | **Nome da abertura** | Família nova pelo livro (`BOOK_OPENING`). Uma fala por família (36 do `ideas.json` mais London, Peão da Dama e Rei Cavalo). **O nome sai no lance em que a partida entra na família** (ex.: Rei Cavalo no 2.Cf3, Italiana no 3.Bc4, Ruy Lopez no 3.Bb5), mesmo logo depois do nome da família anterior; não espera a janela de rotina e não se repete enquanto a partida segue dentro da família (#740, AC-TUT-06). Classe L. | 60 | 1 por família | `NOME.*` |
 | P7 | **Saiu do livro** | Primeiro lance do jogador depois que o livro acaba. | 45 | 1 por partida | `ABERTURA.saiu` |
 | F1 | **Fase nova** | Muda a fase (regra da seção 2). | 50 | 1 por fase | `FASE.meio`, `FASE.final` |
 | F2 | **Estado da partida** | A chance do jogador cruza 70% ou 30% pela primeira vez; histerese (reseta entre 40% e 60%). Se continua ≤ 15%, avisa de novo a cada 22 plies, com outra frase. | 55 / 50 | 16 / 22 plies | `ESTADO.melhor/pior` |
@@ -473,7 +473,7 @@ Os 156 bordões estão no **Anexo B**. O guia de tom da Sarah (`docs/coach/sarah
 
 ### 8.3 Partida C: a posição que vira e desvira
 
-[Lichess `48pqG1UH`](https://lichess.org/48pqG1UH). Você joga de **pretas** contra o Sistema Londres. A posição oscila: o tutor erra no lance 27 e você chega a 88%, deixa passar uma peça de graça no lance 28 (cai a 62%) e deixa uma torre solta no lance 30 (de 68% para 11%). Termina em mate no lance 43. **85 meios-lances; hoje a Sarah fala em 68%, o Phael em 67%; proposto 24%.**
+[Lichess `48pqG1UH`](https://lichess.org/48pqG1UH). Você joga de **pretas** contra o Sistema London. A posição oscila: o tutor erra no lance 27 e você chega a 88%, deixa passar uma peça de graça no lance 28 (cai a 62%) e deixa uma torre solta no lance 30 (de 68% para 11%). Termina em mate no lance 43. **85 meios-lances; hoje a Sarah fala em 68%, o Phael em 67%; proposto 24%.**
 
 | Lance | Situação | Hoje (Sarah) | Hoje (Phael) | Proposto (Sarah) |
 |---|---|---|---|---|
@@ -817,7 +817,7 @@ Registro "voz do app" (#368). Texto falado já limpo dos `[[ ]]`: o número de c
 | `NOME.34` | Esse é o Ataque da Torre: um esquema sólido com o bispo fora da cadeia de peões. | 80 |
 | `NOME.35` | Essa é a Abertura Ponziani: as brancas preparam o avanço do peão da dama com um peão de apoio. | 94 |
 | `NOME.36` | Esse é o Jogo do Centro: as brancas abrem o centro cedo e trazem a dama para o jogo. | 84 |
-| `NOME.37` | Esse é o Sistema Londres: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo. | 98 |
+| `NOME.37` | Esse é o Sistema London: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo. | 98 |
 | `NOME.38` | Essa é a Abertura do Peão da Dama: as brancas ocupam o centro com um peão e desenvolvem com calma. | 98 |
 | `NOME.39` | Essa é a Abertura do Rei Cavalo: as brancas desenvolvem o cavalo e atacam o peão central das pretas. | 100 |
 

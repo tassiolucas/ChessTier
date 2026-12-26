@@ -84,7 +84,7 @@ internal object CatalogKeys {
         val family = detail.substringBefore(',').substringBefore(':').trim().takeIf { it.isNotEmpty() } ?: return null
         val pt = OpeningNames.translate(family)
         val byFamily = familyClip(pt, catalog)
-        // "Queen's Pawn Game: Accelerated London System" é Londres, não "Abertura do Peão da Dama": quando a família é só o rótulo genérico
+        // "Queen's Pawn Game: Accelerated London System" é London, não "Abertura do Peão da Dama": quando a família é só o rótulo genérico
         // do primeiro lance, a variante que o livro completo nomeia é que diz qual abertura é (#766).
         if (OpeningBook.OpeningName(pt, 0).isGeneric) variantClip(detail, catalog)?.let { return it }
         return byFamily
@@ -93,7 +93,7 @@ internal object CatalogKeys {
     private fun familyClip(pt: String, catalog: EventCatalog): VoiceClip? =
         catalog.family("NOME").firstOrNull { it.text.contains(pt, ignoreCase = true) } ?: catalog.alias(pt) ?: catalog.shortName(pt)
 
-    /** O clipe da variante ("Sistema Acelerado de Londres" contém "Sistema de Londres"); a variante vem em pt-BR, já traduzida pelo livro. */
+    /** O clipe da variante ("Sistema London Acelerado" contém "Sistema London"); a variante vem em pt-BR, já traduzida pelo livro. */
     private fun variantClip(detail: String, catalog: EventCatalog): VoiceClip? {
         val variant = OpeningNames.translate(detail).substringAfter(", ", "").substringBefore(',').trim().takeIf { it.isNotEmpty() } ?: return null
         return catalog.nameWithin(variant)

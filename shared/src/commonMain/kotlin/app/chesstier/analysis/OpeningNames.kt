@@ -16,10 +16,18 @@ object OpeningNames {
     private fun translateSegment(segment: String): String {
         val chunks = chunk(segment.split(' ').filter { it.isNotEmpty() })
         val headAt = chunks.indexOfFirst { it is Chunk.Raw && HEADS.containsKey(it.word) }
-        if (headAt < 0) return chunks.joinToString(" ") { render(it, feminine = false) }
-        val head = HEADS.getValue((chunks[headAt] as Chunk.Raw).word)
+        if (headAt < 0) return chunks.withIndex().joinToString(" ") { (i, c) ->
+            // Já em pt-BR ("Sistema London"): traduzir de novo não pode virar "Sistema de Londres" (a tradução é idempotente).
+            if (c is Chunk.Raw && c.word == LONDON && (chunks.getOrNull(i - 1) as? Chunk.Raw)?.word == "Sistema") LONDON else render(c, feminine = false)
+        }
+        val headWord = (chunks[headAt] as Chunk.Raw).word
+        val head = HEADS.getValue(headWord)
         val rest = chunks.filterIndexed { i, _ -> i != headAt }
-        return (listOf(head.pt) + rest.map { render(it, head.feminine) }).joinToString(" ")
+        // #789: o Dono decidiu "Sistema London" no app inteiro (nunca "de Londres"), e o nome vem colado ao "Sistema":
+        // "Accelerated London System" → "Sistema London Acelerado". "London Defense" (Grob, Escocesa) segue "Defesa de Londres".
+        val (london, others) = if (headWord == "System") rest.partition { it is Chunk.Raw && it.word == LONDON } else emptyList<Chunk>() to rest
+        val words = london.map { LONDON } + others.map { render(it, head.feminine) }
+        return (listOf(head.pt) + words).joinToString(" ")
     }
 
     /** Agrupa palavras em frases fixas (a mais longa vence); o resto fica cru. */
@@ -57,6 +65,8 @@ object OpeningNames {
         }
         return raw.replace(core, pt)
     }
+
+    private const val LONDON = "London"
 
     private val HEADS = mapOf(
         "Defense" to Head("Defesa", true), "Defence" to Head("Defesa", true),

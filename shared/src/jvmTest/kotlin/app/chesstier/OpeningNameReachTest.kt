@@ -61,7 +61,7 @@ class OpeningNameReachTest {
     fun londonIsNamedTheSameWayByBothBooksAndSpeaksTheLondonClip() {
         val line = "d2d4 d7d5 c1f4".split(' ')
         val embedded = OpeningBook.withEmbeddedBook { OpeningBook.mostSpecificName(line) }!!.name
-        assertEquals("Sistema de Londres", embedded) // era "Sistema London": a tela mostrava um nome e a lista de falas outro
+        assertEquals("Sistema London", embedded) // #789: o Dono decidiu "Sistema London" (antes "Sistema de Londres"); tela, livro e fala dizem o mesmo
         assertEquals("NOME.37", clipFor(embedded)?.id)
         assertEquals("NOME.37", clipFor("London System")?.id)
     }

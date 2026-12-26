@@ -149,6 +149,12 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: AcademyWelcomeScrollTest, HelpDocsTest e goldens boas-vindas regravados; prints antes/depois. Falta QA no aparelho."
   },
+  "AC-ACA-26": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: MasteryTest, AcademyTrainingRewardFacadeTest e TrainingRewardTest (vermelho sem a correção, verde com ela); prints em docs/screenshots/maestria. Falta QA no aparelho."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
@@ -1402,6 +1408,12 @@
     "roteiro": "unit (SarahVoiceCoverageTest, LessonVoiceRealManifestTest) e maestro",
     "status": "pendente",
     "ultima_evidencia": "2026-12-20: MP3 PASSOS.intro_zero.1 gerado e publicado no R2 (sarah/2, 758 falas), manifest na fixture; falta o Tássio ouvir no aparelho."
+  },
+  "AC-VOZ-20": {
+    "issue": "#789",
+    "roteiro": "unit (SistemaLondonNameTest, OpeningNameReachTest, OpeningNamesFamiliesTest) e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: nome, livros, ficha e migração do perfil no PR do #789; falta o Gestor gerar o clipe NOME.37 com o texto novo."
   },
   "AC-AUL-45": {
     "issue": "#963",

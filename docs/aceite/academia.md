@@ -237,3 +237,12 @@
 - **Roteiro:** desktop-print
 - **Issue/PR:** #979
 - **Status conhecido:** pedido novo.
+
+### AC-ACA-26: estrelas, medalha e XP nos treinos da Academia sem capítulos
+- **Pedido:** "melhorar a usabilidade, a parte da academia de xadrez, deixar ela dopaminérgica de uma maneira que o treino de Aberturas, Meio de Jogo, Táticas e Finais fique viciante" (Tássio, 2026-12-24); decisão de 2026-12-25: aglutinar na principal o que só existia na branch `feat/historico-engajamento-f2`.
+- **Critério:** um treino sem capítulos (Finais, Meio-jogo e abertura de linha curta, que cabe em um capítulo) guarda as melhores estrelas (regra das lições: 3 = sem erro e sem pedir o lance, 2 = sem pedir, 1 = concluído) e uma medalha que só sobe: bronze = concluído uma vez; prata = uma rodada limpa; ouro = rodadas limpas em dois dias diferentes. A tela de fim mostra a medalha, as estrelas e o que falta para a próxima, com a mesma placa "Domínio" e os mesmos quadradinhos dos capítulos; a lista de Finais e a de aberturas mostram o mesmo selo na linha do treino feito. O treino paga 20 XP mais 5 por estrela acima da melhor (refazer sem melhorar paga só o treino). Aberturas com capítulos seguem o AC-ACA-23 e o AC-ACA-24, sem medalha nem XP em dobro. O Dev Mode não grava nem paga. O progresso salvo fica na chave nova `academy-mastery.v1`; nenhum dado existente muda de formato.
+- **Prova:** unit `MasteryTest` e `AcademyTrainingRewardFacadeTest`; tela `TrainingRewardTest`; prints em `docs/screenshots/maestria/`.
+- **Roteiro:** unit e desktop-print
+- **Issue/PR:** #979
+- **Status conhecido:** pedido novo.
+

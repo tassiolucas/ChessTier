@@ -156,7 +156,7 @@ md.push('| Ficha | Elo do pacote | Partidas na faixa-alvo | Sem variante | ≥5%
 md.push('|---|---|---:|---:|---:|---:|---:|---:|---|---|');
 for (const r of rows) md.push(`| ${r.id} | ${r.elo[0]}–${r.elo[1]} | ${r.total.toLocaleString('pt-BR')} | ${pct(r.baseShare)} | ${r.ge5} | ${r.ge2} (${pct(r.cov2)}) | ${r.ge1} (${pct(r.cov1)}) | ${r.n80} | ${r.top.map(([k, s]) => `${k} ${pct(s)}`).join('; ')} | ${r.missingTop.map(([k, s]) => `${k} ${pct(s)}`).join('; ') || '—'} |`);
 md.push('\n### Tabela B2 — continuações por lances (sem depender de nomes; contam só a ordem de lances)\n');
-md.push('"Top-N cobre" = parte das partidas que passam pela âncora (faixa-alvo) coberta pelas N continuações mais jogadas de 4/6/8 meios-lances (partidas que terminam antes não entram na soma; por isso os números caem com a profundidade). Serve de contraprova onde o Lichess não tem nomes (Londres, Colle, Ataque Índio do Rei etc.).\n');
+md.push('"Top-N cobre" = parte das partidas que passam pela âncora (faixa-alvo) coberta pelas N continuações mais jogadas de 4/6/8 meios-lances (partidas que terminam antes não entram na soma; por isso os números caem com a profundidade). Serve de contraprova onde o Lichess não tem nomes (London, Colle, Ataque Índio do Rei etc.).\n');
 md.push('| Ficha | Âncora (lances) | Partidas | Top-10 em +4 | Top-20 em +6 | Top-30 em +8 | 3 continuações mais jogadas (+4 meios-lances) |');
 md.push('|---|---|---:|---:|---:|---:|---|');
 for (const r of rows) md.push(`| ${r.id} | ${r.anchorMoves} | ${r.total.toLocaleString('pt-BR')} | ${pct(r.c4)} | ${pct(r.c6)} | ${pct(r.c8)} | ${r.top4.map(([k, s]) => `${k} ${pct(s)}`).join('; ')} |`);
