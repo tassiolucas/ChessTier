@@ -537,7 +537,7 @@
     "issue": "#1016",
     "roteiro": "unit",
     "status": "pendente",
-    "ultima_evidencia": "2026-12-26: OnDemandNetEngineTest (9 testes novos); falta o QA no aparelho."
+    "ultima_evidencia": "2026-12-26: OnDemandNetEngineTest (17 testes novos); falta o QA no aparelho."
   },
   "AC-JOG-17": {
     "issue": "#958",

@@ -45,8 +45,34 @@ class EngineNets(
 
     fun allCached(keys: List<String>) = keys.all { cachedPath(it) != null }
 
-    /** Checks the cached files of [keys] and deletes those that are surely corrupt; returns the deleted keys. */
-    suspend fun discardCorrupt(keys: List<String>): List<String> = emptyList() // red stub
+    /**
+     * Checks the cached files of [keys] and deletes those that are surely corrupt; returns the deleted keys. Meant to run
+     * only after the engine failed with files in place (the nets are big), never on every start. Takes the same lock as
+     * [ensure], so a download of the analyst waits for it and then finds the files it needs.
+     *
+     * What a file must hash to: a Stockfish net carries the first 12 hex digits of its sha256 in its name, so it is
+     * checked even without internet. A Maia net has no hash in its name and the app keeps none: it is checked against the
+     * manifest, and without the manifest it is kept (a file that cannot be checked is never deleted).
+     */
+    suspend fun discardCorrupt(keys: List<String>): List<String> = lock.withLock {
+        var manifest: AssetManifest? = null
+        var manifestAsked = false
+        val removed = mutableListOf<String>()
+        for (key in keys) {
+            val path = enginePathOf(key) ?: continue
+            if (disk.finalPath(path) == null) continue
+            val prefix = key.takeIf { it.startsWith("stockfish/nn-") }?.substringAfter("nn-")
+            val expected: String? = prefix ?: run {
+                if (!manifestAsked) { manifestAsked = true; manifest = source.manifest()?.let(AssetManifest::parse) }
+                manifest?.engines?.get(key)?.sha256
+            }
+            if (expected == null) continue
+            val actual = disk.sha256OfFinal(path) ?: continue
+            val good = if (prefix != null) actual.startsWith(prefix) else actual == expected
+            if (!good) { disk.delete(path); removed += key }
+        }
+        removed
+    }
 
     /** Downloads the missing nets (resuming partial files). Never throws except on cancellation. */
     suspend fun ensure(keys: List<String>): NetResult = lock.withLock {

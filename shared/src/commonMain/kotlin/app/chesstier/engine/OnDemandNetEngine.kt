@@ -43,6 +43,10 @@ class OnDemandNetEngine(
         if (nets.allCached(keys)) {
             log("rede em cache ${keys.joinToString()}")
             if (switchToReal()) return
+            // The files are there but the real engine would not run: [markRealFailed] already checks them in the background.
+            active = light
+            light.start(settings)
+            return
         }
         val missing = keys.filter { nets.cachedPath(it) == null }
         if (missing.isNotEmpty()) log("rede ausente ${missing.joinToString()}: baixando")
@@ -100,6 +104,23 @@ class OnDemandNetEngine(
         active = light
         realFailed = true
         try { real.stop() } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+        checkNetsInBackground()
+    }
+
+    /**
+     * After a failure, in the background (the basic engine answers meanwhile): a net on disk that does not match its hash is
+     * deleted and downloaded again by [fetch]; if every file checks out the failure had another cause and nothing is touched.
+     */
+    private fun checkNetsInBackground() {
+        if (download?.isActive == true) return
+        val keys = keysFor(settings)
+        download = scope.launch {
+            val bad = nets.discardCorrupt(keys)
+            if (bad.isEmpty()) { log("rede conferida ${keys.joinToString()}: arquivos bons, o motor real falhou por outro motivo"); return@launch }
+            log("rede corrompida descartada ${bad.joinToString()}: baixando de novo")
+            status(DOWNLOADING)
+            fetch(keys)
+        }
     }
 
     /** A failed download (corrupt file, dropped link) is retried up to [MAX_DOWNLOAD_ATTEMPTS] times with a growing wait. */
