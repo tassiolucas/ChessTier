@@ -53,6 +53,7 @@ import app.chesstier.coach.director.TeachingMoments
 import app.chesstier.analysis.MoveQuality
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -1884,7 +1885,7 @@ class TrainingFacade(
         val previous = engineStop
         engineUp = false
         stopCount++
-        return scope.launch {
+        return scope.launch(start = CoroutineStart.UNDISPATCHED) { // runs inline until it really has to wait: no thread hop for an engine that answers at once
             previous?.join()
             withContext(NonCancellable) {
                 try { engine.stop() } catch (e: Exception) { logError("Falha ao parar o oponente", e) }
@@ -1893,7 +1894,7 @@ class TrainingFacade(
     }
 
     /** Takes the engine to the desired state, in the facade scope; the returned job ends when it is there. */
-    private fun settleEngine(): Job = scope.launch {
+    private fun settleEngine(): Job = scope.launch(start = CoroutineStart.UNDISPATCHED) { // inline until the first real suspension; the rest runs in the facade scope
         engineLock.withLock {
             while (true) {
                 val toStart = gameOpponent
@@ -3266,7 +3267,7 @@ class TrainingFacade(
             }
             "game_over" -> {
                 saveSession(gl, finished = true)
-                if (loop === gl) { wantEngine = false; gameOpponent = null; stopOpponentEngine().join() } // #1018: no process of the opponent outlives its game (the analysis has its own engine)
+                if (loop === gl) { wantEngine = false; gameOpponent = null; stopOpponentEngine() } // #1018: no process of the opponent outlives its game (the analysis has its own engine); the result and the settlement below never wait for it, and the next engine start does (settleEngine)
                 _highlight.value = _highlight.value?.copy(awaitingBoard = false)
                 val pgn = gl.exportPgn(pgnDate())
                 val result = event.detail["result"].orEmpty()

@@ -540,4 +540,40 @@ class OpponentEngineLifecycleTest {
         val facade = replaceAGameAndCutItWhileTheEngineLoads(engine, withPark = false)
         backAndPlayOnce(facade, engine) // a recriação da Activity é seguida pela entrada que abre a partida
     }
+
+    // AC-JOG-19 critério 1: o fim da partida não espera a parada do motor (um processo mudo leva ~2 s para morrer), mas ela acontece
+    // e uma partida nova espera por ela.
+    @Test
+    fun theEndOfTheGameDoesNotWaitForASlowEngineStopButTheStopHappensAndANewGameWaitsForIt() = runTest {
+        val slow = CompletableDeferred<Unit>()
+        val engine = ProcessEngine(slowStop = slow)
+        val facade = facade(engine)
+        facade.beginChallenge(1)
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        facade.startMarkedGame("sarah")
+        val ending = backgroundScope.launch { facade.resign() }
+        until { facade.gameOver.value != null } // o resultado sai com a parada ainda pendente
+        assertTrue("stop-begin" in engine.log && "stop-end" !in engine.log, engine.log.toString())
+        val next = backgroundScope.launch { facade.startGame(PlayerColor.WHITE, null) }
+        withContext(Dispatchers.Default) { delay(300) }
+        assertEquals(listOf("start", "stop-begin"), engine.log, "a partida nova não pode iniciar o motor antes da parada anterior acabar")
+        slow.complete(Unit)
+        ending.join(); next.join()
+        assertEquals(listOf("start", "stop-begin", "stop-end", "start"), engine.log)
+        assertEquals(1, engine.alive, "um motor só")
+    }
+
+    @Test
+    fun theEndOfTheGameStopsTheEngineEvenWithNoNewGame() = runTest {
+        val slow = CompletableDeferred<Unit>()
+        val engine = ProcessEngine(slowStop = slow)
+        val facade = facade(engine)
+        facade.begin()
+        val ending = backgroundScope.launch { facade.resign() }
+        until { facade.gameOver.value != null }
+        slow.complete(Unit)
+        ending.join()
+        until { engine.alive == 0 }
+        assertEquals(0, engine.alive)
+    }
 }
