@@ -2,6 +2,7 @@ package app.chesstier.lessons
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.chesstier.runScreenTest
 import app.chesstier.TrainingFacade
@@ -127,6 +128,51 @@ class LessonPuzzleUnavailableTest {
         gate.complete(Unit)
         check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open once the pack is read; ${screenState(facade)}" }
         check(count("lesson-puzzle-loading") == 0)
+    }
+
+    /**
+     * AC-AUL-36 (#1023): the stop was opened (board shown) and then its run ended outside the screen (another caller of
+     * endPuzzle). Never a bare title: the existing message and "Tentar de novo" show, and the button reopens the position.
+     */
+    @Test fun runEndedAfterTheStopWasOpenedOffersRetryAndReopens() = runScreenTest {
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) })
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open first; ${screenState(facade)}" }
+        runBlocking { facade.endPuzzle() }
+        check(await(5_000) { count("lesson-puzzle-retry") == 1 }) { "run ended: the screen must offer the retry, not a bare title; ${screenState(facade)}" }
+        check(count("lesson-puzzle-unavailable") == 1 && count(PUZZLE_BOARD_TAG) == 0)
+        onNodeWithTag("lesson-puzzle-retry").performClick()
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the retry must reopen the position; ${screenState(facade)}" }
+        check(count("lesson-puzzle-retry") == 0 && facade.puzzleRun.value != null)
+    }
+
+    /**
+     * AC-AUL-36 (#1023): the normal step "Próxima posição" ends one run and opens the next; in between the screen must
+     * not flash the unavailable notice or the retry button, frame by frame, and the next position opens.
+     */
+    @Test fun normalStepBetweenPositionsNeverShowsTheUnavailableNotice() = runScreenTest {
+        // The step is held between "run ended" and "next run opened" (the lock check suspends) so that window spans many frames.
+        val inner = app.chesstier.data.InMemoryProgressRepository()
+        var hold: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+        val progress = object : app.chesstier.data.ProgressRepository by inner {
+            override suspend fun getLessonProgress(tutorId: String) = hold?.await().let { inner.getLessonProgress(tutorId) }
+        }
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), progress = progress, puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) })
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0], autoSolve = true) {} } } }
+        check(await(90_000) { onAllNodes(androidx.compose.ui.test.hasText("Próxima posição")).fetchSemanticsNodes().isNotEmpty() }) { "first position must solve itself; ${screenState(facade)}" }
+        val first = facade.puzzleRun.value!!.puzzleId
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>().also { hold = it }
+        onNodeWithText("Próxima posição").performClick()
+        check(await(5_000) { facade.puzzleRun.value == null }) { "the step must have ended the run; ${screenState(facade)}" }
+        repeat(40) { // ~0.6 s of frames with no run and the next one not yet open
+            check(count("lesson-puzzle-unavailable") == 0 && count("lesson-puzzle-retry") == 0) { "notice flashed between positions; ${screenState(facade)}" }
+            mainClock.advanceTimeBy(16); Thread.sleep(5)
+        }
+        hold = null; gate.complete(Unit)
+        check(await(30_000) { count(PUZZLE_BOARD_TAG) == 1 && facade.puzzleRun.value?.puzzleId.let { it != null && it != first } }) { "the next position must open; ${screenState(facade)}" }
+        check(count("lesson-puzzle-unavailable") == 0 && count("lesson-puzzle-retry") == 0)
     }
 
     /** What the screen shows, for the failure message: loading / locked / unavailable / retry / board, and the facade's current position. */
