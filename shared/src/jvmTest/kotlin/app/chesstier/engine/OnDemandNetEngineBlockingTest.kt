@@ -4,6 +4,7 @@ import app.chesstier.assets.FakeDisk
 import app.chesstier.assets.FakeSource
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -112,5 +113,27 @@ class OnDemandNetEngineBlockingTest {
         engine.stop()
         assertTrue(real.exited.await(5, TimeUnit.SECONDS), "thread still blocked after stop()")
         assertFalse(real.freedByWatchdog, "only stop() may free the read")
+    }
+
+    // AC-JOG-19: sair com o lc0 mudo no meio da leitura (thread de verdade): o stop solta a thread e quem esperava, sem falha nem lance do motor básico.
+    @Test fun stopWithABlockedReadFreesTheThreadAndTheCallerAndIsNotAFailure() = runTest {
+        val real = BlockingEngine(blockStart = false, blockMove = true); val light = Light()
+        val logs = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val dispatcher = dispatcher(onRealThread = false)
+        val engine = OnDemandNetEngine(real, light, nets(cached()), this, log = { logs += it }, engineContext = dispatcher)
+        engine.start(settings)
+        dispatcher.onRealThread = true
+        val outcome = CompletableDeferred<Throwable?>()
+        val move = launch(Dispatchers.Default) {
+            outcome.complete(try { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)); null } catch (e: Throwable) { e })
+        }
+        assertTrue(real.entered.await(5, TimeUnit.SECONDS), "the call never reached the blocked read")
+        engine.stop()
+        assertTrue(real.exited.await(5, TimeUnit.SECONDS), "thread still blocked after stop()")
+        assertFalse(real.freedByWatchdog, "only stop() may free the read")
+        assertTrue(outcome.await() is EngineStoppedException, "the caller of the move was not released as stopped")
+        move.join()
+        assertEquals(0, light.moves, "the light engine must not play for a player who left")
+        assertTrue(logs.none { "falhou" in it }, logs.toString())
     }
 }

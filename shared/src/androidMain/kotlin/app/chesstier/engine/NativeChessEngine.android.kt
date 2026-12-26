@@ -134,8 +134,9 @@ internal class ProcessChessEngine : ChessEngine {
             send("quit")
         } catch (_: Exception) {
         }
-        process?.destroy()
-        process?.waitFor(2, TimeUnit.SECONDS)
+        val proc = process
+        proc?.destroy()
+        if (proc != null && !proc.waitFor(2, TimeUnit.SECONDS)) proc.destroyForcibly() // SIGTERM ignored: no process of the opponent may outlive its game (#1018)
         process = null
         writer = null
         reader = null

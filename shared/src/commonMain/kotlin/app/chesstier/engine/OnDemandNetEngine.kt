@@ -44,6 +44,12 @@ class OnDemandNetEngine(
     /** The call to [real] in flight, so [stop] can cancel it. */
     private var inFlight: Job? = null
 
+    /** What the caller of the call in flight waits on: [stop] fails it at once, so the caller does not sit out the timeout of a mute engine. */
+    private var inFlightResult: CompletableDeferred<*>? = null
+
+    /** Bumped by every [stop]: a call that finds it changed was cut because the player left, not because the engine failed. */
+    private var stops = 0
+
     private fun notice(message: String) {
         if (message == lastNotice) return
         lastNotice = message
@@ -64,7 +70,9 @@ class OnDemandNetEngine(
         val keys = keysFor(settings)
         if (nets.allCached(keys)) {
             log("rede em cache ${keys.joinToString()}")
+            val stopsAtStart = stops
             if (switchToReal()) return
+            if (stops != stopsAtStart) return // stopped while starting: the player left, nothing else may start
             // The files are there but the real engine would not run: [markRealFailed] already checks them in the background.
             active = light
             light.start(settings)
@@ -79,8 +87,10 @@ class OnDemandNetEngine(
     }
 
     override suspend fun stop() {
+        stops++
         download?.cancel()
         inFlight?.cancel()
+        inFlightResult?.completeExceptionally(EngineStoppedException())
         light.stop()
         real.stop() // also when it failed halfway: a half-started process must not stay alive
     }
@@ -98,11 +108,13 @@ class OnDemandNetEngine(
     private suspend fun <T> withFallback(timeoutMs: Long, call: suspend (ChessEngine) -> T): T {
         val engine = current()
         if (engine === light) return call(light)
+        val stopsAtCall = stops
         return try {
             guarded(timeoutMs, "lance") { call(engine) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (stops != stopsAtCall) throw EngineStoppedException() // [stop] killed the process under the call: leaving is not a failure
             log("motor real falhou (${e.message}): jogando com o motor básico")
             markRealFailed()
             call(light)
@@ -134,6 +146,7 @@ class OnDemandNetEngine(
             try { result.complete(call()) } catch (e: Throwable) { result.completeExceptionally(e) }
         }
         inFlight = job
+        inFlightResult = result
         try {
             return withTimeout(timeoutMs) { result.await() }
         } catch (e: TimeoutCancellationException) {
@@ -143,22 +156,32 @@ class OnDemandNetEngine(
             job.cancel()
             throw e
         } finally {
-            if (inFlight === job) inFlight = null
+            if (inFlight === job) { inFlight = null; inFlightResult = null }
         }
     }
 
     /** True when the real engine is running; false (staying on [light]) when it could not start. */
-    private suspend fun switchToReal(): Boolean = try {
-        guarded(START_TIMEOUT_MS, "início") { real.start(settings) }
-        active = real
-        if (lastNotice != null && lastNotice != READY) notice(READY) // the "Baixando…"/"Sem Wi-Fi" notice no longer holds
-        true
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        log("motor real não iniciou (${e.message}): jogando com o motor básico")
-        markRealFailed()
-        false
+    private suspend fun switchToReal(): Boolean {
+        val stopsAtCall = stops
+        return try {
+            guarded(START_TIMEOUT_MS, "início") { real.start(settings) }
+            if (stops != stopsAtCall) { // a stop came in while the process was being spawned: it must not stay alive
+                real.stop()
+                return false
+            }
+            active = real
+            if (lastNotice != null && lastNotice != READY) notice(READY) // the "Baixando…"/"Sem Wi-Fi" notice no longer holds
+            true
+        } catch (e: EngineStoppedException) {
+            false // the player left while it started: not a failure, nothing to fall back to
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (stops != stopsAtCall) return false
+            log("motor real não iniciou (${e.message}): jogando com o motor básico")
+            markRealFailed()
+            false
+        }
     }
 
     private suspend fun markRealFailed() {
@@ -222,3 +245,6 @@ class OnDemandNetEngine(
 
 /** The real engine did not answer in time: a failure (not a cancellation), so the basic engine plays and the nets are checked. */
 class EngineTimeoutException(message: String) : Exception(message)
+
+/** [ChessEngine.stop] cut a call in flight: the player left the game (or it ended). A cancellation, not a failure: nobody falls back or logs it. */
+class EngineStoppedException : CancellationException("motor parado")

@@ -542,4 +542,38 @@ class OnDemandNetEngineTest {
         advanceUntilIdle()
         assertTrue(real.stops >= 1)
     }
+
+    // AC-JOG-19: parar o motor com o lance pendente solta quem espera na hora (sem esperar os 30 s) e não é falha do motor real.
+    @Test fun stopWhileAMuteMoveIsPendingReleasesTheCallerAtOnceAndIsNotAFailure() = runTest(timeout = shortRun) {
+        val real = MuteEngine(muteMove = true); val light = RecordingEngine("light")
+        val logs = mutableListOf<String>()
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null), cachedDisk()), this, log = { logs += it })
+        engine.start(MAIA_1500)
+        var outcome: Throwable? = null
+        val move = launch { try { engine.bestMove(startGame) } catch (e: Throwable) { outcome = e } }
+        runCurrent()
+        engine.stop()
+        runCurrent()
+        assertTrue(move.isCompleted, "quem esperava o lance continuou preso")
+        assertTrue(outcome is EngineStoppedException, "devia sair parado, saiu $outcome")
+        assertEquals(0, currentTime, "esperou o relógio de 30 s")
+        assertEquals(0, light.moves, "o motor básico não joga por quem saiu")
+        assertTrue(logs.none { "falhou" in it }, logs.toString())
+        advanceUntilIdle()
+        assertTrue(logs.none { "falhou" in it }, "o limite de 30 s não pode registrar falha depois da saída: $logs")
+    }
+
+    @Test fun stopWhileTheRealEngineIsStartingLeavesNothingRunningAndNothingFallsBack() = runTest(timeout = shortRun) {
+        val real = MuteEngine(muteStart = true); val light = RecordingEngine("light")
+        val logs = mutableListOf<String>()
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null), cachedDisk()), this, log = { logs += it })
+        val start = launch { engine.start(MAIA_1500) }
+        runCurrent()
+        engine.stop()
+        runCurrent()
+        assertTrue(start.isCompleted)
+        assertEquals(0, currentTime)
+        assertEquals(0, light.started, "o motor básico não inicia por quem saiu")
+        assertTrue(logs.none { "não iniciou" in it || "falhou" in it }, logs.toString())
+    }
 }
