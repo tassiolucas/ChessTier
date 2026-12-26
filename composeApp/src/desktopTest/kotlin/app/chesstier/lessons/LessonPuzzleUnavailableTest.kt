@@ -43,10 +43,10 @@ class LessonPuzzleUnavailableTest {
         runBlocking { facade.initialize(); facade.completeFirstSteps() }
         setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
         // Pack missing and bank may still be loading: the screen must show a way out, never only a dead end.
-        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 || count("lesson-puzzle-retry") == 1 }) { "neither the board nor a retry button" }
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 || count("lesson-puzzle-retry") == 1 }) { "neither the board nor a retry button; ${screenState(facade)}" }
         if (count(PUZZLE_BOARD_TAG) == 0) {
             onNodeWithTag("lesson-puzzle-retry").performClick()
-            check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open after the retry" }
+            check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open after the retry; ${screenState(facade)}" }
         }
     }
 
@@ -104,10 +104,35 @@ class LessonPuzzleUnavailableTest {
         mainClock.advanceTimeBy(200)
         facade.disableDevMode(); mainClock.advanceTimeBy(200)
         check(await(30_000) { count(PUZZLE_BOARD_TAG) == 1 || count("lesson-puzzle-retry") == 1 }) {
-            "stuck: loading=" + count("lesson-puzzle-loading") + " after the bank finished"
+            "stuck after the bank finished; ${screenState(facade)}"
         }
         check(count("lesson-puzzle-loading") == 0)
     }
+
+    /**
+     * AC-AUL-36 (#1023): while the pack is being read (first ensureTrailPuzzle suspended) the screen must already say
+     * "Carregando…"; before, it showed only the title: no board, no loading, no button. Deterministic: the read ends
+     * only when the test releases [gate].
+     */
+    @Test fun screenSaysLoadingWhileThePackIsStillBeingRead() = runScreenTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val facade = TrainingFacade(
+            board = MockChessnutBoard(), random = Random(1), puzzleBankLoader = createPuzzleBankLoader(),
+            lessonPacks = { floor -> gate.await(); readLessonPack(floor) },
+        )
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
+        val deadEnd = await(3_000) { count("lesson-puzzle-loading") == 1 }
+        check(deadEnd) { "pack read in flight: the screen must say loading, never be blank; ${screenState(facade)}" }
+        gate.complete(Unit)
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the board must open once the pack is read; ${screenState(facade)}" }
+        check(count("lesson-puzzle-loading") == 0)
+    }
+
+    /** What the screen shows, for the failure message: loading / locked / unavailable / retry / board, and the facade's current position. */
+    private fun androidx.compose.ui.test.ComposeUiTest.screenState(facade: TrainingFacade) =
+        "screen[loading=${count("lesson-puzzle-loading")} locked=${count("lesson-puzzle-locked")} unavailable=${count("lesson-puzzle-unavailable")} " +
+            "retry=${count("lesson-puzzle-retry")} board=${count(PUZZLE_BOARD_TAG)}] facade[position=${facade.puzzleRun.value?.puzzleId} bankLoading=${facade.puzzleBankLoading}]"
 
     /** Wall-clock deadline: the desktop `waitUntil` never times out when the condition cannot hold, so the test would hang instead of failing. */
     private fun androidx.compose.ui.test.ComposeUiTest.await(ms: Long, cond: () -> Boolean): Boolean {

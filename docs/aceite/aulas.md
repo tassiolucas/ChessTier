@@ -334,9 +334,10 @@
   - Parada liberada com pacote ok abre a posição como antes.
   - Abertura a frio com o banco de puzzles ainda carregando em segundo plano (sem pacote da lição): a tela mostra "Carregando os quebra-cabeças…", nunca "Não há quebra-cabeças disponíveis"; ao terminar o carregamento a posição abre sozinha. A mensagem de vazio (com "Tentar de novo") só aparece depois que o carregamento terminou de verdade. (Pista do QA do #754.)
   - "Carregando os quebra-cabeças…" nunca fica preso: se o progresso muda enquanto a tela espera o banco (a espera é cancelada e recomeçada), o estado de carregando sai junto com a espera e, ao fim da carga, a posição abre (`loadingStateIsNotStuckWhenTheEffectRestartsDuringTheBankLoad`).
+  - Nenhuma tela sem saída (#1023): em nenhum instante a tela da lição fica sem tabuleiro, sem "Carregando os quebra-cabeças…" e sem explicação com botão. Enquanto o pacote da lição está sendo lido, a tela já diz "Carregando os quebra-cabeças…" (`screenSaysLoadingWhileThePackIsStillBeingRead`). Se o teste de abertura falhar, a mensagem traz o estado da tela (carregando, bloqueada, indisponível, tentar de novo, tabuleiro) e a posição atual da fachada.
 - **Prova:** unit (`TrailPuzzleLockedTest`, `LessonPuzzleUnavailableTest`).
 - **Roteiro:** unit
-- **Issue/PR:** #704
+- **Issue/PR:** #704, #1023
 - **Status conhecido:** em desenvolvimento. Não há fallback para outro tema: sem pacote e sem banco, a saída é a mensagem com nova tentativa.
 
 ### AC-AUL-37: todo quebra-cabeça de uma lição exercita o tema do título, em todos os tutores

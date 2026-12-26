@@ -145,7 +145,8 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
             Text(stringResource(Res.string.lesson_puzzle_locked), Modifier.testTag("lesson-puzzle-locked"), color = ChessTier.colors.support)
             return@BoardColumn
         }
-        if (loading) {
+        // #1023: until the effect has settled this stop (pack read in flight), the screen says so instead of staying blank.
+        if (loading || !mounted) {
             TitleLine()
             Text(stringResource(Res.string.lesson_puzzle_loading), Modifier.testTag("lesson-puzzle-loading"), color = ChessTier.colors.support)
             return@BoardColumn
