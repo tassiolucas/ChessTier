@@ -87,11 +87,16 @@ class SarahVoiceVersionTest {
         assertEquals(old.size + 98 + (added intersect lote6).size, new.size, "a v2 tem de ter as falas da v1 mais as 98 dos nomes de abertura (e as do lote 6)")
         for ((hash, entry) in new) {
             val id = text(entry, "id")
-            old[id]?.let { assertEquals(text(it, "text"), text(entry, "text"), "$id: texto mudou entre v1 e v2") }
+            // #789 (AC-VOZ-20): NOME.37 é a única fala cujo texto mudou de propósito ("Sistema Londres" -> "Sistema London"; clipe novo, hash novo).
+            if (id == RENAMED_IN_V2) {
+                assertEquals("Esse é o Sistema London: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo.", text(entry, "text"))
+            } else old[id]?.let { assertEquals(text(it, "text"), text(entry, "text"), "$id: texto mudou entre v1 e v2") }
             assertEquals(voiceLineHash("sarah", 2, text(entry, "text")), hash, "$id: o hash não é o da versão 2")
             assertTrue(text(entry, "bytes").toLong() > 0 && text(entry, "durationMs").toLong() > 0, "$id: sem tamanho ou duração")
         }
         val packs = v2.getValue("packs").jsonObject
         assertEquals(new.keys, packs.values.flatMap { (it as kotlinx.serialization.json.JsonArray).map { h -> h.jsonPrimitive.content } }.toSet())
     }
+
+    private companion object { const val RENAMED_IN_V2 = "NOME.37" }
 }

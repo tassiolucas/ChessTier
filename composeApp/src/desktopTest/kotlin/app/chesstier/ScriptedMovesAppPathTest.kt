@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * AC-VOZ-07 (docs/aceite/voz.md), QA #766 (3ª reprovação): o `free-match?moves=` tinha de jogar a lista no aparelho e a Vienense/Londres
+ * AC-VOZ-07 (docs/aceite/voz.md), QA #766 (3ª reprovação): o `free-match?moves=` tinha de jogar a lista no aparelho e a Vienense/London
  * tinham de ser teoria. O caminho é o do app: redator padrão (`createDefaultCoachWriter`: carregador do livro completo pelo recurso
  * `openings.idx` (índice pré-processado, #789) em `Dispatchers.Default` e `OpeningBook.awaitFullBook` ligado a ele, igual no Android), o facade e o `ScriptedEngine`.
  * Nenhum livro de teste: o que `moves=` joga é lido do mesmo livro que o app usa.
@@ -85,6 +85,6 @@ class ScriptedMovesAppPathTest {
     @Test
     fun londonIsPlayedByTheShortcutAndReadAsTheoryByTheAppsBook() {
         val facade = play("d4,d5,Bf4")
-        assertEquals(MoveQuality.BOOK, facade.analyses.value.first { it.ply == 3 }.quality, "2.Bf4 é o Londres: teoria no livro do app")
+        assertEquals(MoveQuality.BOOK, facade.analyses.value.first { it.ply == 3 }.quality, "2.Bf4 é o London: teoria no livro do app")
     }
 }
