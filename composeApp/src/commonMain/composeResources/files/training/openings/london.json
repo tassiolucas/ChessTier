@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "london",
-  "title": "Sistema Londres",
+  "title": "Sistema London",
   "phase": "opening",
   "eloMin": 600,
   "eloMax": 1399,
@@ -14,7 +14,7 @@
   "lines": [
     {
       "id": "principal",
-      "name": "Sistema Londres",
+      "name": "Sistema London",
       "moves": [
         {
           "san": "d4",

@@ -1,6 +1,6 @@
-# AC-VOZ-07 (aberturas): a Sarah escolhida como adversária diz o NOME das aberturas Vienense, Londres e Caro-Kann (lote 5, #759/#766)
+# AC-VOZ-07 (aberturas): a Sarah escolhida como adversária diz o NOME das aberturas Vienense, London e Caro-Kann (lote 5, #759/#766)
 # Critério do livro (docs/aceite/voz.md): o nome de abertura é fala do catálogo com áudio (nunca TTS). Prova: log `fala owner=sarah ids=NOME.27` (Abertura Vienense),
-# `NOME.37` (Sistema de Londres) e `NOME.09` (Defesa Caro-Kann), nessa ordem (`fala-id`), sem TTS e sem miss. Os textos na tela são passageiros: as esperas deles são `optional`.
+# `NOME.37` (Sistema London) e `NOME.09` (Defesa Caro-Kann), nessa ordem (`fala-id`), sem TTS e sem miss. Os textos na tela são passageiros: as esperas deles são `optional`.
 # Atalho `free-match?tutor=sarah&moves=...`: a partida já nasce contra a Sarah (o mesmo que escolhê-la na sheet "Contra quem você joga?", #792) e `moves=` joga a lista inteira,
 # os dois lados. A lista termina num lance do JOGADOR (o anúncio é evento do jogador): `e4,c6,d4` e não `e4,c6`. O app espera o livro completo antes de jogar a lista.
 # Entre as partidas é `clearState`, não `stopApp`: o app guarda a partida livre e o openLink seguinte a reabria (QA #685).
@@ -40,7 +40,7 @@ appId: chesstier.app
       - tapOn: "Começar"
 - assertNotVisible: "Primeira partida"
 - extendedWaitUntil:
-    visible: ".*Londres.*"
+    visible: ".*London.*"
     timeout: 90000
     optional: true
 - takeScreenshot: ac-voz-07-aberturas-02-londres

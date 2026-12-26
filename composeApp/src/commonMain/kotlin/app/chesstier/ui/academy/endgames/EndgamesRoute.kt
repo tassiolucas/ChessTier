@@ -53,7 +53,7 @@ fun EndgamesRoute(itemId: String?, onBack: () -> Unit) {
     app.chesstier.ui.PlatformBackHandler(enabled = training || lessonId != null, onBack = stepBack)
     if (training && lesson != null && packId != null && themes != null) {
         val subject = TrainingSubject(packId, null, null, TrainingHeading.levels(lesson.level.number, lesson.level.number), stringResource(groupTitle(lesson.group)))
-        TrainingRoute("endgames", subject, themes.reviews, onBack = { training = false }, onFinished = themes.onFinished)
+        TrainingRoute(ENDGAMES_TRACK, subject, themes.reviews, onBack = { training = false }, onFinished = themes.onFinished)
         return
     }
     FullScreenFrame(onBack = stepBack) {

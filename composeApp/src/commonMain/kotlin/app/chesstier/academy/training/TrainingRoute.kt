@@ -22,6 +22,7 @@ import app.chesstier.academy.openings.ReviewBook
 import app.chesstier.journey.EloChange
 import app.chesstier.platform.currentTimeMillis
 import app.chesstier.resources.*
+import app.chesstier.academy.mastery.MasteryUpdate
 import app.chesstier.assets.EmbeddedTrainingPacks
 import app.chesstier.assets.TrainingPackLibrary
 import app.chesstier.training.learn.Chapter
@@ -135,6 +136,8 @@ fun TrainingRoute(
                     onPickChapter = { chapterNumber = it },
                     onChapterFinished = { stars -> chapter?.let { learning.onChapterFinished(subject.id, it.number, stars) } },
                     recordReview = line == null,
+                    // chapters keep their own stars and medal (AC-ACA-23, 24); a variant trained from the history records neither (#467)
+                    track = track.takeIf { chapter == null && line == null },
                 )
             }
         }
@@ -161,12 +164,17 @@ internal fun TrainingContent(
     chapters: List<ChapterRow> = emptyList(), chapter: Int = 1, medal: Medal? = null, onPickChapter: (Int) -> Unit = {}, onChapterFinished: (stars: Int) -> Unit = {},
     /** False for a variant trained from the history (#467): the review schedule belongs to the ficha's main line. */
     recordReview: Boolean = true,
+    /** Track of the pack ("openings", "middlegame", "endgames"), the key of its stars and medal; null where nothing is recorded (AC-ACA-26). */
+    track: String? = null,
 ) {
     // The session is plain mutable state: this counter makes the screen read the flow again after each action.
     var tick by remember { mutableStateOf(0) }
     // Kept across a configuration change: the completion is claimed once, so the "ELO GANHO" card cannot be rebuilt (#609).
     var eloChange by rememberSaveable(stateSaver = EloChangeSaver) { mutableStateOf<EloChange?>(null) }
     var reviewDays by rememberSaveable { mutableStateOf<Int?>(null) }
+    // Not saveable on purpose: after a configuration change the end screen keeps the Elo and the review; the stars stay in the book.
+    var reward by remember { mutableStateOf<MasteryUpdate?>(null) }
+    val mastery = LocalAcademyMastery.current
     val scope = rememberCoroutineScope()
     val view = remember(tick) { flow.view() }
     fun act(block: () -> Unit) { block(); tick++ }
@@ -176,12 +184,13 @@ internal fun TrainingContent(
             val grade = if (flow.unaidedErrors == 0) Grade.PASS else Grade.FAIL
             if (recordReview) reviewDays = reviews.record(subject.id, grade, currentTimeMillis() / DAY_MS).intervalDays
             onChapterFinished(flow.stars)
+            if (track != null) reward = mastery?.record?.invoke(track, subject.id, flow.result) // stars, medal and XP, once (AC-ACA-26)
             scope.launch { eloChange = onFinished() }
         }
     }
     val interaction = trainingInteraction(flow) { act(it) }
     val ctx = trainingContext(subject, flow, eloChange, reviewDays).copy(
-        chapters = chapters, chapter = chapter, medal = medal, chapterStars = flow.stars,
+        chapters = chapters, chapter = chapter, medal = medal, chapterStars = flow.stars, reward = reward,
     )
     val actions = TrainingActions(
         onBack = onBack, onStart = { act(flow::start) }, onTryAgain = { act(flow::tryAgain) }, onSeeMove = { act(flow::askForHelp) },

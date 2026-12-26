@@ -2,7 +2,7 @@ package app.chesstier.training.session
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
-import app.chesstier.stars.StarRule
+import app.chesstier.academy.mastery.TrainingResult
 import app.chesstier.training.learn.PlanQuiz
 import app.chesstier.training.learn.WhyLine
 import app.chesstier.training.pack.PackPhase
@@ -256,7 +256,11 @@ class TrainingFlow(
 
     val unaidedErrors: Int get() = session.unaidedErrors
     /** Stars of the run (AC-ACA-23): the lesson rule over the help asked and the mistakes made without help. */
-    val stars: Int get() = StarRule.of(hintsUsed = actions.count { it == "h" }, mistakes = session.unaidedErrors)
+    val stars: Int get() = result.stars
+
+    /** The training so far as the stars and the medal of the Academy read it (AC-ACA-26): same help count and mistakes as [stars]. */
+    val result: TrainingResult
+        get() = TrainingResult(errors = session.unaidedErrors, helps = actions.count { it == "h" }, bestCombo = combo.best)
     val cardsInPlay: Int get() = session.cardsInPlay
 
     fun view(): TrainingView = settling?.let { TrainingView.Settling(it, settles.getOrNull(1)?.frames?.first()?.fen ?: session.fen, session.pileCounts, session.cardsQueued, session.upcoming(skipTable = false)) } ?: when (session.stage) {

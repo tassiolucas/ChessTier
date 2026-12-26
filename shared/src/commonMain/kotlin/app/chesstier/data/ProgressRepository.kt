@@ -214,7 +214,8 @@ class LocalProgressRepository(
     }
 
     private var stats: app.chesstier.memory.PlayerStats =
-        load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats()
+        (load(KEY_STATS, app.chesstier.memory.PlayerStats.serializer()) ?: app.chesstier.memory.PlayerStats())
+            .let(app.chesstier.memory.OpeningRenames::migrate) // #789: perfis salvos com o nome antigo do Sistema London passam ao nome novo
 
     override suspend fun getStats(): app.chesstier.memory.PlayerStats = mutex.withLock { stats }
 
@@ -266,6 +267,10 @@ class LocalProgressRepository(
         runCatching {
             val obj = json.parseToJsonElement(raw).jsonObject
             val withCoach = if ("coachId" in obj) obj else JsonObject(obj + ("coachId" to JsonPrimitive(LEGACY_COACH_ID)))
+            // AC-TUT-15: a cancelled coach is also rewritten in the file now; only that field changes, so nothing else of the save is touched.
+            if ((obj["coachId"] as? JsonPrimitive)?.content in REMOVED_COACH_IDS) {
+                runCatching { store.putString(KEY_PROFILE, json.encodeToString(JsonObject.serializer(), JsonObject(obj + ("coachId" to JsonPrimitive(NEW_PROFILE_COACH_ID))))) }
+            }
             json.decodeFromJsonElement(PlayerProfile.serializer(), withCoach).let { it.copy(coachId = canonicalCoachId(it.coachId)) }
         }.getOrNull()
     }

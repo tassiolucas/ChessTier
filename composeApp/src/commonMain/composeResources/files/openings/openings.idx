@@ -82,7 +82,7 @@
 82a11ad2f5ebda24	8	Defesa Grünfeld, Variante Três Cavalos
 82ace626cba47d88	9	Abertura Inglesa, Variante Simétrica, Sistema Botvinnik
 82b85420991ef74d
-82bde1bc08258d6c	8	Abertura Réti, Variante Anglo-Eslava, Sistema de Londres Defensive
+82bde1bc08258d6c	8	Abertura Réti, Variante Anglo-Eslava, Sistema London Defensive
 82c8b9d55f2fb2c0
 82cf183a5dbed877
 82cf6ce517f19461	6	Gambito da Dama Aceito, Defesa Gunsberg
@@ -153,7 +153,7 @@
 8500436536259b93
 8501e0ef5b42cab9	15	Defesa Francesa, Variante Winawer, Variante Envenenada Peão
 8502ccd1433d791e
-85189f111b60e1db	11	Sistema de Londres, com Be2
+85189f111b60e1db	11	Sistema London, com Be2
 8525ca89d265fc4f
 852d2f22fed9210d
 853eb3c085e90a60	8	Defesa Eslava, Variante Chebanenko
@@ -172,7 +172,7 @@
 85ab3cb192d7161c
 85ae2d2d2852ed26	7	Defesa Francesa, Variante Henneberger
 85ba1c3f3899849c
-85c71ea101416500	3	Defesa Indiana, Sistema Acelerado de Londres
+85c71ea101416500	3	Defesa Indiana, Sistema London Acelerado
 85d23fc2115b1b66
 85d4e2a7f9108d18	8	Defesa Nimzo-Indiana, Sistema Rubinstein, Variante Taimanov
 85d94dd573732aff
@@ -522,7 +522,7 @@
 8fe477342d4196c8
 8fe6b4271b5d7906	4	Abertura Zukertort, Variante Drunken Cavalry
 8fe74b31d898f192
-900acc4f16c2e3ff	5	Abertura do Peão da Dama, Sistema Acelerado de Londres, Contragambito Steinitz Aceito
+900acc4f16c2e3ff	5	Abertura do Peão da Dama, Sistema London Acelerado, Contragambito Steinitz Aceito
 90230b921c1ac09a
 902491888a7212f0	6	Defesa Neo-Grünfeld, com g3
 902501693faab9b0	6	Defesa Benoni, Variante Hawk
@@ -1574,7 +1574,7 @@ b285f1be1c2612aa	8	Defesa Holandesa, Variante Krause
 b28bdca08d12a53a	18	Ruy Lopez, Fechado, Variante Bogoljubow
 b29bfee70a982938	16	Defesa Petrov, Ataque Clássico, Variante Staunton
 b2a3cd5d53a8b099
-b2a47b3e4658139d	11	Abertura Réti, Variante Anglo-Eslava, Sistema de Londres Defensive
+b2a47b3e4658139d	11	Abertura Réti, Variante Anglo-Eslava, Sistema London Defensive
 b2aba2f8653c8314
 b2c083aedfbecbcd	11	Abertura Polonesa, Linha Rooks Swap
 b2c41e72c3894c65
@@ -1787,7 +1787,7 @@ b9b2b78ef361c714
 b9c7e1e6110c44b3
 b9d0f846e1dbd83e
 b9d34c87d1269a9a	3	Abertura Global
-b9d470d25f67be68	7	Abertura do Peão da Dama, Sistema de Londres
+b9d470d25f67be68	7	Abertura do Peão da Dama, Sistema London
 b9d888b87a59be99
 b9e1adeef9b70446
 b9f696ca519967fe
@@ -2781,7 +2781,7 @@ d97fb7965bf87585
 d98709f58b308cfa	11	Abertura Vienense, Variante Paulsen, Gambito Pollock
 d989870059d92aa5
 d997314851dfba6e	4	Abertura Bird, Gambito Hobbs-Zilbermints
-d999f6716867af90	9	Sistema de Londres, Variante Envenenada Peão
+d999f6716867af90	9	Sistema London, Variante Envenenada Peão
 d9a617e19c81134e	10	Defesa Inglesa, Gambito Hartlaub Aceito
 d9adfdb60b513f24
 d9ae0b7bd1dcf4a5
@@ -2811,7 +2811,7 @@ da940f84874ec510
 da9bde0a7dfb3629
 daa1cc98c5a8901e	21	Gambito da Dama Recusado, Defesa Semi-Tarrasch, Variante Kmoch
 daabe7ebe270ca26	2	Defesa Escandinava
-dab94e8daac8f724	9	Abertura Réti, Variante Anglo-Eslava, Sistema de Londres Defensive
+dab94e8daac8f724	9	Abertura Réti, Variante Anglo-Eslava, Sistema London Defensive
 dabd703726d1ec5e
 dad5d7858adefa1d	7	Defesa Caro-Kann, Ataque Hillbilly, Gambito Schaeffer
 daeac63debe8ad80
@@ -3178,7 +3178,7 @@ e6942d08369afd44
 e6a3faab92684b20
 e6becd195075a972
 e6c5f1f8a19903fd
-e6c8ccf55beb98c4	5	Abertura do Peão da Dama, Sistema de Londres, com e6
+e6c8ccf55beb98c4	5	Abertura do Peão da Dama, Sistema London, com e6
 e6d2bb3938c28536	12	Gambito do Rei Aceito, Gambito Salvio, Defesa Santa Maria
 e6e537a643165aec	5	Abertura do Centro
 e6eba6a8edbd2264	15	Gambito da Dama Recusado, Defesa Ortodoxa, Linha Bd3
@@ -3860,7 +3860,7 @@ fbeb505d3ac3fc58	19	Defesa Índia do Rei, Variante Ortodoxa, Sistema Clássico, 
 fbf36bc811ecf066	9	Defesa Grünfeld, Variante Russa
 fbf3da10f97e312c
 fbf796eeca03c8e3
-fbfedd35ff83900c	9	Sistema de Londres, com Bd3
+fbfedd35ff83900c	9	Sistema London, com Bd3
 fc156cff9de02aeb	7	Abertura do Bispo, Gambito Pachman
 fc268aa87a8151c3
 fc2e9108f4bc26dc
@@ -3896,7 +3896,7 @@ fd4c8a437baeaca8	19	Defesa Semi-Eslava, Variante Stoltz, Variante do Centro, Lin
 fd5241c3f38b3aed
 fd551150c82e045a	7	Defesa Caro-Kann, Variante do Avanço, Ataque Van der Wiel
 fd5e8fd5822ca4e2	14	Abertura dos Quatro Cavalos, Variante Espanhola, Variante Svenonius
-fd65c2d9f63c134c	7	Sistema de Londres
+fd65c2d9f63c134c	7	Sistema London
 fd6b5c1a08edeea2	5	Defesa Holandesa, Gambito Manhattan, Anti-Leningrad
 fd6b9c13c0454460	3	Abertura do Peão do Rei, Ataque Napoleon
 fd704257e094c488
@@ -4103,7 +4103,7 @@ f566a63d9114ad	12	Defesa Grünfeld, Variante Lundin
 4720082064b7780
 47253e39c9f6e97
 48c8f6474ab3733	12	Defesa Francesa, Variante Tarrasch, Variante Fechada
-49092bdde00656b	10	Abertura do Peão da Dama, Sistema de Londres, Variante Pterodactyl
+49092bdde00656b	10	Abertura do Peão da Dama, Sistema London, Variante Pterodactyl
 493c27659567012
 4a5fc95834acd24
 4ab63c3eddd4570	4	Defesa Indiana, Defesa Invertida Chigorin
@@ -4868,7 +4868,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 1da98dd0b5155e23
 1daf9410141ff7bd	7	Defesa Holandesa, Gambito Krejcik, Gambito Tate
 1db8c6dac0732410	5	Defesa Siciliana, Variante Moscow
-1dbc98f121b561f8	8	Sistema de Londres
+1dbc98f121b561f8	8	Sistema London
 1dc3fc4a4924fe76
 1dc7030c8643e39e
 1dcbf1456564f5e9
@@ -5725,7 +5725,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 37b46b8819d9b675
 37bac7b72d6c5240
 37be453b9cf6f66b	16	Defesa Francesa, Variante Winawer, Variante Posicional
-37c315eea23094a5	6	Abertura do Peão da Dama, Sistema Acelerado de Londres, Contragambito Steinitz, Contragambito Morris Aceito
+37c315eea23094a5	6	Abertura do Peão da Dama, Sistema London Acelerado, Contragambito Steinitz, Contragambito Morris Aceito
 37da24f4c8d213e9
 37e0563a6db57524	3	Abertura do Peão do Rei, Ataque Wayward Dama
 37e0b9824b3c6c2f	13	Ruy Lopez, Aberto, Ataque Friess
@@ -5739,7 +5739,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 37f5edb9b487d2d0	5	Abertura do Peão da Dama, Gambito Hübsch
 37f6adbc9a88b226	5	Defesa Siciliana, Gambito Portsmouth
 3812c721415a0829	10	Abertura Italiana, Variante Clássica, Giuoco Pianissimo, com a6
-382c8a2277b2afb6	6	Abertura do Peão da Dama, Sistema de Londres, com e6
+382c8a2277b2afb6	6	Abertura do Peão da Dama, Sistema London, com e6
 383391ab9a7079ac
 383822f30a6b58b7	17	Defesa Francesa, Variante Winawer, Variante Posicional
 383bdcb2fe047e3c	5	Defesa Petrov, Ataque Moderno
@@ -5973,7 +5973,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 3f7c47b72da6e0c6
 3f99811cec4bdcb0	6	Abertura Réti, Variante do Avanço, Gambito Michel
 3f9b4d7547b069de
-3fa032a7302ac088	9	Abertura do Peão da Dama, Sistema de Londres
+3fa032a7302ac088	9	Abertura do Peão da Dama, Sistema London
 3fa1f1e7475404a0	17	Gambito da Dama Recusado, Defesa Ortodoxa, Linha Bd3
 3fa21c7af9c74f71
 3fb7e9a867de2a31
@@ -6077,7 +6077,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 42bd0e79ef78d31e
 42dad4ec27d8a350	6	Defesa Benoni, Defesa Tcheca Benoni
 42dbeaed0d5d9ecd
-42e17466b2fda682	5	Abertura do Peão da Dama, Sistema Acelerado de Londres, Contragambito Steinitz, Contragambito Morris
+42e17466b2fda682	5	Abertura do Peão da Dama, Sistema London Acelerado, Contragambito Steinitz, Contragambito Morris
 42e19d92462891d3
 42ead7dbd4dbd067	14	Ruy Lopez, Fechado, Contra-ataque Trajkovic
 42f1e45f83d88ce7
@@ -6086,7 +6086,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 42fe04bdf1198baa	6	Defesa Benoni, Antigo Benoni, Variante Schmid
 431d7644e6625771	16	Defesa Eslava, Variante de Troca, Variante Trifunovic
 4332398bf1fc3098	5	Abertura Inglesa, Variante Anglo-Holandesa, Gambito Chabanon
-4345549a7a2608d0	5	Defesa Indiana, Sistema de Londres
+4345549a7a2608d0	5	Defesa Indiana, Sistema London
 434701407c66dd5e	18	Ruy Lopez, Fechado, Defesa Breyer
 43484a7c2ba3495e
 43643b7381aef79a	3	Abertura do Peão do Rei, Abertura Mengarini
@@ -6700,7 +6700,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 56ad619b955db4ac	9	Defesa Índia do Rei, Variante Kramer
 56e672e071cc894b
 56f1b04457e995f9
-56f39189dddb6c87	11	Abertura do Peão da Dama, Sistema de Londres
+56f39189dddb6c87	11	Abertura do Peão da Dama, Sistema London
 56f4049a98ee2cfe
 57047fa02ec2ef2b
 570506e9bf502e11
@@ -6747,7 +6747,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 5886bd4fbffbbf1c
 58b7ff5802d05e68
 58c625e3f05c6d8a
-58ccf9a7b4b8ad90	3	Abertura do Peão da Dama, Sistema Acelerado de Londres
+58ccf9a7b4b8ad90	3	Abertura do Peão da Dama, Sistema London Acelerado
 58ce22fe315e53c8	5	Defesa Siciliana, Variante Kramnik
 58d449be04d4b127
 58d51a422629a121
@@ -7008,7 +7008,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 60794c4ea31c0306
 6079ac5a9fcb9718	19	Defesa Índia do Rei, Variante Ortodoxa, Ataque Bayonet, Linha Sokolov
 607ace2c8b4082d7	8	Defesa Holandesa, Gambito Staunton, Variante Chigorin
-607c1e0d0a89408c	5	Abertura do Peão da Dama, Sistema de Londres
+607c1e0d0a89408c	5	Abertura do Peão da Dama, Sistema London
 608fb4bbc18196b8	7	Abertura do Peão do Rei, Abertura Tayler
 609216aef52cb374
 609329586330f9b6
@@ -7048,7 +7048,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 6173956e2875488e	6	Abertura Inglesa, Defesa Agincourt, Defesa Catalã
 61785308e9e82e9b
 6184a53441eb957d	8	Gambito do Rei Aceito, Gambito do Bispo, Contragambito Bryan
-6188a5bbe9b9ee02	9	Abertura Réti, Variante Anglo-Eslava, Sistema de Londres Defensive
+6188a5bbe9b9ee02	9	Abertura Réti, Variante Anglo-Eslava, Sistema London Defensive
 619933bc3c5a6633
 6199b2d36e2b99d4	8	Defesa Pterodactyl, Fianqueto, Dama Pterodactyl
 619f7f0e0da22cb6
@@ -7255,7 +7255,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 6779182bd543fef7	9	Gambito do Rei Aceito, Gambito Allgaier
 677b382a8ac23e2a	5	Defesa Holandesa, Gambito Manhattan, Linha Anti-Clássica
 678f395195ba1a71
-679242a613023568	4	Abertura do Peão da Dama, Sistema Acelerado de Londres, Contragambito Steinitz
+679242a613023568	4	Abertura do Peão da Dama, Sistema London Acelerado, Contragambito Steinitz
 679696be2fa63c5f
 679f4a3a4cf4a03e
 67c0aeba66a70f0d
@@ -7336,7 +7336,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 6a053ae29d4e3e65	13	Abertura Inglesa, Variante Simétrica, Sistema Botvinnik Invertido, com Nf3
 6a0b45f29e518e47	9	Gambito Blackmar-Diemer, Defesa Zeller, Ataque Soller
 6a24afdaec698b76	8	Abertura Inglesa, Variante do Rei Inglesa, Variante Quatro Cavalos, Variante Bradley Beach
-6a292d83d8fb7393	10	Sistema de Londres, com Be2
+6a292d83d8fb7393	10	Sistema London, com Be2
 6a3736389fbd1041	11	Defesa Alekhine, Variante Hunt, Gambito Lasker Simul
 6a39b6f6c7989250
 6a4e291d2bb2b2c8
@@ -7569,7 +7569,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 7270f418666e1c87
 727448a5ba83c653
 729482f2f3beaece
-7294be52808d98f2	9	Sistema de Londres, com Be2
+7294be52808d98f2	9	Sistema London, com Be2
 72a12240fbe88151
 72a1b89781f6d877
 72b722c4f7a96a63	17	Gambito da Dama Aceito, Defesa Clássica, Sistema Alekhine, Linha Principal
@@ -7817,7 +7817,7 @@ ffe0cbdee145eda	3	Abertura Grob, Gambito Grob
 7a61bd1f4b5bdd07	8	Defesa Holandesa, Gambito Staunton, Variante Nimzowitsch
 7a67ac70428a2cdb
 7a6d40b77f76714c
-7a762488001bcf20	5	Sistema de Londres
+7a762488001bcf20	5	Sistema London
 7a7ca9edafe9dc6b
 7a88d85d7c0c43c5
 7a8c4c323d7dee03

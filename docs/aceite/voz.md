@@ -203,3 +203,14 @@
 - **Roteiro:** unit (`SarahVoiceCoverageTest`, `LessonVoiceRealManifestTest`) e maestro
 - **Issue/PR:** #949
 - **Status conhecido:** código pronto no PR do #949 (catálogo `PASSOS.intro_zero.1`, `speak = true`, `SPOKEN_STRINGS`, testes). Falta o Gestor gerar e publicar o MP3 no host (`docs/voz/lote6-gerar-e-publicar.md`, 135 caracteres) e levar o manifest para a fixture; até lá os gates de voz ficam vermelhos de propósito.
+
+### AC-VOZ-20: a abertura chama-se "Sistema London" no app inteiro (tela, livro, ficha e fala)
+- **Pedido:** decisão do Dono em 2026-12-25 (comentário no #789): "usar **Sistema London**", em todas as variantes, inclusive a acelerada. Antes, o texto menor dizia "Sistema Acelerado de Londres" e a fala e a lista diziam "Sistema de Londres".
+- **Critério:**
+  1. O nome que aparece (ficha da Academia, treino, faixa da abertura na partida, livro embutido e livro completo `openings.idx`) é "Sistema London"; a variante acelerada é "Sistema London Acelerado". Nenhum "Londres" sobra, exceto na "Defesa de Londres" (Grob e Escocesa), que não muda.
+  2. 1.d4 d5 2.Bf4 faz a Sarah dizer `NOME.37`, com o texto "Esse é o Sistema London: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo."
+  3. Perfis salvos com o nome antigo como chave (estatísticas por abertura, `stats.v1`) continuam valendo: a carga troca o nome e soma as contagens.
+- **Prova:** teste (nomes dos livros, da ficha e da fala; nenhum "Londres" fora da "Defesa de Londres"; migração do perfil) e print da ficha da abertura e do nome na partida.
+- **Roteiro:** unit (`SistemaLondonNameTest`, `OpeningNameReachTest`, `OpeningNamesFamiliesTest`) e desktop-print (`FichaPlansPrintScreenshotTest`, `OpeningStripScreenshotTest`)
+- **Issue/PR:** #789
+- **Status conhecido:** texto, livros e migração prontos no PR do #789. Falta o Gestor gerar e publicar o clipe da `NOME.37` com o texto novo (o hash do clipe leva o texto) e levar o manifest para a fixture; até lá o gate `SarahCatalogManifestTextTest` fica vermelho de propósito e a fala sai só em texto, sem som (AC-VOZ-17).

@@ -125,3 +125,32 @@ data class CoachMemory(
         fun from(stats: PlayerStats) = CoachMemory(StatsUpdater.recurring(stats), stats.gamesCounted)
     }
 }
+
+/**
+ * #789: o Dono decidiu "Sistema London" no app inteiro. As estatísticas por abertura são salvas com o NOME traduzido como chave
+ * ("Abertura do Peão da Dama, Sistema de Londres, com e6"), então perfis antigos trazem o nome velho. Reescreve só as frases do
+ * Sistema London (nunca "Defesa de Londres", do Grob e da Escocesa) e SOMA as contagens quando o nome novo e o velho já existem
+ * lado a lado. Idempotente: roda a cada carga e não muda um perfil já migrado.
+ */
+object OpeningRenames {
+    private val OLD_TO_NEW = listOf(
+        "Sistema Acelerado de Londres" to "Sistema London Acelerado",
+        "Sistema de Londres" to "Sistema London",
+        "Sistema Londres" to "Sistema London",
+    )
+
+    fun key(old: String): String = OLD_TO_NEW.fold(old) { name, (from, to) -> name.replace(from, to) }
+
+    fun migrate(stats: PlayerStats): PlayerStats {
+        if (stats.openings.keys.all { key(it) == it }) return stats
+        val merged = LinkedHashMap<String, Counts>()
+        // Leitura + escrita comuns: LinkedHashMap.merge só existe na JVM (não compila no iOS).
+        for ((name, counts) in stats.openings) {
+            val k = key(name)
+            val a = merged[k]
+            merged[k] = if (a == null) counts else
+                Counts(a.hits + counts.hits, a.misses + counts.misses, a.games + counts.games, a.totalMisses + counts.totalMisses, maxOf(a.cleanStreak, counts.cleanStreak))
+        }
+        return stats.copy(openings = merged)
+    }
+}

@@ -271,6 +271,21 @@ class TrainingFacade(
     /** Saved reading of the game history for the Academia card and the Treino livre (#467): computed once per set of games, never while a screen waits. */
     val historyInsights = app.chesstier.academy.openings.HistoryInsightsAccess(app.chesstier.academy.openings.HistoryInsightsStore(boardStore))
 
+    /** Stars and medals of the Academy trainings that have no chapters (AC-ACA-26), in the same local store as the rest of the Academy. */
+    val academyMastery = app.chesstier.academy.mastery.MasteryStore(boardStore)
+
+    /**
+     * An Academy training without chapters (an ending, a middlegame theme or a short opening) reached its end (AC-ACA-26): keeps
+     * the best stars and the medal, and pays the XP of the training plus one star's worth for each star above the best so far,
+     * so repeating a known line is practice and not a farm. Null in Dev Mode, which neither saves nor pays (as the chapters).
+     */
+    fun recordAcademyTraining(track: String, id: String, result: app.chesstier.academy.mastery.TrainingResult): app.chesstier.academy.mastery.MasteryUpdate? {
+        if (_devMode.value) return null
+        val update = academyMastery.record(track, id, result, engagement.today())
+        gainXp(listOf(app.chesstier.xp.XpSource.TRAINING_DONE) + List(update.starsGained) { app.chesstier.xp.XpSource.STAR })
+        return update
+    }
+
     /** Um capítulo terminou com [stars]; só as estrelas a mais que o melhor anterior rendem XP (anti-farm). Dev Mode não grava nem paga. */
     fun onChapterFinished(packId: String, chapter: Int, stars: Int) {
         if (_devMode.value) return

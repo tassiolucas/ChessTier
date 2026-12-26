@@ -109,11 +109,11 @@ class VoiceCheckTest(unittest.TestCase):
         self.assertTrue(run(ok[::-1], "ordem-balao=OPINIAO,PARTIDA.mova"))
         self.assertTrue(run(ok[:1], "ordem-balao=OPINIAO,PARTIDA.mova"))  # a narração nunca saiu
 
-    # AC-VOZ-07 (aberturas): a Sarah diz o nome de cada abertura (NOME.27 Vienense, NOME.37 Londres, NOME.09 Caro-Kann), nessa ordem; id exato, sem prefixo (NOME.09 != NOME.090).
+    # AC-VOZ-07 (aberturas): a Sarah diz o nome de cada abertura (NOME.27 Vienense, NOME.37 London, NOME.09 Caro-Kann), nessa ordem; id exato, sem prefixo (NOME.09 != NOME.090).
     def test_ac_voz_07_opening_names_spoken_in_order(self):
         ok = [fala("12:00:00.000", "NOME.27"), fala("12:00:30.000", "PARTIDA.mova.1"), fala("12:01:00.000", "NOME.37"), fala("12:02:00.000", "NOME.09")]
         self.assertFalse(run(ok, "fala-id=NOME.27,NOME.37,NOME.09"))
-        self.assertTrue(run(ok[:2] + ok[3:], "fala-id=NOME.27,NOME.37,NOME.09"))  # Londres sem nome
+        self.assertTrue(run(ok[:2] + ok[3:], "fala-id=NOME.27,NOME.37,NOME.09"))  # London sem nome
         self.assertTrue(run([fala("12:00:00.000", "NOME.090")], "fala-id=NOME.09"))  # prefixo não vale
         self.assertTrue(run([fala("12:00:00.000", "NOME.37", owner="phael")], "fala-id=NOME.37"))  # só a Sarah conta
         self.assertTrue(run(ok[::-1], "fala-id=NOME.27,NOME.37,NOME.09"))  # fora de ordem

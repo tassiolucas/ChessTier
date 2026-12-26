@@ -51,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
 import app.chesstier.ui.LocalBoardProbe
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,6 +108,8 @@ data class TrainingContext(
     val chapters: List<ChapterRow> = emptyList(), val chapter: Int = 1, val medal: app.chesstier.training.learn.Medal? = null,
     /** Stars earned in this run, for the end screen of a chapter. */
     val chapterStars: Int = 0,
+    /** Stars and medal of the training just finished, for a training without chapters (AC-ACA-26); null where nothing records them. */
+    val reward: app.chesstier.academy.mastery.MasteryUpdate? = null,
 )
 
 @Composable
@@ -579,6 +582,7 @@ private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingAc
                 StarSquares(ctx.chapterStars)
             }
         }
+        ctx.reward?.let { RewardCard(it, Modifier.entering(0)) }
         HardCard(Modifier.fillMaxWidth().entering(0), shadow = 4.dp) {
             BodyText(stringResource(if (v.errors == 0) Res.string.academy_training_done_note else Res.string.academy_training_done_note_errors), size = 16)
         }
@@ -611,3 +615,21 @@ private fun DoneScreen(v: TrainingView.Done, ctx: TrainingContext, a: TrainingAc
 }
 
 private fun String.cap() = replaceFirstChar { it.uppercase() }
+
+/**
+ * The medal of a training without chapters (AC-ACA-26), laid out as the chapter card above it: the plate and the stars in a row,
+ * what the stars were given for and the one line that says what is left for the next medal.
+ */
+@Composable
+private fun RewardCard(reward: app.chesstier.academy.mastery.MasteryUpdate, modifier: Modifier = Modifier) =
+    HardCard(modifier.fillMaxWidth().testTag(TRAINING_REWARD_TAG), shadow = 4.dp) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            MedalChip(reward.after.mastery)
+            StarSquares(reward.stars)
+        }
+        if (reward.leveledUp) Overline(stringResource(Res.string.academy_mastery_up))
+        BodyText(stringResource(starsReasonText(reward.stars)), size = 16)
+        BodyText(stringResource(masteryGoalText(reward.after.goal)), size = 15, color = ChessTier.colors.support)
+    }
+
+const val TRAINING_REWARD_TAG = "training-reward"

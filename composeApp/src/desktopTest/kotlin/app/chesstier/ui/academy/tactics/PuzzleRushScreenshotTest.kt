@@ -91,6 +91,23 @@ class PuzzleRushScreenshotTest {
         onNodeWithTag(RUSH_FINAL_TAG).assertTextEquals("10")
     }
 
+    @Test fun `AC-TRE-36 one solved puzzle reads in the singular and two in the plural`() = runScreenTest {
+        host(); start()
+        play(right)
+        now += 180_000; step(400)
+        onNodeWithText("1 puzzle resolvido").assertExists()
+        held.rush = null; held.result = null; held.tick++
+        mainClock.advanceTimeBy(250)
+        start(); play(right); play(right)
+        now += 180_000; step(400)
+        onNodeWithText("2 puzzles resolvidos").assertExists()
+        held.rush = null; held.result = null; held.tick++
+        mainClock.advanceTimeBy(250)
+        start(); repeat(3) { play(wrong) }
+        step(400)
+        onNodeWithText("0 puzzles resolvidos").assertExists()
+    }
+
     @Test fun `AC-TRE-32 a new record celebrates and is saved and a lower score only shows the record`() = runScreenTest {
         host(); start()
         play(right); play(right)
