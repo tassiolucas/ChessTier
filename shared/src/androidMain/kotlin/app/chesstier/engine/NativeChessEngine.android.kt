@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.analysis.killAndroidProcess
 import app.chesstier.platform.logError
 import app.chesstier.platform.logInfo
 import app.chesstier.assets.androidEngineNets
@@ -88,12 +89,17 @@ internal class ProcessChessEngine : ChessEngine {
         process = proc
         writer = OutputStreamWriter(proc.outputStream)
         reader = BufferedReader(InputStreamReader(proc.inputStream))
-        send("uci")
-        waitFor("uciok")
-        netOptionsFor(settings.kind, pack::stockfishNetOptions).forEach(::send)
-        applyOptions(settings)
-        send("isready")
-        waitFor("readyok")
+        try {
+            send("uci")
+            waitFor("uciok")
+            netOptionsFor(settings.kind, pack::stockfishNetOptions).forEach(::send)
+            applyOptions(settings)
+            send("isready")
+            waitFor("readyok")
+        } catch (error: Throwable) {
+            discard(proc) // a handshake that failed or was cut by stop() must not leave the process it spawned alive
+            throw error
+        }
         loadedKey = key
         logInfo("motor pronto $key", OnDemandNetEngine.ENGINE_LOG_TAG)
         statusListener("$key pronta.")
@@ -130,17 +136,25 @@ internal class ProcessChessEngine : ChessEngine {
     }
 
     private fun stopProcess() {
-        try {
-            send("quit")
-        } catch (_: Exception) {
-        }
         val proc = process
-        proc?.destroy()
-        if (proc != null && !proc.waitFor(2, TimeUnit.SECONDS)) proc.destroyForcibly() // SIGTERM ignored: no process of the opponent may outlive its game (#1018)
         process = null
         writer = null
         reader = null
         loadedKey = null
+        // No "quit": writing or flushing to a frozen process with a full pipe blocks without limit. [killAndroidProcess] sends the
+        // SIGKILL (on Android `destroyForcibly()` is only `destroy()`, a SIGTERM that a frozen process leaves pending, #1018).
+        if (proc != null && !killAndroidProcess(proc)) logInfo("o processo do motor não morreu em tempo", OnDemandNetEngine.ENGINE_LOG_TAG)
+    }
+
+    /** Kills [proc] (this start's own process, never one a later start spawned) and forgets it only if it is still the current one. */
+    private fun discard(proc: Process) {
+        if (process === proc) {
+            process = null
+            writer = null
+            reader = null
+            loadedKey = null
+        }
+        if (!killAndroidProcess(proc)) logInfo("o processo do motor não morreu em tempo", OnDemandNetEngine.ENGINE_LOG_TAG)
     }
 
     private fun applyOptions(settings: EngineSettings) {
