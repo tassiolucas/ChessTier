@@ -2,8 +2,8 @@
 <resources>
     <!-- Sugestão de treino montada pelo histórico de partidas (#467). Só afirma o que o histórico prova. -->
     <string name="academy_history_overline">PELO SEU HISTÓRICO</string>
-    <string name="academy_history_played">Em %1$d das suas últimas %2$d partidas.</string>
-    <string name="academy_history_left">Você saiu do livro na jogada %1$d.</string>
+    <string name="academy_history_played">Em %1$d das suas últimas %2$d partidas.</string>
+    <string name="academy_history_left">Você saiu do livro na jogada %1$d.</string>
     <string name="academy_history_loss_one">1 derrota nesta linha.</string>
     <string name="academy_history_loss_many">%1$d derrotas nesta linha.</string>
     <string name="academy_history_button">Treinar</string>
