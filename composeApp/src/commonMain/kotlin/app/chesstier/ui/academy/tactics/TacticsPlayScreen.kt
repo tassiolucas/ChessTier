@@ -76,8 +76,7 @@ val LocalDailyEpochDay = androidx.compose.runtime.staticCompositionLocalOf<Long?
 private const val REVEAL_STEP_MS = 700L
 
 /** Formats seconds as m:ss. */
-@Composable
-fun clockText(seconds: Int): String = stringResource(Res.string.academy_tactics_clock, seconds / 60, seconds % 60)
+fun clockText(seconds: Int): String = app.chesstier.academy.tactics.clockOf(seconds)
 
 /**
  * What a tactics screen keeps outside the composition (#619): the loaded pool, its progress, the run and the UI state.

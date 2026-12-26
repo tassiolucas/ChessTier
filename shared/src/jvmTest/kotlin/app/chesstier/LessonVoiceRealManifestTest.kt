@@ -139,7 +139,7 @@ class LessonVoiceRealManifestTest {
 
     /** Coach escolhido que não é a Sarah, sem TTS no aparelho e o pacote dela ainda carregando (primeira abertura): a lição toca. */
     @Test fun lessonLinesPlayWhenTheChosenCoachIsNotSarahAndThePackIsStillLoading() =
-        speakAll("PASSOS", idsOf("PASSOS.").take(12), coach = "phael", prepared = false, slowNet = true)
+        speakAll("PASSOS", idsOf("PASSOS.").take(12), coach = "raffi", prepared = false, slowNet = true)
 
     /**
      * AC-VOZ-19 (#949): "essa primeira fala está muda, sem áudio". A abertura de Primeiros passos ("Aqui eu te ensino xadrez do zero…"),

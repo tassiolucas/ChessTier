@@ -97,7 +97,7 @@ class RaffiTomScreenshotTest {
     @Test fun `AC-TUT-13 banner de apresentacao com a fala nova`() {
         val raffi = checkNotNull(Roster.byId("raffi"))
         val scene = ImageComposeScene(720, 1280, Density(2f)) {
-            ChessTierTheme(night = false) { PaperBackground { CompositionLocalProvider(LocalCoach provides momentCoach(CoachCharacters.Lia, raffi)) { IntroFrame(raffi, IntroTimeline(false).stateAt(4000), false, {}, startsLessons = true) } } }
+            ChessTierTheme(night = false) { PaperBackground { CompositionLocalProvider(LocalCoach provides momentCoach(CoachCharacters.Sarah, raffi)) { IntroFrame(raffi, IntroTimeline(false).stateAt(4000), false, {}, startsLessons = true) } } }
         }
         try {
             var image = scene.render(0)

@@ -16,14 +16,14 @@ import kotlin.test.assertEquals
 
 /**
  * AC-VOZ-03 (#650/#768): a fala da Sarah numa lição com outro coach escolhido depende de o manifest dela ficar no repositório.
- * `select("phael")` carrega o manifest do phael (inválido para ele → removido) e o da Sarah ao mesmo tempo; se a gravação do mapa de
- * manifests não é atômica, a remoção do phael sobrescreve o manifest que a Sarah acabou de gravar e as falas dela viram `miss`.
+ * `select("raffi")` carrega o manifest do raffi (inválido para ele → removido) e o da Sarah ao mesmo tempo; se a gravação do mapa de
+ * manifests não é atômica, a remoção do raffi sobrescreve o manifest que a Sarah acabou de gravar e as falas dela viram `miss`.
  * Sem sleep: as duas cargas se encontram numa trava (CountDownLatch) e saem juntas, e o teste espera as corrotinas acabarem (join).
  */
 class VoicePackManifestRaceTest {
     private val manifest = this::class.java.getResource("/fixtures/sarah-manifest-1.json")!!.readText()
 
-    /** As duas cargas de manifest (phael e Sarah) só voltam depois que ambas chegaram: o fim delas é simultâneo. */
+    /** As duas cargas de manifest (raffi e Sarah) só voltam depois que ambas chegaram: o fim delas é simultâneo. */
     private inner class MeetingNet : VoicePackSource {
         private val both = CountDownLatch(2)
         override suspend fun fetchText(url: String): String? {
@@ -48,12 +48,12 @@ class VoicePackManifestRaceTest {
             val job = Job()
             val scope = CoroutineScope(Dispatchers.Default + job)
             val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf("sarah")), MeetingNet(), Disk(), scope)
-            repo.select("phael")
+            repo.select("raffi")
             runBlocking { job.children.toList().joinAll() }
             if (!repo.hasPackFor("sarah")) lost += round
             job.cancel()
         }
-        assertEquals(emptyList<Int>(), lost, "rodadas em que o manifest da Sarah foi sobrescrito pela carga do phael")
+        assertEquals(emptyList<Int>(), lost, "rodadas em que o manifest da Sarah foi sobrescrito pela carga do raffi")
     }
 
     private companion object {

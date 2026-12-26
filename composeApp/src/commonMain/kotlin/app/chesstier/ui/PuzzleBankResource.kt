@@ -12,7 +12,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 /** Puzzle bank (Lichess, CC0) in `composeResources/files`; built by `tools/puzzles`. */
 const val PUZZLES_PATH = "files/puzzles/puzzles.tsv"
 
-/** Reads and parses the ~12k puzzles on `Dispatchers.Default`, never on Main; the facade starts it on `initialize()`. */
+/** Reads the ~12k puzzles on `Dispatchers.Default`, never on Main; the facade starts it on `initialize()`. The parse only splits columns (no moves replayed, AC-TRE-35). */
 @OptIn(ExperimentalResourceApi::class)
 fun createPuzzleBankLoader(dispatcher: CoroutineDispatcher = Dispatchers.Default) = PuzzleBankLoader(
     read = { Res.readBytes(PUZZLES_PATH).decodeToString() },

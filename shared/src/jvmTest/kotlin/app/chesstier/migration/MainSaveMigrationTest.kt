@@ -58,7 +58,7 @@ class MainSaveMigrationTest {
     @Test fun eloCoachAndProfilePreserved() = runTest {
         val p = LocalProgressRepository(freshStore()).getProfile()
         assertEquals(1362, p.estimatedRating) // 1340 + 2 wins and 1 loss recorded by main's Elo update
-        assertEquals("lia", p.coachId)
+        assertEquals("sarah", p.coachId) // o fixture salvou "lia"; cancelada em 25/12/2026, abre com a Sarah (AC-TUT-14)
         assertEquals("Tássio", p.name)
         assertEquals("blunders", p.teachMode)
         assertTrue(p.voiceMuted)
@@ -110,7 +110,7 @@ class MainSaveMigrationTest {
         )
         facade.initialize()
         assertEquals(1362, facade.profile.value.estimatedRating)
-        assertEquals("lia", facade.profile.value.coachId)
+        assertEquals("sarah", facade.profile.value.coachId) // AC-TUT-14
         assertEquals(Roster.all.take(2).map { it.insignia }, facade.journey.value.insignias)
         assertEquals(7, facade.trail.value.completed)
         assertEquals(3, facade.recentGames.value.size)

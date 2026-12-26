@@ -104,14 +104,12 @@ fun LessonRow(
     val labelsOnTop = state == LessonRowState.Current || highlightLabel != null
     Column(modifier.fillMaxWidth().then(surface).then(tap).padding(12.dp)) {
     if (labelsOnTop) {
-        if (highlightLabel != null) Text(highlightLabel, style = ChessTier.type.plate.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = colors.accent)
-        if (kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
+        if (highlightLabel != null) Text(highlightLabel, style = ChessTier.type.plate.copy(fontSize = 12.sp, lineHeight = (12 * LINE_LABEL).sp, fontWeight = FontWeight.Bold), color = colors.accent)
+        if (kindLabel.isNotEmpty()) Text(kindLabel, Modifier.padding(bottom = LABEL_GAP), style = ChessTier.type.plate.copy(fontSize = 11.sp, lineHeight = (11 * LINE_LABEL).sp), color = colors.support)
     }
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    // AC-AUL-52: number, text and the column on the right (button, stars, level) share a line while the longest word of the text fits
+    // beside them; when it does not (small phone, font 1,3) the right column drops under the text, so the card grows and nothing is cut.
+    SideOrStacked(gap = 12.dp) {
         // The number sits with the icon: puzzle stops show a square frame, game stops a filled one.
         val frame = if (kind == LessonRowKind.Puzzle) Modifier.hairline(ink) else Modifier.background(ink)
         Box(Modifier.size(NUMBER_FRAME).then(frame), contentAlignment = Alignment.Center) {
@@ -119,10 +117,10 @@ fun LessonRow(
             val numberColor = if (kind == LessonRowKind.Puzzle) ink else colors.background
             Text(text, style = ChessTier.type.plate.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold), color = numberColor)
         }
-        Column(Modifier.weight(1f)) {
-            if (!labelsOnTop && kindLabel.isNotEmpty()) Text(kindLabel, style = ChessTier.type.plate.copy(fontSize = 11.sp), color = colors.support)
-            Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
-            if (subtitle.isNotBlank()) Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+        Column {
+            if (!labelsOnTop && kindLabel.isNotEmpty()) Text(kindLabel, Modifier.padding(bottom = LABEL_GAP), style = ChessTier.type.plate.copy(fontSize = 11.sp, lineHeight = (11 * LINE_LABEL).sp), color = colors.support)
+            Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = (16 * LINE_SPEECH).sp, fontWeight = FontWeight.SemiBold), color = ink)
+            if (subtitle.isNotBlank()) Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 12.sp, lineHeight = (12 * LINE_SPEECH).sp), color = colors.support)
         }
         Column(horizontalAlignment = Alignment.End) {
             if (state == LessonRowState.Current) {
@@ -132,6 +130,48 @@ fun LessonRow(
             if (showLevel) Text(level.dots(), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
         }
     }
+    }
+}
+
+/** Line spacing of the Penpot design system: 1,3 for Newsreader (text) and 1,25 for Archivo Narrow (labels). */
+private const val LINE_SPEECH = 1.3f
+private const val LINE_LABEL = 1.25f
+
+/** Space between the kind label and the title (4 dp, a step the app already uses). */
+private val LABEL_GAP = 4.dp
+
+/**
+ * Three children: number, text, right column. Side by side (centered, the text takes what is left) when the longest word of the
+ * text fits; otherwise the number and text share the first line and the right column goes below, to the end.
+ */
+@Composable
+private fun SideOrStacked(gap: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { measurables, constraints ->
+        val (numberM, textM, endM) = measurables
+        val g = gap.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val number = numberM.measure(loose)
+        val end = endM.measure(loose)
+        val textMin = textM.minIntrinsicWidth(Int.MAX_VALUE)
+        val side = number.width + g + textMin + g + end.width <= constraints.maxWidth
+        val width = constraints.maxWidth
+        if (side) {
+            val text = textM.measure(loose.copy(maxWidth = (width - number.width - end.width - 2 * g).coerceAtLeast(0)))
+            val h = maxOf(number.height, text.height, end.height)
+            layout(width, h) {
+                number.placeRelative(0, (h - number.height) / 2)
+                text.placeRelative(number.width + g, (h - text.height) / 2)
+                end.placeRelative(width - end.width, (h - end.height) / 2)
+            }
+        } else {
+            val text = textM.measure(loose.copy(maxWidth = (width - number.width - g).coerceAtLeast(0)))
+            val first = maxOf(number.height, text.height)
+            layout(width, first + g + end.height) {
+                number.placeRelative(0, (first - number.height) / 2)
+                text.placeRelative(number.width + g, (first - text.height) / 2)
+                end.placeRelative(width - end.width, first + g)
+            }
+        }
     }
 }
 
@@ -157,19 +197,19 @@ private fun LessonHeader(trail: TutorLessons, progress: LessonProgress, onBack: 
             // The floor and Elo band of the trail's own tutor (#820), not Sarah's fixed "ANDAR 1 · ELO 0–400".
             val floorOf = Roster.byId(trail.tutorId)
             val kicker = floorOf?.let { stringResource(Res.string.intro_floor_elo, it.floor, it.eloMin, it.eloMax) } ?: stringResource(Res.string.lesson_kicker)
-            Text(kicker, style = ChessTier.type.plate.copy(fontSize = 12.sp), color = colors.support)
+            Text(kicker, style = ChessTier.type.plate.copy(fontSize = 12.sp, lineHeight = (12 * LINE_LABEL).sp), color = colors.support)
         }
         Text(trail.theme, style = ChessTier.type.characterName.copy(fontSize = 32.sp), color = colors.ink)
         Text(
             stringResource(Res.string.lesson_progress, current, TutorLessons.STOPS),
-            style = ChessTier.type.plate.copy(fontSize = 12.sp),
+            style = ChessTier.type.plate.copy(fontSize = 12.sp, lineHeight = (12 * LINE_LABEL).sp),
             color = colors.support,
         )
         SegmentBar(progress.completed)
         if (progress.completed > 0) {
             val total = stars.total(trail.tutorId); val max = StarBook.maxFor(trail.lessons.size)
             val a11y = stringResource(Res.string.stars_floor_total_a11y, total, max)
-            Text(stringResource(Res.string.stars_floor_total, total, max), Modifier.semantics { contentDescription = a11y }, style = ChessTier.type.plate.copy(fontSize = 14.sp), color = colors.accent)
+            Text(stringResource(Res.string.stars_floor_total, total, max), Modifier.semantics { contentDescription = a11y }, style = ChessTier.type.plate.copy(fontSize = 14.sp, lineHeight = (14 * LINE_LABEL).sp), color = colors.accent)
         }
     }
 }
@@ -186,12 +226,12 @@ fun ExamRow(title: String, tutorName: String, eloMin: Int, eloMax: Int, unlocked
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = ink)
-            Text(stringResource(Res.string.lesson_exam_desc, tutorName), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+            Text(title, style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = (16 * LINE_SPEECH).sp, fontWeight = FontWeight.SemiBold), color = ink)
+            Text(stringResource(Res.string.lesson_exam_desc, tutorName), style = ChessTier.type.speech.copy(fontSize = 12.sp, lineHeight = (12 * LINE_SPEECH).sp), color = colors.support)
         }
         Column(horizontalAlignment = Alignment.End) {
             if (unlocked) ChessButton(stringResource(Res.string.lesson_boss_challenge, tutorName), ButtonKind.Primary, onChallenge)
-            Text(stringResource(Res.string.lesson_exam_elo, eloMin, eloMax), style = ChessTier.type.plate.copy(fontSize = 12.sp), color = ink)
+            Text(stringResource(Res.string.lesson_exam_elo, eloMin, eloMax), style = ChessTier.type.plate.copy(fontSize = 12.sp, lineHeight = (12 * LINE_LABEL).sp), color = ink)
         }
     }
 }
@@ -239,7 +279,7 @@ fun LessonsContent(
         LessonHeader(trail, progress, onBack, stars)
         Column(Modifier.padding(start = 16.dp, end = 21.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val tutor = Roster.byId(trail.tutorId)
-            if (notice != null) Text(notice, Modifier.fillMaxWidth().then(cardSurface(unlocked = true)).padding(12.dp), style = ChessTier.type.speech.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = colors.ink)
+            if (notice != null) Text(notice, Modifier.fillMaxWidth().then(cardSurface(unlocked = true)).padding(12.dp), style = ChessTier.type.speech.copy(fontSize = 14.sp, lineHeight = (14 * LINE_SPEECH).sp, fontWeight = FontWeight.SemiBold), color = colors.ink)
             ExamRow(tutor?.let(::challengeCardTitle) ?: "Desafio ${trail.tutorName}", trail.tutorName, tutor?.eloMin ?: 0, tutor?.eloMax ?: 0, progress.examUnlocked(trail), onOpenBoss)
             trail.lessons.reversed().forEach { stop ->
                 val state = progress.stateOf(trail, stop.number).toRow()
@@ -269,8 +309,8 @@ fun LessonsContent(
                     modifier = Modifier.testTag(FIRST_STEPS_CARD_TAG),
                 )
             }
-            Text(stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp), color = colors.ink)
-            Text(stringResource(Res.string.lesson_legend), Modifier.padding(bottom = 24.dp), style = ChessTier.type.speech.copy(fontSize = 12.sp), color = colors.support)
+            Text(stringResource(Res.string.lesson_note, trail.tutorName), Modifier.padding(top = 8.dp), style = ChessTier.type.speech.copy(fontSize = 13.sp, lineHeight = (13 * LINE_SPEECH).sp), color = colors.ink)
+            Text(stringResource(Res.string.lesson_legend), Modifier.padding(bottom = 24.dp), style = ChessTier.type.speech.copy(fontSize = 12.sp, lineHeight = (12 * LINE_SPEECH).sp), color = colors.support)
         }
     }
 }

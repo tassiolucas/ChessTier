@@ -29,6 +29,6 @@ class TextOnlyOpinionTest {
 
     @Test
     fun coachesWithoutTheBankKeepTheirVoice() {
-        opinionIntents.forEach { assertTrue(CoachPersonas.Lia.speaksAloud(it)) }
+        opinionIntents.forEach { assertTrue(CoachPersonas.Sarah.speaksAloud(it)) }
     }
 }

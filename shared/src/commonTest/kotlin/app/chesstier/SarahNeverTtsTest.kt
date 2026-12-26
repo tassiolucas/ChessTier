@@ -95,7 +95,7 @@ class SarahNeverTtsTest {
 
     @Test
     fun aSarahLessonWithAnOldPhaelProfilePlaysHerMp3NotTheTts() = runBlocking {
-        val r = rig("phael")
+        val r = rig("raffi")
         r.facade.speakLesson("Pulo certeiro.")
         settle()
         assertTrue(r.logs.any { it.startsWith("play BORDAO.acerto.2") }, "não tocou o MP3 da Sarah: ${r.logs}")
@@ -104,7 +104,7 @@ class SarahNeverTtsTest {
 
     @Test
     fun aSarahLessonLineWithoutAudioStaysTextOnlyEvenWithPhaelActive() = runBlocking {
-        val r = rig("phael")
+        val r = rig("raffi")
         r.facade.speakLesson("Essa fala ainda não tem áudio.")
         settle()
         assertTrue(r.logs.none { "motor=tts" in it }, "foi para o TTS: ${r.logs}")
@@ -113,18 +113,18 @@ class SarahNeverTtsTest {
 
     @Test
     fun phaelOwnLinesWithoutAudioStayTextOnly() = runBlocking {
-        val r = rig("phael")
+        val r = rig("raffi")
         r.facade.speak(null) // sem efeito; garante o facade vivo
         val logs = mutableListOf<String>()
         val engine = PackSpeechEngine(r.repo, Player(), null) { logs += it }
-        engine.speak("Fala do Phael.", VoiceSpec(), emptyList(), "phael") {}
-        assertTrue(logs.any { "owner=phael" in it && "motor=texto" in it }, "AC-VOZ-17: sem clipe, só texto: $logs")
+        engine.speak("Fala do Raffi.", VoiceSpec(), emptyList(), "raffi") {}
+        assertTrue(logs.any { "owner=raffi" in it && "motor=texto" in it }, "AC-VOZ-17: sem clipe, só texto: $logs")
         assertTrue(logs.none { "motor=tts" in it }, "$logs")
     }
 
     @Test
     fun aSarahLineIsNeverTtsWhateverTheActiveCoachIs() = runBlocking {
-        val r = rig("lia")
+        val r = rig("carol")
         val engine = PackSpeechEngine(r.repo, Player(), null) {}
         engine.speak("Sem áudio.", VoiceSpec(), emptyList(), "sarah") {}
         assertTrue(r.logs.none { "motor=tts" in it }, "foi para o TTS: ${r.logs}")
@@ -138,7 +138,7 @@ class SarahNeverTtsTest {
     @Test
     fun freePlayWithSarahInTheHeaderSpeaksHerPackNotTheTtsForEveryIntent() = runBlocking {
         for (intent in freePlayIntents()) {
-            val r = rig("phael", FixedWriter("Pulo certeiro."))
+            val r = rig("raffi", FixedWriter("Pulo certeiro."))
             r.facade.startGame(PlayerColor.WHITE) // Jogo livre: sem oponente da jornada, o cabeçalho mostra a Sarah
             r.facade.speak(UtteranceSpec(intent, event = CommentaryEvent.T1))
             settle()
@@ -149,7 +149,7 @@ class SarahNeverTtsTest {
 
     @Test
     fun freePlayWithSarahAndNoRecordingStaysTextOnly() = runBlocking {
-        val r = rig("phael", FixedWriter("Essa fala ainda não tem áudio."))
+        val r = rig("raffi", FixedWriter("Essa fala ainda não tem áudio."))
         r.facade.startGame(PlayerColor.WHITE)
         r.facade.speak(UtteranceSpec(Intent.PRAISE, event = CommentaryEvent.T1))
         settle()

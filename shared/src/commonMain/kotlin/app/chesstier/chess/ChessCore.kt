@@ -502,11 +502,15 @@ private fun isSquare(s: String): Boolean = s.length == 2 && s[0] in 'a'..'h' && 
 /** Uma lista de lances reproduzida: a posição final, as posições anteriores (uma por lance) e o SAN de cada lance. */
 class Replay(val game: ChessGame, val history: List<ChessGame>, val san: List<String>)
 
+/** Instrumento de teste (AC-TRE-35): quantas vezes [replayMoves] rodou. Os testes contam trabalho com ele, nunca relógio. */
+internal var replayMovesCalls: Long = 0
+
 /**
  * Reproduz [movesUci] a partir de [startFen]. null se o FEN for inválido ou algum lance for ilegal:
  * é o único lugar que repete lances (sessão salva, retomada no GameLoop e fila de análise).
  */
 fun replayMoves(movesUci: List<String>, startFen: String = ChessGame.STARTING_FEN): Replay? {
+    replayMovesCalls++
     val game = runCatching { ChessGame.fromFen(startFen) }.getOrNull() ?: return null
     val history = mutableListOf<ChessGame>()
     val san = mutableListOf<String>()

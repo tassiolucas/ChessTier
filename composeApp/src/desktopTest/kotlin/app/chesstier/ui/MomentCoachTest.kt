@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MomentCoachTest {
-    private val chosen = CoachCharacters.Lia
+    private val chosen = CoachCharacters.Sarah
 
     @Test
     fun floorOneReviewNamesSarah() {
@@ -26,7 +26,7 @@ class MomentCoachTest {
     @Test
     fun outsideTheJourneyKeepsTheChosenCoach() {
         assertEquals(chosen, momentCoach(chosen, null))
-        assertEquals("a Lia", momentCoach(chosen, null).withArticle)
+        assertEquals("a Sarah", momentCoach(chosen, null).withArticle)
     }
 
     @Test

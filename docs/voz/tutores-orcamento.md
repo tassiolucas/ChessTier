@@ -44,7 +44,7 @@ Esse custo é só a geração final, uma vez, com uma tentativa por fala. Regrav
 
 | Tutor | `voice_id` escolhido? | Onde |
 |---|---|---|
-| Raffi, Carol, Roberto, Lygia, Vitor, Kamila, Laura, Thiele, Igor, Raphael, Fabiano | **Não** (os 11) | No repositório só existem `sarah-voice.json` (`RGymW84CSmfVugnA5tvA`) e `phael-voice.json` (`6eJpLYC7DVeE9MCPLCGg`). Nenhum `<tutor>-voice.json`. Sem arquivo, `generate_pack.py` cai no `phael-voice.json`, avisa "é da coach 'phael'" e ignora, e a geração real pede `--voice-id` e `--model`. |
+| Raffi, Carol, Roberto, Lygia, Vitor, Kamila, Laura, Thiele, Igor, Raphael, Fabiano | **Não** (os 11) | No repositório só existem `sarah-voice.json` (`RGymW84CSmfVugnA5tvA`) (o `phael-voice.json` saiu com o cancelamento do Phael, 25/12/2026). Nenhum outro `<tutor>-voice.json`. Sem arquivo próprio, `generate_pack.py` cai no `sarah-voice.json`, avisa que é de outra coach e ignora, e a geração real pede `--voice-id` e `--model`. |
 
 Limite desta conferência: consultei o repositório e a lista de vozes do ElevenLabs (só leitura). Uma busca por nome na biblioteca devolve vozes de terceiros, então não prova o que há na conta. O uso, os créditos e as vagas de voz da conta não puderam ser lidos (a conexão não tem a permissão `user_read`). Se algum tutor já tem voz salva na conta, ela ainda não foi registrada em arquivo.
 

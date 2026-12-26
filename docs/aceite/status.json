@@ -119,6 +119,36 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: DailyPuzzleEloTest vermelho sem a correção, verde com ela; falta QA no aparelho."
   },
+  "AC-ACA-21": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: WhyLineTest, TrainingFlowTest (vermelho com o Guiado antigo, verde com a correção) e TrainingLearnScreenshotTest; prints em docs/screenshots/979-jogar-antes-de-ler. Falta QA no aparelho."
+  },
+  "AC-ACA-22": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: PlanQuizTest, TrainingFlowLearnTest, ShippedLearnTest (pacotes reais) e TrainingLearnScreenshotTest. Falta QA no aparelho."
+  },
+  "AC-ACA-23": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: ChaptersTest, ChapterBookTest, TrainingFlowLearnTest e ShippedLearnTest (todos os capítulos jogam até o fim). Falta QA no aparelho."
+  },
+  "AC-ACA-24": {
+    "issue": "#979",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: ChapterMasteryTest e ChapterBookTest; print da lista de capítulos com a medalha. Falta QA no aparelho."
+  },
+  "AC-ACA-25": {
+    "issue": "#979",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: AcademyWelcomeScrollTest, HelpDocsTest e goldens boas-vindas regravados; prints antes/depois. Falta QA no aparelho."
+  },
   "AC-ANI-01": {
     "issue": "#347 (PR #349, #387), #358 (PR #377, #387)",
     "roteiro": "maestro",
@@ -635,6 +665,24 @@
     "status": "pendente",
     "ultima_evidencia": "FacadeReviewTest.acPar05AGameLostOnTimeWithNothingToReviewSaysTimeNotClean e ...WithKeyMomentSaysTimeInTheOpenReviewAndOnHome, HomeTimeNoteTest.acPar05HomeCardSaysLostOnTimeEvenWithKeyMoments: vermelho sem a correção, verde com ela; QA qabox-1 reprovou a revisão com lance-chave (383ae697), corrigido; falta novo QA no emulador."
   },
+  "AC-PAR-09": {
+    "issue": "#176",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "HumanChallengeTest.acPar09*: ver o PR do #176 (vermelho sem a correção, verde com ela)."
+  },
+  "AC-PAR-10": {
+    "issue": "#176",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "AdaptiveStrengthTest e HumanChallengeTest.acPar10* (faixas 2-4, applyAdaptiveStrength na fachada)."
+  },
+  "AC-PAR-08": {
+    "issue": "#176",
+    "roteiro": "unit e emulador",
+    "status": "pendente",
+    "ultima_evidencia": "ChallengeNoticeScreenshotTest.acPar08*; prints em docs/design/176-aviso-desafio; falta ver no emulador."
+  },
   "AC-REL-01": {
     "issue": "PR #225 e #258 (integração)",
     "roteiro": "unit (script)",
@@ -772,6 +820,12 @@
     "roteiro": "unit, desktop-print e maestro",
     "status": "pendente",
     "ultima_evidencia": "KeyMomentPickerTest e ReviewExplainerTest: vermelho sem a correção, verde com ela; print free-match/revisao-chance-aproveitada no gate."
+  },
+  "AC-REV-13": {
+    "issue": "#1000",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR #1000: MoveBarActiveChipTest (vermelho sem a correção, verde com ela) e prints em retrato e paisagem; falta a aprovação do Dono."
   },
   "AC-TAB-01": {
     "issue": "#346 (PR #350), #475 (aberta: \"não rola; botão Começar fica fora da tela\")",
@@ -1313,6 +1367,24 @@
     "status": "pendente",
     "ultima_evidencia": "PR do #942: 3 botões no Início (HomePlayButtonsTest); falta conferir no iPad."
   },
+  "AC-LAY-18": {
+    "issue": "#979 (PR #997)",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: AcademyDsPr997ScreenshotTest verde; vermelho sem a adequação; prints anexados ao PR. Falta aprovação do Dono."
+  },
+  "AC-LAY-19": {
+    "issue": "#978",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: PuzzleRushDesignSystemScreenshotTest e prints ao lado do Penpot (PR #999); falta a aprovação do Dono."
+  },
+  "AC-LAY-20": {
+    "issue": "#1000",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "PR #1000: MatchDesignSystemScreenshotTest e prints ao lado do Penpot; falta a aprovação do Dono."
+  },
   "AC-REL-15": {
     "issue": "#943",
     "roteiro": "desktop-print",
@@ -1379,11 +1451,71 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: EngagementFacadeTest cobre os 2 passos e a meta; falta QA no aparelho."
   },
+  "AC-TRE-31": {
+    "issue": "#978",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: PuzzleRushTest, RushLadderTest e PuzzleRushScreenshotTest (relógio injetado). Falta QA no aparelho."
+  },
+  "AC-TRE-32": {
+    "issue": "#978",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: RushRecordTest e PuzzleRushScreenshotTest (celebração, Reduzir movimento). Falta QA no aparelho."
+  },
+  "AC-TRE-33": {
+    "issue": "#978",
+    "roteiro": "desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-23: PuzzleRushScreenshotTest e goldens da Início regravados; prints antes/depois em docs/screenshots/978-corrida-de-puzzles. Falta QA no aparelho."
+  },
   "AC-AUL-47": {
     "issue": "#968",
     "roteiro": "unit e desktop-print",
     "status": "pendente",
     "ultima_evidencia": "2026-12-22: unit (ErrorHelpFollowsThePieceTest) e tela (ErrorHelpFollowsThePieceScreenshotTest) verdes, vermelho sem a correção; print em docs/evidence/ac-aul-47. Falta QA no aparelho."
+  },
+  "AC-PAR-06": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-PAR-07": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-AUL-49": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-AUL-50": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-AUL-51": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-TRE-34": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "unit e desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-24: testes da tarefa verdes no ambiente de desenvolvimento (ver a Prova do item); falta o CI do PR e o QA no aparelho."
+  },
+  "AC-TRE-35": {
+    "issue": "PR #1003 (QA)",
+    "roteiro": "unit",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: PuzzleBankTest, PuzzleBankAssetTest, PuzzleBankLoaderTest verdes; vermelhos sem a correção (23.864 replays na leitura). Falta o CI do PR e o QA no aparelho."
   },
   "AC-AUL-48": {
     "issue": "#994",
@@ -1391,10 +1523,28 @@
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: KingFarHelpTest e ErrorHelpFollowsThePieceScreenshotTest verdes; vermelho sem a correção; prints em docs/evidence/ac-aul-48. Falta QA."
   },
+  "AC-AUL-53": {
+    "issue": "PR feat/raffi-arte-oficial",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: TutorArtFramingTest e TutorArtTest ac_aul_53_* verdes; vermelho com a arte antiga e com o recorte central; prints em docs/screenshots/raffi-oficial. Falta conferir no aparelho."
+  },
   "AC-VID-11": {
     "issue": "#994",
     "roteiro": "desktop-print",
     "status": "pendente",
     "ultima_evidencia": "2026-12-23: IntroVideoErrorVeilScreenshotTest verde; vermelho sem o véu; prints em docs/evidence/ac-vid-11. Falta QA."
+  },
+  "AC-AUL-52": {
+    "issue": "PR feat/historico-e-jornada",
+    "roteiro": "desktop",
+    "status": "pendente",
+    "ultima_evidencia": "2026-12-25: LessonCardsNeverCutTest vermelho sem a correção (corte e entrelinha) e verde com ela; falta o QA no aparelho pequeno."
+  },
+  "AC-TUT-14": {
+    "issue": "#88, #89, #99",
+    "roteiro": "unit e desktop-print",
+    "status": "pendente",
+    "ultima_evidencia": "em PR: TutoresCanceladosTest (vermelho sem a correção, verde com ela)."
   }
 }

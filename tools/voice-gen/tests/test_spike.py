@@ -9,7 +9,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import choose_voice  # noqa: E402
 import spike_elevenlabs as spike  # noqa: E402
 
 SECRET = "sk_super_secret_key_123"
@@ -175,28 +174,6 @@ class HttpClientTest(unittest.TestCase):
         self.assertNotIn(SECRET, seen["url"])
         self.assertNotIn(SECRET, str(ctx.exception))
         self.assertIn("401", str(ctx.exception))
-
-
-class ChooseVoiceTest(unittest.TestCase):
-    def test_writes_record_without_secret(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
-            entries = [{"number": 3, "voice_id": "vx", "model_id": "m", "kind": "design", "label": "calmo",
-                        "description": "d", "voice_settings": None, "output_format": "mp3_44100_128"}]
-            (tmp / "lista.json").write_text(json.dumps(entries), encoding="utf-8")
-            out = tmp / "phael-voice.json"
-            code = choose_voice.main(["3", "--dir", str(tmp), "--out", str(out)], today=date(2026, 11, 6))
-            self.assertEqual(code, 0)
-            record = json.loads(out.read_text(encoding="utf-8"))
-            self.assertEqual((record["voice_id"], record["model_id"], record["chosen_at"]), ("vx", "m", "2026-11-06"))
-
-    def test_unknown_number_fails_cleanly(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "lista.json").write_text("[]", encoding="utf-8")
-            err = io.StringIO()
-            code = choose_voice.main(["9", "--dir", tmp, "--out", str(Path(tmp) / "o.json")], err=err)
-            self.assertNotEqual(code, 0)
-            self.assertIn("9", err.getvalue())
 
 
 if __name__ == "__main__":

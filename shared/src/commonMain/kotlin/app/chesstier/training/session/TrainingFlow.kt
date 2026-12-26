@@ -2,6 +2,9 @@ package app.chesstier.training.session
 
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
+import app.chesstier.stars.StarRule
+import app.chesstier.training.learn.PlanQuiz
+import app.chesstier.training.learn.WhyLine
 import app.chesstier.training.pack.PackPhase
 import app.chesstier.training.pack.TrainingCard
 import app.chesstier.training.pack.TrainingCards
@@ -14,6 +17,22 @@ data class TrainingArrow(val from: String, val to: String, val kind: TrainingArr
 /** Run phases as the student sees them: GUIDED = "Guiado", ALONE = "Sozinho" (the first run alone and the repeat). */
 enum class RunPhase { GUIDED, ALONE }
 
+/** The quick "qual o plano?" question (AC-ACA-22): [chosen] is null while it waits; [options] and [correct] stay so the screen can show the right plan beside the pick. */
+data class QuizState(val options: List<String>, val correct: Int, val chosen: Int? = null) {
+    val open: Boolean get() = chosen == null
+    val right: Boolean get() = chosen == correct
+}
+
+/**
+ * What the student learned from the move just played (AC-ACA-21): the why in one [line]; plan, reply and tags stay behind "ver mais"
+ * ([hasMore]) and the plan opens by itself once the quiz was answered ([planRevealed]).
+ */
+data class Learned(val why: MoveWhy, val quiz: QuizState? = null) {
+    val line: WhyLine get() = WhyLine.of(why.why)
+    val planRevealed: Boolean get() = quiz?.open == false
+    val hasMore: Boolean get() = line.truncated || !why.plan.isNullOrBlank() || !why.reply.isNullOrBlank() || why.tags.isNotEmpty()
+}
+
 /** Back of a card: the move, why, plan and the answer, shown after a miss or a request for help; the student still plays the move. */
 data class CardBack(val fen: String, val moveNumber: Int, val white: Boolean, val why: MoveWhy, val arrow: Pair<String, String>)
 
@@ -23,10 +42,11 @@ sealed interface TrainingView {
         val fen: String, val why: String, val plan: String?, val tags: List<String>, val moves: Int, val minutes: Int,
     ) : TrainingView
 
-    /** A move of the line, guided or alone. [mistake] is set after a wrong move; [why] after help or while guided. */
+    /** A move of the line, guided or alone. [mistake] is set after a wrong move; [why] after help; [learned] after the right move (AC-ACA-21). */
     data class Run(
         val phase: RunPhase, val step: Int, val total: Int, val fen: String,
         val arrows: List<TrainingArrow>, val why: MoveWhy?, val mistake: MoveDifference?,
+        val learned: Learned? = null,
         /** After a mistake: the position with the wrong move played, so the board shows it and "Jogar de novo" slides it back (#589). */
         val played: String? = null,
     ) : TrainingView
@@ -74,6 +94,8 @@ class TrainingFlow(
     private val session: TrainingSession,
     /** Called with the position and the line's move (UCI) each time the student plays a wrong move (#569). */
     private val onMistake: (fen: String, expectedUci: String) -> Unit = { _, _ -> },
+    /** Called once with true/false when the student answers the plan quiz (XP is paid on true); not on a replay (AC-ACA-22). */
+    private val onQuiz: (right: Boolean) -> Unit = { _ -> },
 ) {
     private var mistake: TrainingAnswer.Wrong? = null
     private val actions = mutableListOf<String>()
@@ -85,6 +107,11 @@ class TrainingFlow(
     private var revealed = false
     private var hintShown = false
     private var cardBack: CardBack? = null
+    private var learned: MoveWhy? = null
+    private var quiz: PlanQuiz? = null
+    private var quizChosen: Int? = null
+    private var quizAsked = false
+    private val quizPool: List<String> by lazy { PlanQuiz.poolOf(pack, pack.lines.first().id) }
     private val cardsByFen: Map<String, TrainingCard> =
         TrainingCards.of(pack).groupBy { it.fen }.mapValues { it.value.first() }
 
@@ -113,6 +140,7 @@ class TrainingFlow(
                     step == "t" -> tryAgain()
                     step == "i" -> showHint()
                     step == "c" -> claimCompletion()
+                    step.startsWith("q") -> step.drop(1).toIntOrNull()?.let { answerQuiz(it) }
                     step.startsWith("p") && step.length >= 5 ->
                         play(step.substring(1, 3), step.substring(3, 5), step.getOrNull(5))
                 }
@@ -163,10 +191,15 @@ class TrainingFlow(
         val promotion = promotion ?: ChessGame.fromFen(before).promotionChoices(from, to).firstOrNull { it.lowercaseChar() == 'q' }
         val onCard = session.stage == TrainingStage.PILE
         val expected = session.lineMove
+        val stageBefore = session.stage
         return session.play(Move(from, to, promotion)).also { answer ->
             when (answer) {
-                is TrainingAnswer.Right -> { combo = combo.hit(); clear(); collectSettles() }
+                is TrainingAnswer.Right -> {
+                    combo = combo.hit(); clear(); collectSettles()
+                    if (session.stage == stageBefore && stageBefore in RUNS) { learned = answer.why; askQuizOnce(answer.why, stageBefore) }
+                }
                 is TrainingAnswer.Wrong -> {
+                    learned = null; quiz = null; quizChosen = null
                     combo = combo.miss()
                     mistake = answer
                     if (!replaying) expected?.let { onMistake(before, it.uci()) }
@@ -177,10 +210,33 @@ class TrainingFlow(
         }
     }
 
+    /** The first guided move of the chapter that has a plan and two other plans to confuse it with asks the quiz (AC-ACA-22). */
+    private fun askQuizOnce(why: MoveWhy, stage: TrainingStage) {
+        if (quizAsked || stage != TrainingStage.GUIDED) return
+        val right = PlanQuiz.label(why.plan, why.tags) ?: return
+        quiz = PlanQuiz.of(right, quizPool, seed = why.san.hashCode() xor session.fen.hashCode()) ?: return
+        quizAsked = true
+    }
+
+    private val quizOpen: PlanQuiz? get() = learned?.let { quiz?.takeIf { quizChosen == null } }
+
+    /** The student picked option [choice] of the open quiz: the combo moves, XP is paid on a right one. False when there is no open quiz or the pick was wrong. */
+    fun answerQuiz(choice: Int): Boolean {
+        val q = quizOpen ?: return false
+        if (choice !in q.options.indices) return false
+        actions += "q$choice"
+        quizChosen = choice
+        val right = choice == q.correct
+        combo = if (right) combo.hit() else combo.miss()
+        if (!replaying) onQuiz(right)
+        return right
+    }
+
     /** "Pedir ajuda" (or "Ver o lance" after a mistake): shows the line's move and why; on a card, turns it over. */
     fun askForHelp() {
         actions += "h"
         mistakeHeld = false
+        learned = null
         val before = session.fen
         val onCard = session.stage == TrainingStage.PILE
         val expected = session.lineMove
@@ -190,7 +246,7 @@ class TrainingFlow(
     }
 
     /** "Jogar de novo": clears the mistake so the student tries the same position again. */
-    fun tryAgain() { actions += "t"; mistakeHeld = false; mistake = null; revealed = false }
+    fun tryAgain() { actions += "t"; mistakeHeld = false; mistake = null; revealed = false; learned = null }
 
     /** "Ver dica" on a hard position. */
     fun showHint() { actions += "i"; hintShown = true }
@@ -199,6 +255,8 @@ class TrainingFlow(
     fun claimCompletion(): Boolean = session.claimCompletion().also { if (it) actions += "c" }
 
     val unaidedErrors: Int get() = session.unaidedErrors
+    /** Stars of the run (AC-ACA-23): the lesson rule over the help asked and the mistakes made without help. */
+    val stars: Int get() = StarRule.of(hintsUsed = actions.count { it == "h" }, mistakes = session.unaidedErrors)
     val cardsInPlay: Int get() = session.cardsInPlay
 
     fun view(): TrainingView = settling?.let { TrainingView.Settling(it, settles.getOrNull(1)?.frames?.first()?.fen ?: session.fen, session.pileCounts, session.cardsQueued, session.upcoming(skipTable = false)) } ?: when (session.stage) {
@@ -212,7 +270,7 @@ class TrainingFlow(
         TrainingStage.DONE -> TrainingView.Done(session.progress.total.coerceAtLeast(totalMoves()), session.cardsInPlay, session.hardSans.size, session.unaidedErrors)
     }
 
-    private fun totalMoves() = pack.lines.first().moves.count { it.why != null }
+    private fun totalMoves() = session.moveCount
 
     private fun intro(): TrainingView.Intro {
         val moves = totalMoves()
@@ -222,12 +280,16 @@ class TrainingFlow(
 
     private fun run(phase: RunPhase): TrainingView.Run {
         val p = session.progress
-        val shown = mistake != null || revealed || phase == RunPhase.GUIDED
+        val shown = mistake != null || revealed
         return TrainingView.Run(
             phase, step = (p.done + 1).coerceAtMost(p.total), total = p.total, fen = session.fen,
-            arrows = arrows(shown), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference, played = mistake?.playedFen?.takeIf { it.isNotEmpty() },
+            // Play before reading (AC-ACA-21): the guided run draws the arrow; the why comes after the right move.
+            arrows = arrows(shown || phase == RunPhase.GUIDED), why = session.currentWhy.takeIf { shown }, mistake = mistake?.difference,
+            learned = learned?.let { Learned(it, quizState()) }, played = mistake?.playedFen?.takeIf { it.isNotEmpty() },
         )
     }
+
+    private fun quizState(): QuizState? = quiz?.let { QuizState(it.options, it.correct, quizChosen) }
 
     private fun hardest(): TrainingView.Hardest {
         val p = session.progress
@@ -259,12 +321,15 @@ class TrainingFlow(
         return CardBack(fen, moveNumberOf(fen), whiteToMove(fen), why, arrow)
     }
 
-    private fun clear() { mistakeHeld = false; mistake = null; revealed = false; hintShown = false; cardBack = null }
+    private fun clear() { learned = null; quiz = null; quizChosen = null; mistakeHeld = false; mistake = null; revealed = false; hintShown = false; cardBack = null }
 
     private fun whiteToMove(fen: String) = ChessGame.fromFen(fen).sideToMove == 'w'
     private fun moveNumberOf(fen: String) = fen.split(' ').getOrNull(5)?.toIntOrNull() ?: 1
 
-    private companion object { const val INTRO_TAGS = 2 }
+    private companion object {
+        const val INTRO_TAGS = 2
+        val RUNS = setOf(TrainingStage.GUIDED, TrainingStage.ALONE, TrainingStage.REPEAT)
+    }
 }
 
 /** The Elo bar of the end screen: how much of the 100-point band the Elo had ([before]) and how much the gain filled ([gain]). */

@@ -43,27 +43,20 @@ Nada disso é versionado (`.gitignore`).
 
 ## 4. Escolher
 
-Ouça `_todas.mp3`, veja o número na `lista.md` e rode:
-
-```powershell
-python tools/voice-gen/choose_voice.py 5
-```
-
-Isso grava `tools/voice-gen/phael-voice.json` (voice id, modelo, parâmetros, data; sem segredo).
-Comente a escolha também na issue #91.
+A voz de cada tutor fica registrada em `tools/voice-gen/<coach>-voice.json` (voice id, modelo, parâmetros, data; sem segredo), por exemplo `sarah-voice.json`. O Phael, que tinha o `sarah-voice.json`, foi cancelado em 25/12/2026 (#88, #89, #99).
 
 ## Pipeline do pacote de falas (`generate_pack.py`, issue #92)
 
 Gera o áudio das falas de uma coach, só o que falta, com custo conhecido antes de gastar.
 
 ```powershell
-python tools/voice-gen/generate_pack.py phael --dry-run              # conta falas e caracteres (sem chave, sem API)
-python tools/voice-gen/generate_pack.py phael --yes --limit 10       # gera 10 de verdade (precisa de ELEVENLABS_API_KEY)
-python tools/voice-gen/generate_pack.py phael --yes                  # gera o que falta
+python tools/voice-gen/generate_pack.py sarah --dry-run              # conta falas e caracteres (sem chave, sem API)
+python tools/voice-gen/generate_pack.py sarah --yes --limit 10       # gera 10 de verdade (precisa de ELEVENLABS_API_KEY)
+python tools/voice-gen/generate_pack.py sarah --yes                  # gera o que falta
 ```
 
 Opções: `--only INTENT` (ex.: `START`), `--limit N`, `--voice-version N` (padrão 1), `--out DIR`,
-`--voice-id` e `--model` (sobrescrevem o `phael-voice.json`; obrigatórios no modo real se o arquivo ainda não existir).
+`--voice-id` e `--model` (sobrescrevem o `sarah-voice.json`; obrigatórios no modo real se o arquivo ainda não existir).
 
 **O que entra no pacote** (fase 1 da #95): (a) falas sem nenhum slot; (b) falas cujo único slot é `{nome}` como
 vocativo, na versão renderizada sem nome. Falas com peça, casa, título, `{g:A|B}` ou com o nome no meio da frase
@@ -111,8 +104,8 @@ Feche e abra o terminal depois. Nada disso entra no repositório; o script nunca
 
 ### 3. Publicar
 ```powershell
-python tools/voice-gen/publish_pack.py phael --dry-run   # confere o pacote local; não toca a rede
-python tools/voice-gen/publish_pack.py phael --yes       # publica (--voice-version N, padrão 1)
+python tools/voice-gen/publish_pack.py sarah --dry-run   # confere o pacote local; não toca a rede
+python tools/voice-gen/publish_pack.py sarah --yes       # publica (--voice-version N, padrão 1)
 ```
 Compara com o `manifest.json` já publicado, envia só os MP3 que faltam e o manifest **por último**; se algo falhar no
 meio, o manifest antigo continua valendo e uma nova execução termina o serviço. Publicar duas vezes seguidas não envia
@@ -133,7 +126,7 @@ Testes do Worker: `cd tools/voice-gen/worker; npm test` (Node 20+, sem dependên
 
 ### 5. URL para o app
 O deploy imprime `https://chesstier-voice.<seu-subdomínio>.workers.dev`. Essa é a `baseUrl` do
-`VoicePackConfig(baseUrl)` (#101), **sem barra final**. Teste: abra `<baseUrl>/phael/1/manifest.json` no navegador
+`VoicePackConfig(baseUrl)` (#101), **sem barra final**. Teste: abra `<baseUrl>/sarah/1/manifest.json` no navegador
 e baixe um `<hash>.mp3` listado nele.
 
 ### 6. Alerta de uso

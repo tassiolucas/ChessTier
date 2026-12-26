@@ -20,7 +20,19 @@ import app.chesstier.resources.sarah_neutral
 import app.chesstier.resources.sarah_thinking
 import app.chesstier.resources.coach_raffi
 import app.chesstier.resources.coach_sara
+import app.chesstier.resources.raffi_angry
+import app.chesstier.resources.raffi_bust
+import app.chesstier.resources.raffi_bust_hd
+import app.chesstier.resources.raffi_celebrating
+import app.chesstier.resources.raffi_challenging
+import app.chesstier.resources.raffi_confident
+import app.chesstier.resources.raffi_full_body
+import app.chesstier.resources.raffi_neutral
+import app.chesstier.resources.raffi_scared
+import app.chesstier.resources.raffi_surprised
 import app.chesstier.resources.raffi_thinking
+import app.chesstier.resources.raffi_welcoming
+import app.chesstier.resources.raffi_worried
 import app.chesstier.ui.badge.InsigniaImages
 import app.chesstier.ui.intro.interactionPortrait
 import app.chesstier.ui.intro.introArt
@@ -98,5 +110,21 @@ class TutorArtTest {
     @Test fun ac_aul_39_placeholderCaptionShowsThePose() = runScreenTest {
         setContent { ChessTierTheme { TutorPlaceholder("Carol", Modifier.size(95.dp, 128.dp), caption = "pensando…") } }
         onNodeWithText("pensando…").assertExists()
+    }
+
+    /** AC-AUL-53: each of Raffi's ten expressions, his bust, bust HD and full body resolve to their own file (no expression falls back to another). */
+    @Test fun ac_aul_53_everyRaffiExpressionResolvesToItsOwnFile() {
+        val own = mapOf(
+            Expression.NEUTRAL to Res.drawable.raffi_neutral, Expression.WELCOMING to Res.drawable.raffi_welcoming, Expression.WORRIED to Res.drawable.raffi_worried,
+            Expression.SCARED to Res.drawable.raffi_scared, Expression.SURPRISED to Res.drawable.raffi_surprised, Expression.CELEBRATING to Res.drawable.raffi_celebrating,
+            Expression.CONFIDENT to Res.drawable.raffi_confident, Expression.CHALLENGING to Res.drawable.raffi_challenging, Expression.ANGRY to Res.drawable.raffi_angry,
+            Expression.THINKING to Res.drawable.raffi_thinking,
+        )
+        assertEquals(Expression.entries.toSet(), own.keys, "a new expression needs Raffi's art and a line here")
+        for ((e, file) in own) assertEquals(file, TutorArt.face("Raffi", MatchPose.Idle, e), "Raffi ${e.id}")
+        assertEquals(Res.drawable.raffi_bust, TutorArt.bust("Raffi"))
+        assertEquals(Res.drawable.raffi_bust_hd, TutorArt.bustHd("raffi"))
+        assertEquals(Res.drawable.raffi_full_body, TutorArt.fullBody("raffi"))
+        assertEquals(own.values.toSet().size, own.size, "two expressions share a file")
     }
 }

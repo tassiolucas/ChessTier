@@ -44,8 +44,8 @@ class MistakeOriginLabelTest {
 
     @Test
     fun `the article follows the tutor's gender`() {
-        assertEquals("Da sua partida livre (Stockfish 1500), com o Phael", MistakeOriginLabel.of(MistakeOrigin.FREE_GAME, MistakeOriginLabel.freeSource("Stockfish 1500", "Phael")))
-        assertEquals("Da sua partida livre (Maia 1400), com a Lia", MistakeOriginLabel.of(MistakeOrigin.FREE_GAME, MistakeOriginLabel.freeSource("Maia 1400", "Lia")))
+        assertEquals("Da sua partida livre (Stockfish 1500), com o Raffi", MistakeOriginLabel.of(MistakeOrigin.FREE_GAME, MistakeOriginLabel.freeSource("Stockfish 1500", "Raffi")))
+        assertEquals("Da sua partida livre (Maia 1400), com a Sarah", MistakeOriginLabel.of(MistakeOrigin.FREE_GAME, MistakeOriginLabel.freeSource("Maia 1400", "Sarah")))
     }
 
     @Test

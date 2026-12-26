@@ -13,7 +13,7 @@ tools/commentary-lab/run.sh <id-de-partida-de-ouro | arquivo.pgn> [white|black]
 | `L97oJWw4`, `RTKlY8qY` ou `48pqG1UH` (as 3 partidas de ouro do Anexo C) | Nada: usa as análises gravadas (`shared/src/jvmTest/resources/golden/games.json`), sem Stockfish. |
 | `partida.pgn` | Stockfish no devbox: `LAB_STOCKFISH=/caminho/stockfish` (ou `STOCKFISH_PATH`). Config do Anexo C: 3 linhas, 350 ms. O jogador é o 2º argumento (`white` por padrão). |
 
-Variáveis opcionais: `LAB_COACHES` (padrão `sarah,phael`; aceita qualquer id de `CoachPersonas`), `LAB_MOVETIME` (ms por posição), `LAB_OUT` (arquivo do relatório; padrão `shared/build/commentary-lab/<partida>.txt`).
+Variáveis opcionais: `LAB_COACHES` (padrão `sarah,raffi`; aceita qualquer id de `CoachPersonas`), `LAB_MOVETIME` (ms por posição), `LAB_OUT` (arquivo do relatório; padrão `shared/build/commentary-lab/<partida>.txt`).
 
 ## O relatório
 

@@ -41,9 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chesstier.TrainingFacade
 import app.chesstier.engagement.TodayCardState
+import app.chesstier.history.MatchHistory
+import app.chesstier.history.MatchStats
 import app.chesstier.home.BadgeSlot
 import app.chesstier.home.HomeUiState
 import app.chesstier.home.LastGame
+import app.chesstier.home.LessonCta
 import app.chesstier.home.LastGameOutcome
 import app.chesstier.journey.OpponentBoards
 import app.chesstier.journey.Roster
@@ -51,6 +54,8 @@ import app.chesstier.match.MatchPose
 import app.chesstier.ui.match.matchPortrait
 import org.jetbrains.compose.resources.painterResource
 import app.chesstier.resources.Res
+import app.chesstier.resources.academy_rush_card_body
+import app.chesstier.resources.academy_rush_title
 import app.chesstier.resources.home_badges_count
 import app.chesstier.resources.home_badges_title
 import app.chesstier.resources.home_chapter_plate
@@ -59,8 +64,13 @@ import app.chesstier.resources.home_greeting_named
 import app.chesstier.resources.home_menu
 import app.chesstier.resources.home_play_academy
 import app.chesstier.resources.home_play_free
-import app.chesstier.resources.home_play_lessons_continue
-import app.chesstier.resources.home_play_lessons_done
+import app.chesstier.resources.home_chapter_challenge
+import app.chesstier.resources.home_chapter_journey_done
+import app.chesstier.resources.home_play_challenge_f
+import app.chesstier.resources.home_play_challenge_m
+import app.chesstier.resources.home_play_journey_done
+import app.chesstier.resources.home_play_lessons_continue_f
+import app.chesstier.resources.home_play_lessons_continue_m
 import app.chesstier.resources.home_play_lessons_start
 import app.chesstier.resources.home_outcome_draw
 import app.chesstier.resources.home_outcome_loss
@@ -71,6 +81,7 @@ import app.chesstier.resources.home_review_last_vs
 import app.chesstier.resources.home_review_last_vs_one
 import app.chesstier.resources.home_review_title
 import app.chesstier.ui.kit.DsButton
+import app.chesstier.ui.kit.LinkRow
 import app.chesstier.resources.review_analysis_retry
 import app.chesstier.resources.review_analysis_unavailable
 import app.chesstier.resources.review_clean_game
@@ -110,6 +121,10 @@ class HomeHubActions(
     val onStartFreePlay: () -> Unit = {},
     /** Abre o Treino de hoje (#951, AC-TRE-19). */
     val onToday: () -> Unit = {},
+    /** Abre a Corrida de puzzles (AC-TRE-33). */
+    val onRush: () -> Unit = {},
+    /** Abre o Histórico de partidas (AC-PAR-06). */
+    val onHistory: () -> Unit = {},
 )
 
 /** Início hub (board 2a): reads the facade, derives [HomeUiState] and delegates drawing to [HomeHubContent]. */
@@ -132,8 +147,11 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
     var lessonsEntered by rememberSaveable { mutableStateOf(false) }
     // The intro video is marked seen when the person first enters the lessons (#283); re-read whenever Início is shown again.
     LaunchedEffect(trail) { lessonsEntered = facade.introVideoSeen(TutorLessons.SARAH.tutorId) }
-    val state = remember(profile, journey, games, trail, lessonsEntered, mistakes) {
-        HomeUiState.from(profile, journey, games.firstOrNull(), trail, lessonsEntered, mistakes.pending.size)
+    // AC-AUL-49: from floor 2 on the chapter and the main button follow the tutor of that floor; Sarah's trail only says the person practised.
+    val lessons by facade.tutorLessons.collectAsState()
+    val floorTrail = TutorLessons.forFloor(journey.currentFloor).takeIf { it != TutorLessons.SARAH }?.let { lessons.of(it.tutorId) }
+    val state = remember(profile, journey, games, trail, lessonsEntered, mistakes, floorTrail) {
+        HomeUiState.from(profile, journey, games.firstOrNull(), trail, lessonsEntered, mistakes.pending.size, floorTrail)
     }
     // #831: "Revisar partidas" nunca é um toque sem efeito; partida sem lance-chave mostra o aviso em vez de abrir.
     var cleanNotice by rememberSaveable { mutableStateOf(false) }
@@ -163,7 +181,8 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
                     ReviewAvailability.UNAVAILABLE -> { cleanNotice = false; unavailableNotice = true }
                 }
             },
-            onToday = actions.onToday,
+            onToday = actions.onToday, onRush = actions.onRush,
+            onHistory = actions.onHistory,
         )
     }
     val onRetry: () -> Unit = {
@@ -176,11 +195,13 @@ fun HomeHubScreen(facade: TrainingFacade, actions: HomeHubActions, modifier: Mod
             }
         }
     }
-    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel)
+    // AC-PAR-06: the history row carries the numbers of every finished game, not only the last one.
+    val history = remember(games) { MatchHistory.statsOf(games.mapNotNull(MatchHistory::entryOf)) }
+    HomeHubContent(state, checked, modifier, today = todayCard, todayNextRef = workout?.nextStep?.ref, reviewNotice = cleanNotice, reviewTimeNote = facade.reviewTimeNote(games.firstOrNull()), analysisUnavailable = unavailableNotice, onRetryAnalysis = onRetry, level = xpLevel, history = history, rushEntry = true)
 }
 
 @Composable
-fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null) {
+fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifier = Modifier, today: TodayCardState? = null, todayNextRef: String? = null, reviewNotice: Boolean = false, reviewTimeNote: String? = null, analysisUnavailable: Boolean = false, onRetryAnalysis: () -> Unit = {}, level: app.chesstier.xp.LevelProgress? = null, history: MatchStats? = null, rushEntry: Boolean = false) {
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -196,7 +217,8 @@ fun HomeHubContent(state: HomeUiState, actions: HomeHubActions, modifier: Modifi
         if (state.showTutorCard) ChapterCard(state, actions)
         BadgesStrip(state)
         PlayButtons(state, actions)
-        if (state.showTraining || state.showReview) LinkList(state, actions, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis)
+        val played = history?.takeIf { it.total > 0 }
+        if (state.showTraining || state.showReview || rushEntry || played != null) LinkList(state, actions, rushEntry, reviewNotice, reviewTimeNote, analysisUnavailable, onRetryAnalysis, played)
     }
 }
 
@@ -244,7 +266,11 @@ private fun greeting(name: String): AnnotatedString {
 private fun ChapterCard(state: HomeUiState, actions: HomeHubActions) {
     val colors = ChessTier.colors
     val opponent = state.chapter.opponent
-    val openLabel = stringResource(Res.string.home_stop_progress, state.trailStop, TutorLessons.STOPS)
+    val openLabel = when (state.lessonCta) {
+        is LessonCta.Challenge -> stringResource(Res.string.home_chapter_challenge)
+        LessonCta.JourneyDone -> stringResource(Res.string.home_chapter_journey_done)
+        LessonCta.Start, is LessonCta.Continue -> stringResource(Res.string.home_stop_progress, state.trailStop, TutorLessons.STOPS)
+    }
     Column(Modifier.fillMaxWidth().hairline(colors.ink).clickable(role = Role.Button, onClick = actions.onOpenLessons)) {
         Row(Modifier.background(colors.bubble).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             // #692: the tutor's art (when it exists and the character is met) replaces the dashed placeholder; "?" while unmet.
@@ -303,20 +329,26 @@ private fun BadgesStrip(state: HomeUiState) {
 }
 
 /**
- * AC-LAY-17 (#942): three big buttons to start playing. The main one (highlighted) goes on with Sarah's lessons:
- * "Iniciar Lições" on a new profile, "Continuar: Lição N da Sarah" afterwards, and the lesson list once all 15 are done.
+ * AC-LAY-17 (#942): three big buttons to start playing. The main one (highlighted) goes on with the lessons of the tutor of the
+ * floor the player is on (AC-AUL-49): "Iniciar Lições" on a new profile, "Continuar: Lição N da Sarah" / "do Raffi" afterwards,
+ * "Desafio da Sarah" once the 15 are done (it opens the lesson list, where the challenge card is), and the map once the journey is over.
  */
 @Composable
 private fun PlayButtons(state: HomeUiState, actions: HomeHubActions) {
-    val finished = state.trailDone >= TutorLessons.STOPS
-    val lessonsLabel = when {
-        finished -> stringResource(Res.string.home_play_lessons_done)
-        state.showTutorCard -> stringResource(Res.string.home_play_lessons_continue, state.trailStop)
-        else -> stringResource(Res.string.home_play_lessons_start)
+    val cta = state.lessonCta
+    val lessonsLabel = when (cta) {
+        LessonCta.Start -> stringResource(Res.string.home_play_lessons_start)
+        is LessonCta.Continue -> stringResource(if (cta.tutor.feminine) Res.string.home_play_lessons_continue_f else Res.string.home_play_lessons_continue_m, cta.number, cta.tutor.name)
+        is LessonCta.Challenge -> stringResource(if (cta.tutor.feminine) Res.string.home_play_challenge_f else Res.string.home_play_challenge_m, cta.tutor.name)
+        LessonCta.JourneyDone -> stringResource(Res.string.home_play_journey_done)
+    }
+    val onLessons = when (cta) {
+        LessonCta.Start, is LessonCta.Continue -> actions.onContinueLesson
+        is LessonCta.Challenge, LessonCta.JourneyDone -> actions.onOpenLessons
     }
     val big = Modifier.fillMaxWidth().heightIn(min = 64.dp)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        DsButton(lessonsLabel, if (finished) actions.onOpenLessons else actions.onContinueLesson, big.testTag("home-play-lessons"), primary = true)
+        DsButton(lessonsLabel, onLessons, big.testTag("home-play-lessons"), primary = true)
         DsButton(stringResource(Res.string.home_play_academy), actions.onOpenAcademy, big.testTag("home-play-academy"))
         DsButton(stringResource(Res.string.home_play_free), actions.onStartFreePlay, big.testTag("home-play-free"))
     }
@@ -332,15 +364,19 @@ private fun badgeState(slot: BadgeSlot, night: Boolean): BadgeState = when (slot
 }
 
 @Composable
-private fun LinkList(state: HomeUiState, actions: HomeHubActions, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit) {
+private fun LinkList(state: HomeUiState, actions: HomeHubActions, rushEntry: Boolean, reviewNotice: Boolean, reviewTimeNote: String?, analysisUnavailable: Boolean, onRetryAnalysis: () -> Unit, history: MatchStats?) {
     val colors = ChessTier.colors
     Column {
         Box(Modifier.fillMaxWidth().height(HAIRLINE_WIDTH).background(colors.ink))
         if (state.showTraining) {
             LinkRow(stringResource(Res.string.home_trainings_title), stringResource(Res.string.home_trainings_subtitle), actions.onTrainings)
         }
+        // AC-TRE-33: a Corrida de puzzles tem entrada na Início, na mesma linha dos outros atalhos.
+        if (rushEntry) LinkRow(stringResource(Res.string.academy_rush_title), stringResource(Res.string.academy_rush_card_body), actions.onRush, Modifier.testTag(RUSH_ROW_TAG))
         state.lastGame?.let { last ->
-            LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
+            // Penpot 5d: one "Revisar partidas" row. Once a game is finished it opens the list of games (AC-PAR-06, AC-LAY-01); before that, the review of the last one.
+            if (history != null) Box(Modifier.testTag("home-history")) { LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onHistory) }
+            else LinkRow(stringResource(Res.string.home_review_title), reviewSubtitle(last), actions.onReviewGames)
             if (analysisUnavailable) {
                 Text(
                     stringResource(Res.string.review_analysis_unavailable),
@@ -385,23 +421,7 @@ private fun reviewSubtitle(last: LastGame): String {
     }
 }
 
-@Composable
-private fun LinkRow(title: String, subtitle: String, onClick: (() -> Unit)?) {
-    val colors = ChessTier.colors
-    Column {
-        Row(
-            Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
-                .padding(vertical = 16.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = ChessTier.type.action.copy(fontSize = 20.sp, color = colors.ink))
-                Text(subtitle, style = ChessTier.type.speech.copy(fontSize = 16.sp, lineHeight = 22.sp, color = colors.support))
-            }
-            if (onClick != null) LineIcon(LineIconKind.Next, colors.ink, size = 20.dp)
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
-    }
-}
+/** Test tag of the Corrida de puzzles row of the Início. */
+const val RUSH_ROW_TAG = "rush-row"
 
 private fun neighborhood(id: String): StringResource = OpponentTexts.neighborhood.getValue(id)

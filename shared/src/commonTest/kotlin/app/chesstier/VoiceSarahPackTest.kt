@@ -118,8 +118,8 @@ class VoiceManifestV2Test {
 
     @Test
     fun manifestWithoutPackFieldIsAllBase() {
-        val old = """{"schema":1,"coachId":"phael","voiceVersion":1,"lines":{"abc":{"durationMs":900}}}"""
-        val e = assertNotNull(VoicePackManifest.parse(old, "phael", 1)).entries.getValue("abc")
+        val old = """{"schema":1,"coachId":"raffi","voiceVersion":1,"lines":{"abc":{"durationMs":900}}}"""
+        val e = assertNotNull(VoicePackManifest.parse(old, "raffi", 1)).entries.getValue("abc")
         assertEquals("base", e.pack)
         assertNull(e.alignment)
     }
@@ -288,7 +288,7 @@ class SarahSpeechEngineTest {
     fun otherCoachesWithoutAClipStayTextOnlyWithoutSound() { // AC-VOZ-17
         val player = Speaker()
         val repo = VoicePackRepository(VoicePackConfig("https://v.test", 1, packCoaches = setOf(SARAH)), Net(), Disk(), CoroutineScope(Dispatchers.Unconfined))
-        repo.select("phael")
+        repo.select("raffi")
         val engine = PackSpeechEngine(repo, player, CoroutineScope(Dispatchers.Unconfined))
         var done = 0
         engine.speak("Oi.", VoiceSpec()) { done++ }

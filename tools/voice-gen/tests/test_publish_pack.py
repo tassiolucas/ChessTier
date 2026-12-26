@@ -31,7 +31,7 @@ class FakeStore:
         self.objects[key] = data
 
 
-def make_pack(root: Path, hashes, coach="phael", version=1, aligned=()):
+def make_pack(root: Path, hashes, coach="sarah", version=1, aligned=()):
     folder = root / coach / str(version)
     folder.mkdir(parents=True)
     lines = {}
@@ -60,7 +60,7 @@ class PublishTest(unittest.TestCase):
     def run_main(self, *extra, env=ENV, store=None):
         store = store or self.store
         out, err = io.StringIO(), io.StringIO()
-        code = pp.main(["phael", "--out", str(self.root), *extra], env=env, store_factory=lambda creds: store, out=out, err=err)
+        code = pp.main(["sarah", "--out", str(self.root), *extra], env=env, store_factory=lambda creds: store, out=out, err=err)
         return code, out.getvalue(), err.getvalue()
 
     def test_first_publish_uploads_missing_mp3s_then_manifest_last(self):
@@ -69,10 +69,10 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(code, 0)
         keys = [k for k, _ in self.store.puts]
         self.assertEqual(len(keys), 4)
-        self.assertEqual(keys[-1], "phael/1/manifest.json")
-        self.assertEqual(sorted(keys[:-1]), sorted(f"phael/1/{h}.mp3" for h in H))
-        self.assertEqual(dict(self.store.puts)["phael/1/manifest.json"], "application/json")
-        self.assertEqual(dict(self.store.puts)[f"phael/1/{H[0]}.mp3"], "audio/mpeg")
+        self.assertEqual(keys[-1], "sarah/1/manifest.json")
+        self.assertEqual(sorted(keys[:-1]), sorted(f"sarah/1/{h}.mp3" for h in H))
+        self.assertEqual(dict(self.store.puts)["sarah/1/manifest.json"], "application/json")
+        self.assertEqual(dict(self.store.puts)[f"sarah/1/{H[0]}.mp3"], "audio/mpeg")
 
     def test_second_publish_sends_nothing(self):
         make_pack(self.root, H)
@@ -87,10 +87,10 @@ class PublishTest(unittest.TestCase):
         make_pack(self.root, H[:2])
         self.run_main("--yes")
         self.store.puts.clear()
-        (self.root / "phael").rename(self.root / "old")
+        (self.root / "sarah").rename(self.root / "old")
         make_pack(self.root, H)
         self.run_main("--yes")
-        self.assertEqual([k for k, _ in self.store.puts], [f"phael/1/{H[2]}.mp3", "phael/1/manifest.json"])
+        self.assertEqual([k for k, _ in self.store.puts], [f"sarah/1/{H[2]}.mp3", "sarah/1/manifest.json"])
 
     def test_dry_run_and_missing_yes_never_build_the_client(self):
         make_pack(self.root, H)
@@ -98,7 +98,7 @@ class PublishTest(unittest.TestCase):
             raise AssertionError("network layer touched")
         for flags in (("--dry-run",), ("--dry-run", "--yes"), ()):
             out, err = io.StringIO(), io.StringIO()
-            code = pp.main(["phael", "--out", str(self.root), *flags], env={}, store_factory=boom, out=out, err=err)
+            code = pp.main(["sarah", "--out", str(self.root), *flags], env={}, store_factory=boom, out=out, err=err)
             self.assertEqual(code, 0, flags)
             self.assertIn("rede não foi tocada", out.getvalue())
 
@@ -107,12 +107,12 @@ class PublishTest(unittest.TestCase):
         failing = FakeStore(fail_on=H[1])
         code, _, err = self.run_main("--yes", store=failing)
         self.assertEqual(code, 1)
-        self.assertNotIn("phael/1/manifest.json", failing.objects)
+        self.assertNotIn("sarah/1/manifest.json", failing.objects)
         self.assertIn("falha simulada", err)
         failing.fail_on = None
         code, _, _ = self.run_main("--yes", store=failing)
         self.assertEqual(code, 0)
-        self.assertIn("phael/1/manifest.json", failing.objects)
+        self.assertIn("sarah/1/manifest.json", failing.objects)
 
     def test_missing_env_names_the_variables_without_traceback(self):
         make_pack(self.root, H)
@@ -155,7 +155,7 @@ class PublishTest(unittest.TestCase):
 
     def test_corrupt_remote_manifest_is_refused(self):
         make_pack(self.root, H)
-        store = FakeStore({"phael/1/manifest.json": b"not json"})
+        store = FakeStore({"sarah/1/manifest.json": b"not json"})
         code, _, err = self.run_main("--yes", store=store)
         self.assertEqual(code, 1)
         self.assertEqual(store.puts, [])
@@ -163,7 +163,7 @@ class PublishTest(unittest.TestCase):
 
     def test_diff_pack(self):
         make_pack(self.root, H)
-        pack = pp.load_pack(self.root, "phael", 1)
+        pack = pp.load_pack(self.root, "sarah", 1)
         self.assertEqual(pp.diff_pack(pack, None), pp.Diff(sorted(H), True))
         self.assertEqual(pp.diff_pack(pack, dict(pack.lines)), pp.Diff([], False))
 
@@ -177,13 +177,13 @@ class AlignmentPublishTest(PublishTest):
         self.assertEqual(code, 0)
         keys = [k for k, _ in self.store.puts]
         self.assertEqual(len(keys), 6)
-        self.assertEqual({k for k in keys[:3]}, {f"phael/1/{h}.mp3" for h in H})
-        self.assertEqual(keys[3:5], [f"phael/1/{h}.json" for h in sorted(H[:2])])
-        self.assertEqual(keys[5], "phael/1/manifest.json")
+        self.assertEqual({k for k in keys[:3]}, {f"sarah/1/{h}.mp3" for h in H})
+        self.assertEqual(keys[3:5], [f"sarah/1/{h}.json" for h in sorted(H[:2])])
+        self.assertEqual(keys[5], "sarah/1/manifest.json")
         types = dict(self.store.puts)
-        self.assertEqual(types[f"phael/1/{H[0]}.json"], "application/json")
-        self.assertEqual(types[f"phael/1/{H[0]}.mp3"], "audio/mpeg")
-        self.assertNotIn(f"phael/1/{H[2]}.json", types)
+        self.assertEqual(types[f"sarah/1/{H[0]}.json"], "application/json")
+        self.assertEqual(types[f"sarah/1/{H[0]}.mp3"], "audio/mpeg")
+        self.assertNotIn(f"sarah/1/{H[2]}.json", types)
 
     def test_only_missing_json_is_sent_and_republish_is_noop(self):
         make_pack(self.root, H, aligned=H)
@@ -194,20 +194,20 @@ class AlignmentPublishTest(PublishTest):
 
     def test_remote_published_before_json_existed_gets_only_the_json(self):
         folder = make_pack(self.root, H, aligned=H)
-        old = {"schema": 1, "coachId": "phael", "voiceVersion": 1, "lines":
+        old = {"schema": 1, "coachId": "sarah", "voiceVersion": 1, "lines":
                {h: {k: v for k, v in e.items() if k != "alignment"} for h, e in json.loads((folder / "manifest.json").read_text())["lines"].items()}}
-        store = FakeStore({"phael/1/manifest.json": json.dumps(old).encode()})
+        store = FakeStore({"sarah/1/manifest.json": json.dumps(old).encode()})
         code, _, _ = self.run_main("--yes", store=store)
         self.assertEqual(code, 0)
         keys = [k for k, _ in store.puts]
-        self.assertEqual(keys, [f"phael/1/{h}.json" for h in sorted(H)] + ["phael/1/manifest.json"])
+        self.assertEqual(keys, [f"sarah/1/{h}.json" for h in sorted(H)] + ["sarah/1/manifest.json"])
 
     def test_json_failure_keeps_manifest_unpublished(self):
         make_pack(self.root, H, aligned=H)
         failing = FakeStore(fail_on=".json")
         code, _, err = self.run_main("--yes", store=failing)
         self.assertEqual(code, 1)
-        self.assertNotIn("phael/1/manifest.json", failing.objects)
+        self.assertNotIn("sarah/1/manifest.json", failing.objects)
         self.assertIn("falha simulada", err)
 
     def test_missing_local_json_aborts_before_any_upload(self):
@@ -230,14 +230,14 @@ class AlignmentPublishTest(PublishTest):
         def boom(_):
             raise AssertionError("network layer touched")
         out = io.StringIO()
-        code = pp.main(["phael", "--out", str(self.root), "--dry-run"], env={}, store_factory=boom, out=out, err=io.StringIO())
+        code = pp.main(["sarah", "--out", str(self.root), "--dry-run"], env={}, store_factory=boom, out=out, err=io.StringIO())
         self.assertEqual(code, 0)
         text = out.getvalue()
         self.assertIn("2 JSON de alinhamento", text)
         for h in H[:2]:
-            self.assertIn(f"phael/1/{h}.json", text)
-        self.assertNotIn(f"phael/1/{H[2]}.json", text)
-        self.assertIn(f"phael/1/{H[2]}.mp3", text)
+            self.assertIn(f"sarah/1/{h}.json", text)
+        self.assertNotIn(f"sarah/1/{H[2]}.json", text)
+        self.assertIn(f"sarah/1/{H[2]}.mp3", text)
 
 
 for _name in [n for n in dir(PublishTest) if n.startswith("test_") and n not in AlignmentPublishTest.__dict__]:
@@ -271,11 +271,11 @@ class SigV4Test(unittest.TestCase):
 
         ur.urlopen = fake_urlopen
         try:
-            client.put_object("phael/1/x.mp3", b"data", "audio/mpeg")
+            client.put_object("sarah/1/x.mp3", b"data", "audio/mpeg")
         finally:
             ur.urlopen = original
         req = captured["req"]
-        self.assertEqual(req.full_url, "https://acct.r2.cloudflarestorage.com/bkt/phael/1/x.mp3")
+        self.assertEqual(req.full_url, "https://acct.r2.cloudflarestorage.com/bkt/sarah/1/x.mp3")
         headers = {k.lower(): v for k, v in req.header_items()}
         self.assertEqual(headers["x-amz-date"], "20260102T030405Z")
         self.assertIn("SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date", headers["authorization"])

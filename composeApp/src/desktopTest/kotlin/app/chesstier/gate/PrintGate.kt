@@ -17,6 +17,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
@@ -183,6 +185,45 @@ internal object PrintGate {
 
     fun run(screen: GateScreen, tab: String, vp: Viewport, night: Boolean = false): CaseResult =
         withPinnedOpeningBook { runCase(screen, tab, vp, night) }
+
+    /**
+     * Raw print of [screen] at any size (the docs prints of a visual change, e.g. docs/screenshots/raffi-oficial): same setup and settling as the
+     * gate, but no layout checks and no golden. Returns the PNG of the top of the screen.
+     */
+    fun capture(screen: GateScreen, w: Int, h: Int, night: Boolean, scrollToTag: String? = null): ByteArray = withPinnedOpeningBook {
+        val facade = facade(screen)
+        val boards = mutableListOf<Rect>()
+        var png: ByteArray? = null
+        runSkikoComposeUiTest(size = Size(w * DENSITY, h * DENSITY), density = Density(DENSITY, 1f)) {
+            mainClock.autoAdvance = false
+            setContent {
+                CompositionLocalProvider(LocalBoardProbe provides { boards += it.boardRect() }, app.chesstier.ui.academy.tactics.LocalDailyEpochDay provides FROZEN_NOW_MS / 86_400_000L) {
+                    if (screen.direct != null) ChessTierTheme(night = night) { PaperBackground { screen.direct.invoke() } }
+                    else ChessTierApp(facade, initialStack = checkNotNull(screen.stack), introEnabled = false, skipWelcome = true, night = night, reduceMotion = true)
+                }
+            }
+            val frame = { mainClock.advanceTimeBy(250); Thread.sleep(100) }
+            repeat(8) { frame() }
+            if (screen.board && screen.taps.isEmpty()) awaitBoard(BOARD_MAX_STEPS, frame) { boards.isNotEmpty() }
+            for (label in screen.taps) { check(onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()) { "botão \"$label\" não encontrado" }; onNodeWithText(label).performSemanticsAction(SemanticsActions.OnClick); step(10) }
+            if (screen.taps.isNotEmpty() && screen.board) awaitBoard(BOARD_MAX_STEPS, frame) { boards.isNotEmpty() }
+            if (screen.awaitsOpponent) { screen.reaches?.let { awaitReached(facade, it) }; settle(facade) }
+            if (scrollToTag == "@end") scrollEverythingToEnd()
+            else if (scrollToTag != null) {
+                // Lazy lists compose an item only near the viewport: scroll in steps until the tagged node has a size, then put it at the top.
+                fun area() = onAllNodes(SemanticsMatcher("vscroll") { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }).fetchSemanticsNodes()
+                    .maxByOrNull { it.config[SemanticsProperties.VerticalScrollAxisRange].maxValue() }!!
+                fun target() = onAllNodesWithTag(scrollToTag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+                fun scrollBy(dy: Float) { runOnUiThread { area().config.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f, dy) }; step(4, 30) }
+                var guard = 0
+                while ((target()?.width ?: 0f) <= 0f && guard++ < 20) scrollBy(area().boundsInRoot.height * 0.6f)
+                target()?.let { scrollBy(it.top - area().boundsInRoot.top - 40f) }
+            }
+            repeat(6) { frame() }
+            png = png(this)
+        }
+        checkNotNull(png)
+    }
 
     private fun runCase(screen: GateScreen, tab: String, vp: Viewport, night: Boolean): CaseResult {
         val facade = facade(screen)

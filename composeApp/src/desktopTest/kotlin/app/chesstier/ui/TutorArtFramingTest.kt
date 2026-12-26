@@ -66,6 +66,13 @@ class TutorArtFramingTest {
     private val bust = Tol(margin = 0.04, sides = true, mass = true)
     private val body = Tol(margin = 0.03, sides = false, mass = false)
 
+    /**
+     * AC-AUL-53: Raffi's official art (blue denim shirt, bow, crab) has a wider silhouette than the Sarah's (bow and open sleeves bleed to the side edges, the fill
+     * is lower), and it is final: not cropped nor re-encoded. His check against the Sarah keeps the dimension, the base on the frame and the position of the
+     * head; the fill and the side margins are not compared. That the head and the crab are whole is proved by the `ac_aul_53_*` tests below.
+     */
+    private val raffiOfficial = Tol(margin = 0.06, sides = false, mass = true, centroid = 0.06, fill = 0.22)
+
     @Test fun ac_aul_41_tutorsWithArtAreSarahAndRaffiAtLeast() {
         assertTrue("sarah" in tutorsWithArt && "raffi" in tutorsWithArt, "found: $tutorsWithArt")
     }
@@ -75,7 +82,7 @@ class TutorArtFramingTest {
             val sarah = frameOfArt("sarah_$kind") ?: continue
             val mine = frameOfArt("${tutor}_$kind")
             if (mine == null) { assertTrue(kind == "profile", "${tutor}_$kind is missing (only the profile is optional)"); continue }
-            check(tutor, kind, mine, sarah, if (kind == "full_body") body else bust)
+            check(tutor, kind, mine, sarah, if (kind == "full_body") body else if (tutor == "raffi") raffiOfficial else bust)
         }
     }
 
@@ -121,10 +128,10 @@ class TutorArtFramingTest {
     }
 
     /** Median color of the skin-toned opaque pixels (hue 10-32, saturation 0.2-0.7, bright): the face and hands. */
-    private fun skin(name: String): Rgb {
+    private fun skin(name: String, upperFraction: Double = 1.0): Rgb {
         val bm = bitmap(name)!!
         val rs = ArrayList<Int>(); val gs = ArrayList<Int>(); val bs = ArrayList<Int>()
-        for (y in 0 until bm.height) for (x in 0 until bm.width) {
+        for (y in 0 until (bm.height * upperFraction).toInt()) for (x in 0 until bm.width) {
             val c = bm.getColor(x, y)
             if ((c ushr 24) < 230) continue
             val r = (c shr 16) and 255; val g = (c shr 8) and 255; val b = c and 255
@@ -142,8 +149,103 @@ class TutorArtFramingTest {
 
     @Test fun ac_aul_40_raffiHasTheSameSkinColorInEveryImage() {
         val names = Expression.entries.map { "raffi_${it.id}" } + listOf("raffi_bust", "raffi_bust_hd", "raffi_profile", "raffi_full_body", "badge_raffi_small", "badge_raffi_reward")
-        val skins = names.associateWith { skin(it) }
+        // The full body is small and its khaki trousers have a skin-like hue: only its upper part (face, raised hand) is sampled.
+        val skins = names.associateWith { skin(it, if (it == "raffi_full_body") 0.45 else 1.0) }
         val median = Rgb(skins.values.map { it.r }.sorted()[skins.size / 2], skins.values.map { it.g }.sorted()[skins.size / 2], skins.values.map { it.b }.sorted()[skins.size / 2])
-        for ((n, c) in skins) assertTrue(c.dist(median) <= 40.0, "$n skin $c is far from the set's $median (${"%.0f".format(c.dist(median))} > 40): another color than the rest of Raffi's art")
+        // The two insignias are flat, lighter icons made apart (already official, untouched by AC-AUL-53): a wider tolerance than the shaded portraits.
+        for ((n, c) in skins) {
+            val tol = if (n.startsWith("badge_")) 60.0 else 40.0
+            assertTrue(c.dist(median) <= tol, "$n skin $c is far from the set's $median (${"%.0f".format(c.dist(median))} > ${tol.toInt()}): another color than the rest of Raffi's art")
+        }
+    }
+
+    // ---- AC-AUL-53: arte oficial do Raffi (camisa jeans azul, barba ruiva, caranguejo no ombro) ----
+
+    private val raffiKinds = Expression.entries.map { it.id } + listOf("bust", "bust_hd", "profile", "full_body")
+
+    /** Pixel sizes of the official set: 10 reactions, bust, bust HD, full body, profile. */
+    private val expectedSize = Expression.entries.associate { it.id to (512 to 692) } +
+        mapOf("bust" to (409 to 287), "bust_hd" to (720 to 787), "full_body" to (299 to 448), "profile" to (409 to 448))
+
+    @Test fun ac_aul_53_everyRaffiImageHasTheOfficialDimension() {
+        for (kind in raffiKinds) {
+            val bm = bitmap("raffi_$kind") ?: error("raffi_$kind is missing")
+            assertEquals(expectedSize.getValue(kind), bm.width to bm.height, "dimension of raffi_$kind")
+        }
+    }
+
+    /** The old art wore a vest; the approved set wears the blue denim shirt: a good share of the opaque pixels is blue (old art: 0%, official: 17-44%). */
+    @Test fun ac_aul_53_raffiWearsTheBlueDenimShirtInEveryImage() {
+        for (kind in raffiKinds) {
+            val bm = bitmap("raffi_$kind")!!
+            var opaque = 0; var blue = 0
+            for (y in 0 until bm.height) for (x in 0 until bm.width) {
+                val c = bm.getColor(x, y)
+                if ((c ushr 24) < 230) continue
+                opaque++
+                val r = (c shr 16) and 255; val g = (c shr 8) and 255; val b = c and 255
+                if (b > r + 25 && b >= g) blue++
+            }
+            assertTrue(blue.toDouble() / opaque >= 0.10, "raffi_$kind: only ${"%.1f".format(100.0 * blue / opaque)}% blue pixels: not the blue denim shirt of the approved art")
+        }
+    }
+
+    /** Head whole: a transparent row above the hair (central band), and the base of the portrait on the frame like the Sarah's (no gap under the figure). */
+    @Test fun ac_aul_53_raffiHeadIsNotCutAndTheBaseSitsOnTheFrame() {
+        for (kind in raffiKinds) {
+            val bm = bitmap("raffi_$kind")!!
+            var headTop = bm.height; var base = -1
+            for (y in 0 until bm.height) for (x in 0 until bm.width) if ((bm.getColor(x, y) ushr 24) > 16) {
+                if (x in (bm.width * 0.35).toInt()..(bm.width * 0.65).toInt()) headTop = min(headTop, y)
+                base = max(base, y)
+            }
+            assertTrue(headTop >= 2, "raffi_$kind: the head touches the top edge (first opaque row of the central band: $headTop)")
+            val gap = 1.0 - (base + 1.0) / bm.height
+            assertTrue(gap <= if (kind == "full_body") 0.03 else 0.015, "raffi_$kind: gap of ${"%.3f".format(gap)} under the figure (the base must sit on the frame)")
+        }
+    }
+
+    /** The crab on the right shoulder is whole: orange pixels right of the head never touch the right edge. */
+    @Test fun ac_aul_53_raffiCrabIsNotCutByTheEdge() {
+        for (kind in raffiKinds) {
+            val bm = bitmap("raffi_$kind")!!
+            var crabs = 0; var maxX = 0
+            for (y in (bm.height * 0.25).toInt() until bm.height) for (x in (bm.width * 0.6).toInt() until bm.width) {
+                val c = bm.getColor(x, y)
+                if ((c ushr 24) < 200) continue
+                val r = (c shr 16) and 255; val g = (c shr 8) and 255; val b = c and 255
+                if (r > 200 && r - g > 100 && g in 50..130 && b < 60) { crabs++; maxX = max(maxX, x) } // vivid orange: the shaded skin of an open hand is paler
+            }
+            if (kind != "full_body") assertTrue(crabs >= 100, "raffi_$kind: no crab on the right shoulder ($crabs orange pixels)")
+            assertTrue(maxX <= bm.width - 3, "raffi_$kind: the crab touches the right edge (x=$maxX of ${bm.width})")
+        }
+    }
+
+    /**
+     * The 48 dp square thumbnails (Jogo livre cast) crop the 409x287 bust to its 287x287 window: the centered window cuts the crab's claw, so Raffi's
+     * anchor slides right until head and crab are both inside it.
+     */
+    @Test fun ac_aul_53_raffiBustThumbnailWindowHoldsTheHeadAndTheCrab() {
+        val bm = bitmap("raffi_bust")!!
+        var crabRight = 0; var hairLeft = bm.width
+        for (y in 0 until bm.height) for (x in 0 until bm.width) {
+            val c = bm.getColor(x, y)
+            if ((c ushr 24) < 200) continue
+            val r = (c shr 16) and 255; val g = (c shr 8) and 255; val b = c and 255
+            if (x > bm.width * 0.62 && y > bm.height * 0.52 && r > 190 && g in 70..150 && b < 90) crabRight = max(crabRight, x)
+            if (y in (bm.height * 0.035).toInt()..(bm.height * 0.35).toInt() && x in (bm.width * 0.22).toInt()..(bm.width * 0.64).toInt() && r < 90 && g < 70 && b < 60) hairLeft = min(hairLeft, x)
+        }
+        fun window(alignment: androidx.compose.ui.Alignment): Pair<Double, Double> {
+            val side = 480 // Crop scales the bust to fill the square by height
+            val scale = side.toDouble() / bm.height
+            val scaledW = (bm.width * scale).toInt()
+            val offset = alignment.align(androidx.compose.ui.unit.IntSize(scaledW, side), androidx.compose.ui.unit.IntSize(side, side), androidx.compose.ui.unit.LayoutDirection.Ltr).x
+            return (-offset / scale) to ((-offset + side) / scale)
+        }
+        val (from, to) = window(bustThumbnailAlignment("raffi"))
+        assertTrue(from <= hairLeft && to >= crabRight + 1, "Raffi thumbnail window [%.0f, %.0f] must hold the hair (x=$hairLeft) and the crab (right edge x=$crabRight)".format(from, to))
+        val (cFrom, cTo) = window(androidx.compose.ui.Alignment.TopCenter)
+        assertTrue(cTo < crabRight + 1, "the centered window [%.0f, %.0f] was expected to cut the crab (x=$crabRight): the Raffi anchor would not be needed".format(cFrom, cTo))
+        for (id in Roster.all.map { it.id } - "raffi") assertEquals(androidx.compose.ui.Alignment.TopCenter, bustThumbnailAlignment(id), "only Raffi has its own anchor ($id)")
     }
 }

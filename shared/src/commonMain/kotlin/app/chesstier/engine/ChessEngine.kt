@@ -19,6 +19,8 @@ data class EngineSettings(
     val movetimeMs: Long = 800,
     /** Chance of replacing the engine move by a random legal move (see [WeakeningEngine]). */
     val randomMoveRate: Double = 0.0,
+    /** Challenge opponent only: errs like a person (see [HumanMistakes]) instead of a random legal move. */
+    val humanErrors: Boolean = false,
 )
 
 val MAIA_BINS = listOf(1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900)

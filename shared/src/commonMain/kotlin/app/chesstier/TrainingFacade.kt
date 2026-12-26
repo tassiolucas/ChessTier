@@ -242,12 +242,18 @@ class TrainingFacade(
     val notationProgress = app.chesstier.academy.notation.NotationProgressStore(boardStore)
     val tacticsStore = app.chesstier.academy.tactics.TacticsStore(boardStore)
 
+    /** Melhor placar da Corrida de puzzles (AC-TRE-32), junto do progresso local. */
+    val rushRecord = app.chesstier.academy.tactics.RushRecord(boardStore)
+
     /** Treino de hoje, meta do dia e ofensiva (#951), no mesmo armazenamento local do progresso. */
     /** XP e nível da conta (AC-TRE-23, AC-TRE-24), junto do progresso local. */
     val xp = app.chesstier.xp.XpLedger(boardStore)
     val engagement = app.chesstier.engagement.EngagementTracker(boardStore, time, utcOffset, onGoalMet = { streak ->
         gainXp(listOfNotNull(app.chesstier.xp.XpSource.WORKOUT_DONE, app.chesstier.xp.XpSource.STREAK_KEPT.takeIf { streak.current >= 2 }))
     })
+
+    /** Zone of the device's local day: the streak turns over by it and the history groups its games by it (AC-PAR-06). */
+    val dayOffset: app.chesstier.engagement.UtcOffset = utcOffset
 
     /** Paga XP por uma ação; o Dev Mode não paga (como no Elo). */
     private fun gainXp(source: app.chesstier.xp.XpSource, times: Int = 1) = gainXp(List(times.coerceAtLeast(0)) { source })
@@ -258,6 +264,18 @@ class TrainingFacade(
 
     /** A pessoa pegou [count] estrelas no desafio de Primeiros passos (AC-TRE-24). */
     fun onStarsCollected(count: Int) = gainXp(app.chesstier.xp.XpSource.STAR, count)
+
+    /** Estrelas por capítulo de cada abertura da Academia (AC-ACA-23, AC-ACA-24), junto do progresso local. */
+    val chapters = app.chesstier.training.learn.ChapterBook(boardStore)
+
+    /** Um capítulo terminou com [stars]; só as estrelas a mais que o melhor anterior rendem XP (anti-farm). Dev Mode não grava nem paga. */
+    fun onChapterFinished(packId: String, chapter: Int, stars: Int) {
+        if (_devMode.value) return
+        gainXp(app.chesstier.xp.XpSource.STAR, chapters.record(packId, chapter, stars))
+    }
+
+    /** A pessoa acertou a pergunta do plano no treino da Academia (AC-ACA-22). */
+    fun onPlanQuizRight() = gainXp(app.chesstier.xp.XpSource.PLAN_QUIZ)
 
     /** Puzzles resolvidos fora da facade (Tática da Academia, Puzzle do dia): [count] puzzles (AC-TRE-24). */
     fun onPuzzlesSolved(count: Int) = gainXp(app.chesstier.xp.XpSource.PUZZLE, count)
@@ -324,7 +342,7 @@ class TrainingFacade(
         loop?.resign()
     }
 
-    private var director = CommentaryDirector(CoachPersonas.Lia.voice, random = directorRandom)
+    private var director = CommentaryDirector(CoachPersonas.Sarah.voice, random = directorRandom)
 
     /** Cada fala decidida pelo diretor (para voz, momento de ensino e testes). */
     val utterances: SharedFlow<UtteranceSpec> = MutableSharedFlow(extraBufferCapacity = 16)
@@ -397,7 +415,7 @@ class TrainingFacade(
         }
         val (text, line) = writeVoice(spec) ?: return null
         // Erro grave e momentos de ensino (prioridade alta do diretor) interrompem a fala de rotina (#8).
-        val aloud = CoachPersonas.byId(speakerId()).speaksAloud(spec.intent)
+        val aloud = CoachPersonas.speaker(speakerId()).speaksAloud(spec.intent)
         // A expressão troca no instante em que a fala começa (#622).
         reactions.onUtterance(spec, line)
         val detail = line?.detail?.takeIf { it.isNotBlank() }
@@ -439,7 +457,7 @@ class TrainingFacade(
 
     private fun writerContext() = WriterContext(
         playerName = nameForSpeech(),
-        coach = CoachPersonas.byId(speakerId()),
+        coach = CoachPersonas.speaker(speakerId()),
         recent = _coachFeed.value.take(10),
     )
 
@@ -2667,7 +2685,7 @@ class TrainingFacade(
         _knowledge.value = progress.getKnowledge()
         memory = buildMemory(progress.getStats())
         newDirector()
-        _recentGames.value = progress.recentGames(20)
+        _recentGames.value = progress.recentGames(HISTORY_LIMIT)
         setJourney(progress.getJourney())
         app.chesstier.lessons.TutorLessons.all.filter { it.lessons.isNotEmpty() }.forEach { setTrail(it.tutorId, progress.getLessonProgress(it.tutorId)) }
         _lessonPositions.value = progress.getLessonPositions()
@@ -2739,7 +2757,8 @@ class TrainingFacade(
     private fun currentSpec(): OpponentSpec =
         freeMatch?.let { app.chesstier.game.freeOpponentSpec(it.engine, it.elo) } ?: opponentFor(gameElo())
 
-    private fun engineSettings() = settingsFor(currentSpec())
+    /** Only the floor challenge errs like a person (AC-PAR-09); free games and lessons keep the plain weakening. */
+    private fun engineSettings() = settingsFor(currentSpec()).copy(humanErrors = adaptiveBand != null)
 
     /** Moves the engine to the strength the player's last moves earned, before it replies (never mid-search). */
     private suspend fun applyAdaptiveStrength() {
@@ -2769,6 +2788,7 @@ class TrainingFacade(
     }
 
     suspend fun setCoach(id: String) {
+        val id = app.chesstier.data.canonicalCoachId(id)
         val updated = _profile.value.copy(coachId = id)
         progress.saveProfile(updated)
         _profile.value = updated
@@ -3120,6 +3140,7 @@ class TrainingFacade(
                 val freeSetup = freeMatch
                 lastFreeSetup = freeSetup ?: lastFreeSetup
                 val freeSettled = freeSetup != null
+                val settledStartFen = gameStartFen // AC-PAR-07: where this game began, taken before a new game can replace it
                 endedFreeMatch = freeSettled // antes de zerar o modo vivo: a tela de fim e os selos da análise seguem livres
                 trailMatch = null
                 freeMatch = null
@@ -3172,6 +3193,10 @@ class TrainingFacade(
                         free = freeSettled,
                         analysisAvailable = analysisAvailable,
                         endReason = reason.ifEmpty { null },
+                        // AC-PAR-06/07: the history tells a lesson from a challenge and replays lesson games from their own start.
+                        mode = app.chesstier.history.MatchKind.of(freeSettled, settledFloor != null, trailSettled != null, proofOpponent != null).key,
+                        lessonNumber = trailSettled?.second?.number,
+                        startFen = settledStartFen,
                     ),
                     countsForRating = proofOpponent == null && trailSettled == null && !freeSettled,
                 )
@@ -3205,7 +3230,7 @@ class TrainingFacade(
                     }
                 }
                 _profile.value = progress.getProfile()
-                _recentGames.value = progress.recentGames(20)
+                _recentGames.value = progress.recentGames(HISTORY_LIMIT)
                 settleChallenge(settledFloor, score, ratingBeforeGame)
                 if (freeSettled) app.chesstier.xp.XpSource.ofFreeGame(score)?.let { gainXp(it) } // AC-TRE-24: vitória vale mais
                 // A partida livre não dá nem tira Elo (AC-JOG-10, decisão do Dono em 30/11, #757): nada de applyElo nem celebração.
@@ -3234,6 +3259,9 @@ class TrainingFacade(
 
     private companion object {
         val SARAH_ID = app.chesstier.lessons.TutorLessons.SARAH.tutorId
+
+        /** AC-PAR-06: the history shows every game the repository keeps (it caps at 500), not only the last few. */
+        const val HISTORY_LIMIT = 500
         const val MAX_FEED = 100
         /** A puzzle line is a few moves long; the cap only keeps a corrupt one from looping. */
         const val MAX_QA_SOLVE_STEPS = 30

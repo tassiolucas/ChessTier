@@ -32,7 +32,7 @@ class RaffiAndar2ScreenshotTest {
 
     private fun shoot(name: String, night: Boolean, content: @Composable () -> Unit): ByteArray {
         val scene = ImageComposeScene(720, 1280, Density(2f)) {
-            ChessTierTheme(night = night) { PaperBackground { CompositionLocalProvider(LocalCoach provides momentCoach(CoachCharacters.Lia, raffi)) { content() } } }
+            ChessTierTheme(night = night) { PaperBackground { CompositionLocalProvider(LocalCoach provides momentCoach(CoachCharacters.Sarah, raffi)) { content() } } }
         }
         try {
             var image = scene.render(0)
