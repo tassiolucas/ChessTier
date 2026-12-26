@@ -34,7 +34,11 @@ data class PackMove(
 
 /** A line (opening) or a theme/technique sequence (middlegame, endgames) from [startFen] (null = standard start). */
 @Serializable
-data class PackLine(val id: String, val name: String, val moves: List<PackMove>, val startFen: String? = null)
+data class PackLine(
+    val id: String, val name: String, val moves: List<PackMove>, val startFen: String? = null,
+    /** Why this line is worth learning, when it has a text of its own; null shows no "why" (the pack's [TrainingPack.intro] is the first line's). */
+    val intro: PackIntro? = null,
+)
 
 /** Why the opening or theme is worth learning, before any move is played. */
 @Serializable

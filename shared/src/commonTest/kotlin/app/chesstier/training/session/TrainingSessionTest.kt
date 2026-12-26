@@ -41,7 +41,7 @@ class TrainingSessionTest {
     @Test fun startsOnTheIntroWithThePacksWhyAndPlan() {
         val s = session()
         assertEquals(TrainingStage.INTRO, s.stage)
-        assertEquals("Roque curto.", s.intro.plan)
+        assertEquals("Roque curto.", s.intro?.plan)
         assertNull(s.lineMove)
         assertIs<TrainingAnswer.NotNow>(s.play(mv("e2e4")))
         s.acknowledgeIntro()

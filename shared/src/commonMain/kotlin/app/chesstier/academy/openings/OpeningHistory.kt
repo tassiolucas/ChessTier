@@ -12,6 +12,7 @@ import app.chesstier.openings.book.Recognition
 import app.chesstier.training.pack.PackPhase
 import app.chesstier.training.pack.PackSide
 import app.chesstier.training.pack.TrainingPack
+import kotlinx.serialization.Serializable
 
 /** The first move of a game that the book does not know: [ply] is 1-based, [byPlayer] false when the opponent made it. */
 data class BookExit(val ply: Int, val byPlayer: Boolean, val san: String) {
@@ -36,6 +37,7 @@ data class OpeningGame(
 )
 
 /** What to train next, with only numbers the history proves. Counts are over the last [window] games. */
+@Serializable
 data class OpeningSuggestion(
     val packId: String,
     val lineId: String,
@@ -189,16 +191,19 @@ object OpeningHistory {
      * Among the lines of openings played at least [MIN_IN_OPENING] times from the player's side, the winner is the one with most
      * weighted trouble (games lost, games the player left the book in), then the most played, then the most recent.
      */
-    fun suggest(games: List<OpeningGame>, packs: Map<String, TrainingPack>): OpeningSuggestion? {
-        val t = tally(games, packs) ?: return null
-        val best = t.lines.firstOrNull() ?: return null
-        val inOpening = t.inOpening
-        val main = best.pack.lines.first().id == best.lineId
-        return OpeningSuggestion(
-            packId = best.pack.id, lineId = best.lineId, title = best.pack.title,
-            lineName = if (main) null else best.pack.lines.first { it.id == best.lineId }.name,
-            color = best.color, playedInOpening = inOpening.getValue(best.pack.id), window = games.size,
-            lost = best.lost, leftBook = best.leftBook, lastLeftMove = best.lastLeftMove,
-        )
+    fun suggest(games: List<OpeningGame>, packs: Map<String, TrainingPack>): OpeningSuggestion? = suggestions(games, packs).firstOrNull()
+
+    /** One candidate per opening the player plays, best first ([suggest] is the first), so a screen that already shows one can take the next. */
+    fun suggestions(games: List<OpeningGame>, packs: Map<String, TrainingPack>): List<OpeningSuggestion> {
+        val t = tally(games, packs) ?: return emptyList()
+        return t.lines.distinctBy { it.pack.id }.map { best ->
+            val main = best.pack.lines.first().id == best.lineId
+            OpeningSuggestion(
+                packId = best.pack.id, lineId = best.lineId, title = best.pack.title,
+                lineName = if (main) null else best.pack.lines.first { it.id == best.lineId }.name,
+                color = best.color, playedInOpening = t.inOpening.getValue(best.pack.id), window = games.size,
+                lost = best.lost, leftBook = best.leftBook, lastLeftMove = best.lastLeftMove,
+            )
+        }
     }
 }

@@ -1,6 +1,8 @@
 package app.chesstier.academy
 
+import app.chesstier.academy.openings.HistoryInsights
 import app.chesstier.academy.openings.OpeningGame
+import app.chesstier.academy.openings.PackFacts
 import app.chesstier.history.MatchOutcome
 import app.chesstier.knowledge.KnowledgeBook
 import app.chesstier.knowledge.KnowledgeProgress
@@ -39,6 +41,9 @@ private val LONG = TrainingPack(
     ),
 )
 
+private val FACTS = mapOf("italiana" to PackFacts.of(LONG))
+private fun played(games: List<OpeningGame>) = HistoryInsights.build("x", games, mapOf("italiana" to LONG)).played
+
 private fun game(lost: Boolean = false, atMs: Long? = null) = OpeningGame(
     PackSide.WHITE, if (lost) MatchOutcome.LOSS else MatchOutcome.WIN,
     Recognition("C50", "Italiana", "italiana", LineKind.MAIN), listOf(Recognition("C50", "Italiana", "italiana", LineKind.MAIN)), null, atMs,
@@ -76,7 +81,7 @@ class TouchedTopicsTest {
         assertTrue(TouchedTopics.fromKnowledge(KnowledgeBook()).topics.isEmpty())
         assertTrue(TouchedTopics.select(emptyList()).isEmpty)
         assertTrue(TouchedTopics.fromResume(null, { _, _ -> false }, 1).topics.isEmpty())
-        assertTrue(TouchedTopics.fromChapters(StarBook(), mapOf("italiana" to LONG)).topics.isEmpty())
+        assertTrue(TouchedTopics.fromChapters(StarBook(), FACTS).topics.isEmpty())
     }
 
     @Test fun `AC-ACA-28 the same subject from two sources is one item`() {
@@ -108,9 +113,9 @@ class TouchedTopicsTest {
 
     @Test fun `AC-ACA-28 a gold opening, a finished lesson and a mastered node leave the list`() {
         val stars = StarBook().record("italiana", 1, 3).record("italiana", 2, 3)
-        assertTrue(TouchedTopics.fromChapters(stars, mapOf("italiana" to LONG)).topics.isEmpty())
+        assertTrue(TouchedTopics.fromChapters(stars, FACTS).topics.isEmpty())
         val gold = { _: String, _: Int -> 3 }
-        assertTrue(TouchedTopics.fromPlayedOpenings(listOf(game(), game(), game()), mapOf("italiana" to LONG), gold).topics.isEmpty())
+        assertTrue(TouchedTopics.fromPlayedOpenings(played(listOf(game(), game(), game())), FACTS, gold).topics.isEmpty())
         val resume = AcademyResume("endgames", "opposition", "Oposição", "Finais")
         assertTrue(TouchedTopics.fromResume(resume, { _, id -> id == "opposition" }, 1).topics.isEmpty())
         assertEquals(1, TouchedTopics.fromResume(resume, { _, _ -> false }, 1).topics.size)
@@ -118,18 +123,24 @@ class TouchedTopicsTest {
 
     @Test fun `AC-ACA-28 chapters started and not gold are listed with what is true about them`() {
         val half = StarBook().record("italiana", 1, 3)
-        assertEquals(TopicReason.ChaptersDone(1, 2), TouchedTopics.fromChapters(half, mapOf("italiana" to LONG)).topics.single().reason)
+        assertEquals(TopicReason.ChaptersDone(1, 2), TouchedTopics.fromChapters(half, FACTS).topics.single().reason)
         val silver = StarBook().record("italiana", 1, 3).record("italiana", 2, 2)
-        assertEquals(TopicReason.ChaptersNeedStars, TouchedTopics.fromChapters(silver, mapOf("italiana" to LONG)).topics.single().reason)
+        assertEquals(TopicReason.ChaptersNeedStars, TouchedTopics.fromChapters(silver, FACTS).topics.single().reason)
     }
 
     @Test fun `AC-ACA-28 the openings the player plays are listed with the history's own count`() {
         val games = listOf(game(atMs = 900), game(lost = true, atMs = 800), game(atMs = 700))
-        val t = TouchedTopics.fromPlayedOpenings(games, mapOf("italiana" to LONG), { _, _ -> 0 }).topics.single()
+        val t = TouchedTopics.fromPlayedOpenings(played(games), FACTS, { _, _ -> 0 }).topics.single()
         assertEquals(TopicReason.PlayedInGames(3, 3), t.reason)
         assertEquals(Destination.OpeningTrain("italiana", "principal"), t.destination)
         assertEquals(900L, t.touchedAtMs)
-        assertTrue(TouchedTopics.fromPlayedOpenings(games.take(2), mapOf("italiana" to LONG), { _, _ -> 0 }).topics.isEmpty()) // too little history
+        assertTrue(TouchedTopics.fromPlayedOpenings(played(games.take(2)), FACTS, { _, _ -> 0 }).topics.isEmpty()) // too little history
+    }
+
+    @Test fun `AC-ACA-28 an opening whose facts are not saved yet waits for the next open`() {
+        val games = listOf(game(), game(), game())
+        assertTrue(TouchedTopics.fromPlayedOpenings(played(games), emptyMap(), { _, _ -> 0 }).topics.isEmpty())
+        assertEquals(1, TouchedTopics.fromPlayedOpenings(played(games), FACTS, { _, _ -> 0 }).topics.size)
     }
 
     @Test fun `AC-ACA-28 the areas take turns, newest first inside each`() {

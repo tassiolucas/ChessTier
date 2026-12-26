@@ -27,6 +27,7 @@ import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -88,11 +89,17 @@ class TrainingFromHistoryScreenshotTest {
         assertEquals(10, s.window)
         val state = homeState()
         val flow = TrainingFlow(pack, checkNotNull(TrainingSession.of(pack, s.lineId)))
-        val subject = TrainingSubject(pack.id, "${pack.title}: ${checkNotNull(s.lineName)}", null, null)
+        val subject = TrainingSubject(pack.id, "${pack.title}: ${checkNotNull(s.lineName)}", app.chesstier.training.session.TrainingHeading.line(pack.lines.first { it.id == s.lineId }), null)
         val actions = TrainingActions({}, {}, {}, {}, {}, {}, {}, {}, {})
         for (night in listOf(false, true)) for (font in listOf(1f, 1.3f)) {
             shoot("sem-historico", night, font) { AcademyHomeScreen(state, onOpenArea = {}, onContinue = {}, suggestion = null) }
             shoot("com-historico", night, font) { AcademyHomeScreen(state, onOpenArea = {}, onContinue = {}, suggestion = s) }
+        }
+        // The introduction of the variant has no "why" block (the pack's text is the main line's), only its concepts.
+        val intro = TrainingFlow(pack, checkNotNull(TrainingSession.of(pack, s.lineId)))
+        assertNull(assertIs<app.chesstier.training.session.TrainingView.Intro>(intro.view()).why)
+        for (night in listOf(false, true)) for (font in listOf(1f, 1.3f)) {
+            shoot("sessao-variante-intro", night, font, h = 900) { TrainingScreen(intro.view(), trainingContext(subject, intro, null, null), null, actions) }
         }
         flow.start()
         while (flow.settling != null) flow.settled()

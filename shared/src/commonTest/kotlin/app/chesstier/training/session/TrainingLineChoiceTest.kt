@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 private fun stu(san: String, tag: String) = PackMove(san, "Porque $san ajuda.", "Plano.", listOf(tag), "Ele responde.")
 private fun opp(san: String) = PackMove(san)
@@ -37,6 +38,28 @@ class TrainingLineChoiceTest {
         val intro = assertIs<TrainingView.Intro>(flow.view())
         assertEquals(4, intro.moves)
         assertEquals(listOf("centro", "estrutura"), intro.tags)
+    }
+
+    @Test fun `AC-ACA-27 a variant without a text of its own has no why block, the main line keeps the pack's`() {
+        val main = assertIs<TrainingView.Intro>(TrainingFlow(PACK, assertNotNull(TrainingSession.of(PACK))).view())
+        assertEquals("Centro.", main.why)
+        val variant = assertIs<TrainingView.Intro>(TrainingFlow(PACK, assertNotNull(TrainingSession.of(PACK, "pianissimo"))).view())
+        assertNull(variant.why, "the main line's why is not the variant's")
+        assertNull(variant.plan)
+    }
+
+    @Test fun `AC-ACA-27 a variant with a text of its own shows it`() {
+        val own = PACK.copy(lines = PACK.lines.map { if (it.id == "pianissimo") it.copy(intro = PackIntro("Joga devagar.", "Preparar d3.")) else it })
+        val variant = assertIs<TrainingView.Intro>(TrainingFlow(own, assertNotNull(TrainingSession.of(own, "pianissimo"))).view())
+        assertEquals("Joga devagar.", variant.why)
+        assertEquals("Preparar d3.", variant.plan)
+    }
+
+    @Test fun `AC-ACA-27 the heading of a variant shows its own first moves, not the main line's`() {
+        val trap = PackLine("armadilha", "Armadilha", listOf(stu("e4", "centro"), opp("e5"), stu("Nf3", "centro"), opp("d6"), stu("Bc4", "centro")))
+        assertEquals("1.e4 e5 2.Cf3 Cc6", TrainingHeading.moves("e4 e5 Nf3 Nc6 Bc4", 4))
+        assertEquals("1.e4 e5 2.Cf3 d6 3.Bc4", TrainingHeading.line(trap))
+        assertEquals("1.e4 e5 2.Cf3 Cc6 3.Bc4", TrainingHeading.line(PackLine("p", "P", listOf(stu("e4", "c"), opp("e5"), stu("Nf3", "c"), opp("Nc6"), stu("Bc4", "c")))))
     }
 
     @Test fun `AC-ACA-27 the opening training destination carries the line and keeps its old key`() {

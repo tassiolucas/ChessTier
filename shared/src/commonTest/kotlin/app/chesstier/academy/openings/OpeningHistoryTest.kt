@@ -32,6 +32,8 @@ private val TREE = OpeningBookTree.build(
         line(LineKind.MAIN, "Italiana", "e4 e5 Nf3 Nc6 Bc4 Bc5", "italiana"),
         line(LineKind.VARIATION, "Italiana: Pianissimo", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3", "italiana"),
         line(LineKind.VARIATION, "Italiana: Moller", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4", "italiana"),
+        line(LineKind.CATALOG, "Queen's Pawn", "d4"),
+        line(LineKind.MAIN, "Gambito", "d4 d5 c4", "gambito"),
     ),
 ).tree
 
@@ -125,6 +127,26 @@ class OpeningHistoryTest {
         assertEquals("pianissimo", s.lineId)
         assertEquals(SuggestionReason.Losses(2), s.reason)
         assertEquals(3, s.playedInOpening)
+    }
+
+    private fun gambito() = TrainingPack(
+        1, "gambito", "Gambito", PackPhase.OPENING, 800, 1400, PackSide.WHITE, PackIntro("x"), eco = "D06",
+        lines = listOf(PackLine("principal", "Gambito", listOf(stu("d4"), opp("d5"), stu("c4")))),
+    )
+
+    @Test fun `AC-ACA-27 one candidate per opening, best first, and the next one when the best is shown elsewhere`() {
+        val packs = mapOf("italiana" to italiana(), "gambito" to gambito())
+        val games = read(
+            record(MAIN_PGN, "0-1"), record("1. d4 d5 2. c4", "1-0"), record(MAIN_PGN, "0-1"), record("1. d4 d5 2. c4", "1-0"), record(MAIN_PGN),
+            record(PIANISSIMO_PGN, "1-0"), // a second line of the same opening: still one candidate for it
+        )
+        val ranked = OpeningHistory.suggestions(games, packs)
+        assertEquals(listOf("italiana", "gambito"), ranked.map { it.packId })
+        assertEquals(ranked.first(), OpeningHistory.suggest(games, packs))
+        // "Continuar de onde parou" already shows the Italiana: the card takes the next candidate.
+        assertEquals("gambito", ranked.firstOrNull { it.packId != "italiana" }?.packId)
+        assertEquals(2, ranked.last().playedInOpening)
+        assertEquals(4, ranked.first().playedInOpening) // the whole opening, every line
     }
 
     @Test fun `AC-ACA-27 a variant is suggested by its own lineId`() {

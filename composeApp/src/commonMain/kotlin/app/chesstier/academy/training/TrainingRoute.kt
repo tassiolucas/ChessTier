@@ -125,9 +125,9 @@ fun TrainingRoute(
                 val flow = rememberSaveable(loaded, chapter, line, saver = trainingFlowSaver(loaded, chapter, onQuiz, line, onMistake)) { checkNotNull(newFlow(loaded, onMistake, chapter, onQuiz, line)) }
                 val book by learning.chapters.book.collectAsState()
                 val rows = chapters.map { ChapterRow(it.number, it.from, it.count, book.of(subject.id, it.number)) }
-                // A variant says which one it is in the heading (its moves share the first ones with the main line, so the subtitle stays).
+                // A variant says which one it is in the heading, with its own first moves (a trap parts from the main line early).
                 val shown = loaded.lines.firstOrNull { it.id == line }?.let { l ->
-                    TrainingSubject(subject.id, "${subject.title ?: loaded.title}: ${l.name}", subject.subtitle, subject.levels, subject.groupLabel)
+                    TrainingSubject(subject.id, "${subject.title ?: loaded.title}: ${l.name}", TrainingHeading.line(l), subject.levels, subject.groupLabel)
                 } ?: subject
                 TrainingContent(
                     flow, shown, reviews, onBack, onFinished, onTrainAgain = { round++ },

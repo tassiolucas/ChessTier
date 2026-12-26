@@ -268,6 +268,9 @@ class TrainingFacade(
     /** Estrelas por capítulo de cada abertura da Academia (AC-ACA-23, AC-ACA-24), junto do progresso local. */
     val chapters = app.chesstier.training.learn.ChapterBook(boardStore)
 
+    /** Saved reading of the game history for the Academia card and the Treino livre (#467): computed once per set of games, never while a screen waits. */
+    val historyInsights = app.chesstier.academy.openings.HistoryInsightsAccess(app.chesstier.academy.openings.HistoryInsightsStore(boardStore))
+
     /** Um capítulo terminou com [stars]; só as estrelas a mais que o melhor anterior rendem XP (anti-farm). Dev Mode não grava nem paga. */
     fun onChapterFinished(packId: String, chapter: Int, stars: Int) {
         if (_devMode.value) return

@@ -412,8 +412,9 @@ fun ChessTierApp(
                                 val rating by facade.profile.collectAsState()
                                 app.chesstier.academy.openings.rememberOpeningsCatalogLoaded(facade.openingsArea)
                                 val home = facade.academyCatalog.home(rating.estimatedRating, facade.academyStore, journey)
-                                val playedGames by facade.recentGames.collectAsState()
-                                val suggestion = app.chesstier.academy.training.rememberOpeningSuggestion(playedGames)
+                                val suggestion = app.chesstier.academy.training.rememberOpeningSuggestion(
+                                    facade, shownOpeningId = home.resume?.takeIf { it.areaKey == app.chesstier.academy.AcademyAreaId.OPENINGS.key }?.itemId,
+                                )
                                 LaunchedEffect(Unit) { academyWelcome = facade.academyWelcome.onEntry() }
                                 val welcome = academyWelcome
                                 AcademyHomeScreen(

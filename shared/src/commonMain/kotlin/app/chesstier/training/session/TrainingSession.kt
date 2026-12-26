@@ -55,7 +55,8 @@ private class Step(val challenge: Challenge, val precedingOpponent: Move?, val r
  * A mistake never ends the session: it is counted in [unaidedErrors] (not while guided) and explained by [TrainingAnswer.Wrong].
  */
 class TrainingSession private constructor(
-    val intro: PackIntro,
+    /** The why of the line being trained: the pack's for its first line, the line's own for a variant (null when it has none). */
+    val intro: PackIntro?,
     private val steps: List<Step>,
     private val cards: List<Challenge>,
     private val slots: MutableMap<String, PileSlot>,
@@ -311,7 +312,7 @@ class TrainingSession private constructor(
             val chosen = if (chapter == null) cards else cards.filter { it.key in trainedKeys }
             val slots = chosen.associate { it.key to (startSlots[it.key] ?: PileSlot.IN_PILE) }.toMutableMap()
             val start = if (chapter == null) lineStart else trained.first().let { it.fenBeforeOpponent ?: it.challenge.fen }
-            return TrainingSession(pack.intro, trained, chosen, slots, start, line.id)
+            return TrainingSession(if (line === pack.lines.first()) pack.intro else line.intro, trained, chosen, slots, start, line.id)
         }
     }
 }

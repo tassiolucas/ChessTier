@@ -1,7 +1,7 @@
 package app.chesstier.academy
 
-import app.chesstier.academy.openings.OpeningHistory
-import app.chesstier.academy.openings.OpeningGame
+import app.chesstier.academy.openings.PackFacts
+import app.chesstier.academy.openings.PlayedFacts
 import app.chesstier.knowledge.KnowledgeBook
 import app.chesstier.knowledge.KnowledgeState
 import app.chesstier.knowledge.KnowledgeTree
@@ -11,11 +11,7 @@ import app.chesstier.navigation.Destination
 import app.chesstier.platform.epochMillisOfIso
 import app.chesstier.stars.StarBook
 import app.chesstier.training.learn.ChapterMastery
-import app.chesstier.training.learn.Chapters
 import app.chesstier.training.learn.Medal
-import app.chesstier.training.pack.PackPhase
-import app.chesstier.training.pack.TrainingPack
-import app.chesstier.training.session.TrainingSession
 import app.chesstier.academy.tactics.TacticsCatalog
 
 /** Why a topic is on the list, in what the app recorded about it and nothing else (#467). The screen words it. */
@@ -93,42 +89,35 @@ object TouchedTopics {
         return TopicSource(topics, left)
     }
 
-    /** Chapters of [pack] (0 or 1 = the opening is trained whole and has no chapter stars). */
-    private fun chapterCount(pack: TrainingPack): Int {
-        val moves = TrainingSession.of(pack)?.moveCount ?: return 0
-        return Chapters.of(moves).size.takeIf { it > 1 } ?: 0
-    }
-
-    private fun medalOf(pack: TrainingPack, starsOf: (packId: String, chapter: Int) -> Int): Medal? {
-        val n = chapterCount(pack)
-        return if (n == 0) null else ChapterMastery.of((1..n).map { starsOf(pack.id, it) })
-    }
+    /** Gold on every chapter of [facts] (an opening with no chapters has no chapter stars, so it is never gold here). */
+    private fun isGold(facts: PackFacts?, starsOf: (packId: String, chapter: Int) -> Int): Boolean =
+        facts != null && facts.chapters > 0 && ChapterMastery.of((1..facts.chapters).map { starsOf(facts.id, it) }) == Medal.GOLD
 
     /** Openings the player plays (the history's rules) that are not gold yet; the line to train is the one with most trouble. */
-    fun fromPlayedOpenings(games: List<OpeningGame>, packs: Map<String, TrainingPack>, starsOf: (String, Int) -> Int): TopicSource =
+    fun fromPlayedOpenings(played: List<PlayedFacts>, facts: Map<String, PackFacts>, starsOf: (String, Int) -> Int): TopicSource =
         TopicSource(
-            OpeningHistory.played(games, packs).filter { medalOf(it.pack, starsOf) != Medal.GOLD }.map {
+            // An opening whose facts are not saved yet waits (it could be gold): it shows from the next open.
+            played.filter { facts[it.packId] != null && !isGold(facts[it.packId], starsOf) }.map {
                 TouchedTopic(
-                    AcademyAreaId.OPENINGS, it.pack.title, TopicReason.PlayedInGames(it.games, it.window),
-                    Destination.OpeningTrain(it.pack.id, it.lineId), it.lastPlayedAtMs ?: 0L,
+                    AcademyAreaId.OPENINGS, it.title, TopicReason.PlayedInGames(it.games, it.window),
+                    Destination.OpeningTrain(it.packId, it.lineId), it.lastPlayedAtMs ?: 0L,
                 )
             },
         )
 
-    /** Ids of the openings with at least one chapter done, for the caller to load their packs. */
+    /** Ids of the openings with at least one chapter done, for the caller to have their facts. */
     fun startedPackIds(stars: StarBook): Set<String> = stars.best.keys.map { it.substringBeforeLast(':') }.toSet()
 
-    /** Openings with chapters started and not gold ("começou e não terminou", or finished without the stars for gold). */
-    fun fromChapters(stars: StarBook, packs: Map<String, TrainingPack>): TopicSource {
-        val topics = packs.values.filter { it.phase == PackPhase.OPENING && it.id in startedPackIds(stars) }.mapNotNull { pack ->
-            val n = chapterCount(pack)
-            if (n == 0) return@mapNotNull null
-            val each = (1..n).map { stars.of(pack.id, it) }
+    /** Openings with chapters started and not gold ("começou e não terminou", or finished without the stars for gold). Openings whose facts are unknown wait. */
+    fun fromChapters(stars: StarBook, facts: Map<String, PackFacts>): TopicSource {
+        val topics = startedPackIds(stars).mapNotNull { id ->
+            val f = facts[id]?.takeIf { it.chapters > 0 } ?: return@mapNotNull null
+            val each = (1..f.chapters).map { stars.of(id, it) }
             if (each.none { it > 0 } || ChapterMastery.of(each) == Medal.GOLD) return@mapNotNull null
             val done = each.count { it > 0 }
             TouchedTopic(
-                AcademyAreaId.OPENINGS, pack.title, if (done < n) TopicReason.ChaptersDone(done, n) else TopicReason.ChaptersNeedStars,
-                Destination.OpeningTrain(pack.id), 0L,
+                AcademyAreaId.OPENINGS, f.title, if (done < f.chapters) TopicReason.ChaptersDone(done, f.chapters) else TopicReason.ChaptersNeedStars,
+                Destination.OpeningTrain(id), 0L,
             )
         }
         return TopicSource(topics)
