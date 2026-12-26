@@ -1,6 +1,7 @@
 package app.chesstier.analysis
 
 import app.chesstier.chess.ChessGame
+import app.chesstier.engine.EngineNetMissingException
 import app.chesstier.chess.Move
 import app.chesstier.chess.replayMoves
 import app.chesstier.platform.logError
@@ -39,6 +40,7 @@ class AnalysisQueue(
     /** Descarta análises pendentes (posição mudou por takeback ou nova partida). */
     fun invalidate() {
         generation++
+        engine.newRound()
     }
 
     /** Para o motor (processo nativo); a próxima análise o inicia de novo. */
@@ -95,6 +97,12 @@ class AnalysisQueue(
             throw e
         } catch (e: AnalysisUnavailableException) {
             logInfo("Análise indisponível (${e.reason}): rede do motor a caminho", "ChessTier/Engine")
+            null
+        } catch (e: AnalystSkippedException) {
+            logInfo("Análise pulada: ${e.message}", "ChessTier/Engine")
+            null
+        } catch (e: EngineNetMissingException) {
+            logInfo("Análise sem a rede do motor (descartada há pouco): ${e.message}", "ChessTier/Engine")
             null
         } catch (e: Exception) {
             logError("O motor de análise falhou", e)
