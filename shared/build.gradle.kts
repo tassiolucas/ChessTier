@@ -16,7 +16,7 @@ plugins {
 val generateContentVersion = tasks.register("generateContentVersion") {
     val resources = fileTree("../composeApp/src/commonMain/composeResources/files") { include("openings/book.txt", "training/openings/*.json") }
     val code = fileTree("src/commonMain/kotlin/app/chesstier/academy/openings") { include("OpeningHistory.kt", "HistoryInsights.kt") }
-    val book = fileTree("src/commonMain/kotlin/app/chesstier/openings/book") { include("OpeningBookTree.kt", "OpeningFamilies.kt") }
+    val book = fileTree("src/commonMain/kotlin/app/chesstier/openings/book") { include("OpeningBookTree.kt", "OpeningFamilies.kt", "OpeningCatalogNames.kt") }
     inputs.files(resources, code, book)
     val out = layout.buildDirectory.dir("generated/contentVersion/kotlin")
     outputs.dir(out)

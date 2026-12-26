@@ -75,6 +75,12 @@ class TreinoLivreAssuntosScreenshotTest {
         return TouchedTopics.select(all.sortedByDescending { it.touchedAtMs }.take(count))
     }
 
+    private companion object {
+        const val BUBBLE_FULL_NS = 1_800_000_000L // the longest line of the bubble types in 0.9 s
+        const val COLD_START_NS = 6_000_000_000L
+    }
+    private var coldStart = true
+
     private class Shape(val name: String, val w: Int, val h: Int, val font: Float)
     private val shapes = listOf(Shape("celular", 360, 800, 1f), Shape("celular-fonte13", 360, 800, 1.3f), Shape("tablet", 800, 1180, 1f), Shape("celular-lista-inteira", 360, 1700, 1f))
 
@@ -83,8 +89,12 @@ class TreinoLivreAssuntosScreenshotTest {
             val scene = ImageComposeScene(shape.w * 2, shape.h * 2, Density(2f, shape.font)) {
                 ChessTierTheme(night = night) { PaperBackground { MistakeReviewScreen(facade, onBack = {}, onPlay = {}, topics = topics) } }
             }
-            repeat(10) { scene.render(it * 16_000_000L).close() }
-            val image = scene.render(1_000_000_000L)
+            // The tutor's bubble types its text with the clock (40 characters a second): the print waits for all of it, so it never shows half a sentence.
+            val start = System.nanoTime()
+            val wait = if (coldStart) COLD_START_NS else BUBBLE_FULL_NS // the very first scene also loads the portrait and the fonts
+            coldStart = false
+            while (System.nanoTime() - start < wait) { Thread.sleep(50); scene.render(System.nanoTime() - start).close() }
+            val image = scene.render(System.nanoTime() - start)
             val bytes = (image.encodeToData(EncodedImageFormat.PNG) ?: error("empty PNG")).bytes
             image.close(); scene.close()
             assertTrue(bytes.isNotEmpty())

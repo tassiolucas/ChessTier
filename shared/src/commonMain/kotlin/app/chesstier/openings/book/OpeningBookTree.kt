@@ -82,7 +82,7 @@ class OpeningBookTree private constructor(private val nodes: Map<String, Node>, 
                 learn(nodes, line, keys, ucis)
             }
             val titles = lines.filter { it.kind == LineKind.MAIN && it.studyId != null }.associate { checkNotNull(it.studyId) to it.name }
-            return Built(OpeningBookTree(nodes, OpeningFamilies(titles)), rejected)
+            return Built(OpeningBookTree(nodes, OpeningFamilies(titles, OpeningCatalogNames.exact)), rejected)
         }
 
         private fun learn(nodes: MutableMap<String, Node>, line: BookLine, keys: List<String>, ucis: List<String>) {

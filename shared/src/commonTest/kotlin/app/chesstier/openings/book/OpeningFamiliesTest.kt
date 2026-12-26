@@ -36,6 +36,18 @@ class OpeningFamiliesTest {
         assertNull(families.match("Gambito Tal, Aceito"))
     }
 
+    @Test fun `a catalog name listed whole matches only that whole name`() {
+        val withNames = OpeningFamilies(
+            mapOf("nimzo" to "Defesa Nimzo-Índia"),
+            mapOf("nimzo" to listOf("Defesa Nimzo-Indiana"), "rubinstein" to listOf("Defesa Nimzo-Indiana, Sistema Rubinstein"), "gemeo-a" to listOf("Nome Igual"), "gemeo-b" to listOf("Nome Igual")),
+        )
+        assertEquals("nimzo", withNames.match("Defesa Nimzo-Indiana"))
+        assertEquals("rubinstein", withNames.match("defesa NIMZO-INDIANA, sistema rubinstein"))
+        assertNull(withNames.match("Defesa Nimzo-Indiana, Variante Normal"), "a longer name is another position")
+        assertNull(withNames.match("Defesa Nimzo-Indiana, Sistema Rubinstein, Linha Principal"))
+        assertNull(withNames.match("Nome Igual"), "two packs on the same whole name match nothing")
+    }
+
     @Test fun `a name is found as whole words only`() {
         assertNull(families.match("Sistema Londonesco"))
         assertEquals("london", families.match("o sistema london."))
