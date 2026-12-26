@@ -14,9 +14,15 @@ class FileAssetDisk(private val root: File) : AssetDisk {
     override fun resetPart(path: String) { part(path).apply { parentFile?.mkdirs() }.writeBytes(ByteArray(0)) }
     override fun appendPart(path: String, bytes: ByteArray) { part(path).apply { parentFile?.mkdirs() }.appendBytes(bytes) }
 
-    override fun sha256OfPart(path: String): String {
+    override fun sha256OfPart(path: String): String = sha256Of(part(path))
+
+    override fun sha256OfFinal(path: String): String? = file(path).takeIf { it.isFile }?.let(::sha256Of)
+
+    override fun delete(path: String) { file(path).delete() }
+
+    private fun sha256Of(f: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        part(path).inputStream().use { input ->
+        f.inputStream().use { input ->
             val buffer = ByteArray(64 * 1024)
             while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
         }
