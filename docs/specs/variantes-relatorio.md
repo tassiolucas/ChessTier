@@ -37,14 +37,14 @@ Limitações que mudam como ler os números:
 
 - **Sem transposição.** A classificação é pela ordem de lances. Escopos que dependem de ordem têm pouca amostra (Scheveningen, só 39 partidas, porque quase todos chegam por 2...d6).
 - **Amostra é o começo do mês** (≈2% do dump) e inclui todos os ritmos. Elo é o da Lichess, que **não é igual** ao do app; as faixas servem de ordem de grandeza.
-- **Faixa-alvo** = faixas da Lichess que cruzam `eloMin–eloMax` do pacote. Dez aberturas ficaram com menos de 1.000 partidas na faixa-alvo (Dragão, Scheveningen, Sveshnikov, Semi-Eslava, Índia da Dama, Bogo-Índia, Catalã, Benoni, Benko, Londres). Para decidir o corte ali, usar mais dados (seção 8).
+- **Faixa-alvo** = faixas da Lichess que cruzam `eloMin–eloMax` do pacote. Dez aberturas ficaram com menos de 1.000 partidas na faixa-alvo (Dragão, Scheveningen, Sveshnikov, Semi-Eslava, Índia da Dama, Bogo-Índia, Catalã, Benoni, Benko, London). Para decidir o corte ali, usar mais dados (seção 8).
 - **Nomes do Lichess:** `Normal Variation`, `Main Line`, `Closed` etc. são nomes técnicos; o tradutor `OpeningNames` (#58) precisa cobrir os nomes do corte antes de chegar ao usuário.
 
 ## 3. Achados
 
 1. **Variantes existem, o app mostra quase nenhuma.** São 889 variantes de 1º nível nos 47 escopos; as fichas mostram 31 variações e os pacotes 81 linhas extras (nimzo-india-rubinstein é um 48º pacote sem ficha). A `larsen` tem 1 principal + "Desenvolvimento típico", e o Lichess lista 11 variantes de 1º nível para a Larsen (Moderna 29% e Clássica 26% das partidas na faixa-alvo).
 2. **Elo muda o menu.** Exemplos da mesma amostra (parte das partidas da abertura, <1200 → 2000+): Espanhola/Morphy 7% → 24%, Espanhola/Fechada 0,1% → 6,5%, Francesa/Tarrasch 0,2% → 7%, Francesa/Winawer 0,3% → 3%, Inglesa/King's English 43% → 17%, Inglesa/Anglo-Índia 7% → 21%, Najdorf/Yates 26% → 5%. Daí o corte ser por **faixa do tutor** e não global.
-3. **Onde o Lichess não dá nomes** (Londres 100% "sem variante", Moderna 91%, Alapin 88%, Philidor 84%, Colle 81%, Rossolimo 80%, Ataque Índio do Rei 77%), a variedade está nas continuações por lances (Tabela B2). Nessas, 11 linhas do corte são "por lances".
+3. **Onde o Lichess não dá nomes** (London 100% "sem variante", Moderna 91%, Alapin 88%, Philidor 84%, Colle 81%, Rossolimo 80%, Ataque Índio do Rei 77%), a variedade está nas continuações por lances (Tabela B2). Nessas, 11 linhas do corte são "por lances".
 4. **Aberturas aninhadas.** Evans e Dois Cavalos são subárvores da Italiana (e a Italiana lista os dois), Alapin/Rossolimo/Smith-Morra/Najdorf… estão dentro da Siciliana. O corte da ficha-mãe não deve repetir as filhas; cada ficha ganha só variantes que não são outra ficha (a produção deve usar `anchors.json` para evitar duplicata).
 5. **ECO das fichas ≠ ECO da âncora do Lichess** em várias (ex.: `espanhola` C84 vs C60, `francesa` C11 vs C00, `siciliana-rossolimo` B31 vs B30). Não é erro de conteúdo; o ECO da ficha é o da linha-base. Vale revisar quando as fichas passarem a listar variantes.
 6. **"Desenvolvimento típico"** (10 fichas, 9 pacotes) é uma linha-exemplo sem nome de teoria; ver seção 7.
@@ -54,10 +54,10 @@ Limitações que mudam como ler os números:
 **Regra.** Para cada abertura, ordenar as variantes de 1º nível pela participação nas partidas da faixa-alvo do tutor (Elo do pacote):
 
 1. entram as com **≥2%**, **no máximo 8**;
-2. **mínimo 3**: completar com as seguintes com ≥0,5%; se ainda faltar (Londres, Rossolimo, Budapeste…), completar com as continuações mais jogadas por lances (Tabela B2), marcadas como "por lances";
+2. **mínimo 3**: completar com as seguintes com ≥0,5%; se ainda faltar (London, Rossolimo, Budapeste…), completar com as continuações mais jogadas por lances (Tabela B2), marcadas como "por lances";
 3. variantes com gambito ou armadilha clássica que fiquem entre 1% e 2% entram como **bônus** (regra proposta, **não contada** nos 231); cenário amplo (≥1%, máx. 12) = **287** variantes, +56 sobre o corte básico.
 
-**Resultado:** 231 variantes (Tabela D): Abertas 67, Siciliana 26, Semiabertas 32, 1.d4 d5 e sistemas 27, Índias 57, Flanco 22. Cobertura ponderada por partidas: 57% só com variantes, **91% com a linha principal**. As baixas (Philidor 13%, Moderna 5%, Londres 0%, Alapin 11%) são aberturas em que o Lichess quase não tem nomes; a Tabela B2 mostra a cobertura por lances.
+**Resultado:** 231 variantes (Tabela D): Abertas 67, Siciliana 26, Semiabertas 32, 1.d4 d5 e sistemas 27, Índias 57, Flanco 22. Cobertura ponderada por partidas: 57% só com variantes, **91% com a linha principal**. As baixas (Philidor 13%, Moderna 5%, London 0%, Alapin 11%) são aberturas em que o Lichess quase não tem nomes; a Tabela B2 mostra a cobertura por lances.
 
 **Profundidade.** Cada variante é uma linha **completa desde o lance 1** (o aluno treina o caminho inteiro) e vai até **o fim do nome da variante + 3 lances**, com mínimo de **8 lances (16 meios-lances)** e máximo de **12 lances (24 meios-lances)**. Não passar disso: a Tabela B2 mostra a cobertura por lances caindo rápido com a profundidade (as partidas se dispersam). Média resultante: ≈16 meios-lances por linha; ≈11,6 lances novos por linha sobre o prefixo já existente.
 
@@ -177,7 +177,7 @@ Geradas por `tools/variants/analyze.mjs` a partir de `stats.json`; não editar �
 | gambito-benko | A57 | A57 Benko Gambit | 24 | 21 | 22 | 11 | 0/1 | 1 | Gambito Benko |
 | holandesa | A81 | A80 Dutch Defense | 70 | 34 | 56 | 9 | 0/1 | 1 | Defesa Holandesa |
 | budapeste | A52 | A51 Indian Defense: Budapest Gambit | 11 | 1 | 4 | 4 | 1/3 | 1 | Gambito Budapeste; Desenvolvimento típico; Mate do cavalo em d3 |
-| london | D02 | D02 Queen's Pawn Game: London System | 4 | 0 | 1 | 6 | 2/2 | 0 | Sistema Londres; Desenvolvimento típico |
+| london | D02 | D02 Queen's Pawn Game: London System | 4 | 0 | 1 | 6 | 2/2 | 0 | Sistema London; Desenvolvimento típico |
 | colle | D05 | D04 Queen's Pawn Game: Colle System | 12 | 3 | 4 | 8 | 1/2 | 0 | Sistema Colle; Desenvolvimento típico |
 | trompowsky | A45 | A45 Trompowsky Attack | 10 | 5 | 9 | 7 | 1/2 | 0 | Ataque Trompowsky; Desenvolvimento típico |
 | inglesa | A29 | A10 English Opening | 202 | 40 | 115 | 10 | 0/1 | 1 | Abertura Inglesa |
@@ -244,7 +244,7 @@ Partidas por faixa na amostra: <1200: 252.438 · 1200-1599: 558.282 · 1600-1999
 
 ### Tabela B2 — continuações por lances (sem depender de nomes; contam só a ordem de lances)
 
-"Top-N cobre" = parte das partidas que passam pela âncora (faixa-alvo) coberta pelas N continuações mais jogadas de 4/6/8 meios-lances (partidas que terminam antes não entram na soma; por isso os números caem com a profundidade). Serve de contraprova onde o Lichess não tem nomes (Londres, Colle, Ataque Índio do Rei etc.).
+"Top-N cobre" = parte das partidas que passam pela âncora (faixa-alvo) coberta pelas N continuações mais jogadas de 4/6/8 meios-lances (partidas que terminam antes não entram na soma; por isso os números caem com a profundidade). Serve de contraprova onde o Lichess não tem nomes (London, Colle, Ataque Índio do Rei etc.).
 
 | Ficha | Âncora (lances) | Partidas | Top-10 em +4 | Top-20 em +6 | Top-30 em +8 | 3 continuações mais jogadas (+4 meios-lances) |
 |---|---|---:|---:|---:|---:|---|
@@ -865,7 +865,7 @@ Participação = partidas da variante ÷ partidas que passam pela âncora, em ca
 |---|---|---|---:|---:|---:|---:|:-:|
 | Budapest Gambit Accepted | A51 | 1.d4 Nf6 2.c4 e5 3.dxe5 | 36% | 43% | 50% | 65% | sim |
 
-#### london — Sistema Londres (D02 Queen's Pawn Game: London System)
+#### london — Sistema London (D02 Queen's Pawn Game: London System)
 
 Sem variante nomeada com ≥1% na faixa-alvo (ver Tabela B2 para as continuações por lances).
 

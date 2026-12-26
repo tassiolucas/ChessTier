@@ -1228,7 +1228,7 @@
   },
   {
    "id": "NOME.37",
-   "texto": "Esse é o Sistema Londres: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo.",
+   "texto": "Esse é o Sistema London: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo.",
    "tag": "thoughtful"
   },
   {
@@ -4450,7 +4450,7 @@
   "Abertura dos Quatro Cavalos": "NOME.22",
   "Abertura Vienense": "NOME.27",
   "Abertura do Centro": "NOME.36",
-  "Sistema de Londres": "NOME.37",
+  "Sistema London": "NOME.37",
   "Ataque Torre": "NOME.34"
  }
 }

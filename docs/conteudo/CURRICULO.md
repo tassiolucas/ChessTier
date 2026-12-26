@@ -33,7 +33,7 @@ Legenda de detector: `[ok]` conceito existe hoje · `[#68]`/`[#69]` detector pre
 | gambito | Entender o que se dá e o que se ganha num gambito | centro | — [#58] | `opening` | "Você dá um peão por tempo e atividade." |
 | armadilhas-abertura | Reconhecer as 5 armadilhas mais comuns | desenvolvimento | — [#58] | `opening`, `trappedPiece` | "Antes de pegar o peão grátis, pergunte por que é grátis." |
 | ideias-e4 | Planos básicos após 1.e4 (Italiana, Espanhola) | centro, roque | — [#58] | `opening` | "Italiana: bispo em c4, roque, d3/c3 e d4." |
-| ideias-d4 | Planos básicos após 1.d4 (Londres, Gambito da Dama) | centro, roque | — [#58] | `opening` | "Dama: pressão no centro e cavalos bem postos." |
+| ideias-d4 | Planos básicos após 1.d4 (London, Gambito da Dama) | centro, roque | — [#58] | `opening` | "Dama: pressão no centro e cavalos bem postos." |
 | defesas-contra-e4 | Resposta simples a 1.e4 (…e5, Siciliana) | ideias-e4 | — [#58] | `opening` | "Escolha uma resposta e aprenda os planos, não as linhas." |
 
 ## Tática (18)

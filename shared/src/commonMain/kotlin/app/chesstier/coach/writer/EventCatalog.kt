@@ -36,8 +36,8 @@ class EventCatalog private constructor(
     fun alias(familyPt: String): VoiceClip? = aliases[familyPt.lowercase()]
 
     /**
-     * O clipe cujo apelido ou nome curto (2+ palavras) está dentro da variante, com adjetivos no meio: "Sistema Acelerado de Londres" contém
-     * "Sistema de Londres" (`NOME.37`). Vale o nome mais longo. Null se nenhum cabe.
+     * O clipe cujo apelido ou nome curto (2+ palavras) está dentro da variante, com adjetivos no meio: "Sistema London Acelerado" contém
+     * "Sistema London" (`NOME.37`). Vale o nome mais longo. Null se nenhum cabe.
      */
     fun nameWithin(variantPt: String): VoiceClip? {
         val words = variantPt.lowercase().split(' ').filter { it.isNotEmpty() }
