@@ -144,8 +144,12 @@ object OpeningRenames {
     fun migrate(stats: PlayerStats): PlayerStats {
         if (stats.openings.keys.all { key(it) == it }) return stats
         val merged = LinkedHashMap<String, Counts>()
-        for ((name, counts) in stats.openings) merged.merge(key(name), counts) { a, b ->
-            Counts(a.hits + b.hits, a.misses + b.misses, a.games + b.games, a.totalMisses + b.totalMisses, maxOf(a.cleanStreak, b.cleanStreak))
+        // Leitura + escrita comuns: LinkedHashMap.merge só existe na JVM (não compila no iOS).
+        for ((name, counts) in stats.openings) {
+            val k = key(name)
+            val a = merged[k]
+            merged[k] = if (a == null) counts else
+                Counts(a.hits + counts.hits, a.misses + counts.misses, a.games + counts.games, a.totalMisses + counts.totalMisses, maxOf(a.cleanStreak, counts.cleanStreak))
         }
         return stats.copy(openings = merged)
     }

@@ -2,7 +2,7 @@
   "schema": 1,
   "coachId": "sarah",
   "voiceVersion": 2,
-  "generatedAt": "2026-12-20T04:32:31Z",
+  "generatedAt": "2026-12-25T19:22:52Z",
   "lines": {
     "1e638d41d0c44d7a2c7491bbe3118439fdf98ad71f0abc7f52c00ccd8bd9feee": {
       "id": "ALERTA.mate1.1",
@@ -2929,20 +2929,20 @@
       "model": "eleven_v4",
       "createdAt": "2026-11-30T01:35:46Z"
     },
-    "e0b114658a382b815f984139e8f8e297b2cbd71f70448092cbdd2d62c9c00024": {
+    "93710eda1217d3300330c8f63a12634660b177c68837c8406198c9325e2a1d73": {
       "id": "NOME.37",
-      "text": "Esse é o Sistema Londres: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo.",
+      "text": "Esse é o Sistema London: um esquema sólido, com o bispo fora da cadeia de peões e jogo tranquilo.",
       "intent": "NOME",
       "key": "NOME.37",
       "kind": "no_slot",
       "pack": "sob-demanda",
       "tag": "thoughtful",
-      "chars": 111,
-      "durationMs": 6864,
-      "bytes": 82700,
-      "alignment": "e0b114658a382b815f984139e8f8e297b2cbd71f70448092cbdd2d62c9c00024.json",
+      "chars": 110,
+      "durationMs": 6640,
+      "bytes": 80685,
+      "alignment": "93710eda1217d3300330c8f63a12634660b177c68837c8406198c9325e2a1d73.json",
       "model": "eleven_v4",
-      "createdAt": "2026-11-30T01:35:49Z"
+      "createdAt": "2026-12-25T19:22:52Z"
     },
     "fd490167add24a3ba8b937c3cb619950fa178dcb8fe035a1b9da76891ba4bf08": {
       "id": "NOME.38",
@@ -12002,6 +12002,7 @@
       "909332cafc155f5f8265ceb30707c2a9ed32776f8deead3f70d1ae9f45fd28da",
       "912fed6fad424dad7b3de6cede17cc74da9f2a378cbb9150afcea095d77aad56",
       "913a1624afe23e841f5de64eb921fa00f0841662e29895003eb1c1304b485a5a",
+      "93710eda1217d3300330c8f63a12634660b177c68837c8406198c9325e2a1d73",
       "957130e7d4f4bfe02d3cf36f0ee65c1108c0caf59bedb78461f120f7178e7b57",
       "96381dc6f56053772da2d9a2aa62923b105a415a9ad9e686a9a4b6c553d8e303",
       "97090b87752e302c810b83fe3021b876ad98203d74f668e81f48ee550d7ba3fa",
@@ -12097,7 +12098,6 @@
       "df512523a408e12b3a47b82d0aeee6813812e962ff968014c88803cdeb777cc4",
       "dfc341ba41ed5a5fbc926a810f23fba48c62abae2aa83a01e42cf7da33d61a32",
       "dffb00a6d5c468c4fcc05ea6f580c8eb4f2016c9541875952baff19846e19d73",
-      "e0b114658a382b815f984139e8f8e297b2cbd71f70448092cbdd2d62c9c00024",
       "e17c3446075db3fe963091452a733eecff5b9b865a1b98db377b1d9e5571e1ec",
       "e210ea4e8da46bf001323d501360f54e4ea710b55e790829a57b10b5ad5bc6e5",
       "e4ded3c8d623383f370d88df2659aad1be1df2a50fe84c74a78af25b4578d2b7",
