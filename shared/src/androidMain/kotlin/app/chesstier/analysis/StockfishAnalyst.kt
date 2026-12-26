@@ -13,7 +13,6 @@ import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
-import java.util.concurrent.TimeUnit
 
 private const val ENGINE_TAG = "ChessTier/Engine"
 
@@ -67,9 +66,8 @@ class StockfishAnalyst(private val context: android.content.Context) : UciAnalys
     override suspend fun stop() {
         withContext(Dispatchers.IO) {
             val old = synchronized(lock) { epoch++; session.also { session = null } } ?: return@withContext
-            runCatching { old.send("quit") }
-            old.process.destroy()
-            old.process.waitFor(2, TimeUnit.SECONDS)
+            // Sem "quit" nem flush: num processo congelado com o pipe cheio eles bloqueiam sem limite. Morte garantida e limitada.
+            if (!killProcess(old.process)) logInfo("analista: o processo não morreu em tempo", ENGINE_TAG)
         }
     }
 
@@ -109,7 +107,7 @@ class StockfishAnalyst(private val context: android.content.Context) : UciAnalys
             }
             val s = Session(proc)
             synchronized(lock) {
-                if (epoch != startEpoch) { proc.destroy(); throw CancellationException("o analista foi parado durante o início") }
+                if (epoch != startEpoch) { killProcess(proc); throw CancellationException("o analista foi parado durante o início") }
                 session = s
             }
             try {
@@ -130,7 +128,7 @@ class StockfishAnalyst(private val context: android.content.Context) : UciAnalys
             } catch (e: Throwable) {
                 // Início pela metade: o processo vivo sem as redes responderia a análise errada na próxima vez.
                 synchronized(lock) { if (session === s) session = null }
-                proc.destroy()
+                killProcess(proc)
                 throw e
             }
         }
