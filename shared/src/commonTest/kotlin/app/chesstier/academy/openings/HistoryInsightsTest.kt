@@ -99,4 +99,42 @@ class HistoryInsightsTest {
         val disk = InMemoryKeyValueStore().also { it.putString("academy-history-insights.v1", "{not json") }
         assertNull(access(disk).ready(List(3) { record() }))
     }
+
+    // The embedded content (book, packs) and the analysis code change with an app update: a save made by another version is stale.
+
+    @Test fun `a reading saved by another version of the content is read as nothing and recomputed in the background`() = runTest {
+        val games = List(5) { record() }
+        val disk = InMemoryKeyValueStore()
+        val work = Work()
+        HistoryInsightsAccess(HistoryInsightsStore(disk, version = "v1")).open(games, work)
+        val updated = HistoryInsightsAccess(HistoryInsightsStore(disk, version = "v2"))
+        assertNull(updated.ready(games), "an old reading is never shown after an update")
+        assertTrue(updated.open(games, work))
+        assertEquals(2, work.computes)
+        assertNotNull(updated.ready(games), "the next open has the new one")
+        assertNull(HistoryInsightsAccess(HistoryInsightsStore(disk, version = "v1")).ready(games), "and it is the new version's only")
+    }
+
+    @Test fun `pack facts saved by another version are not used and are read again`() = runTest {
+        val disk = InMemoryKeyValueStore()
+        HistoryInsightsStore(disk, version = "v1").savePackFacts(mapOf("italiana" to PackFacts("italiana", "Antigo", 9)))
+        val updated = HistoryInsightsAccess(HistoryInsightsStore(disk, version = "v2"))
+        assertEquals(emptyMap(), updated.packFacts(), "no facts of an old pack (chapters, title) survive an update")
+        assertTrue(updated.refreshPackFacts(setOf("italiana")) { PackFacts("italiana", "Novo", 2) })
+        assertEquals("Novo", updated.packFacts().getValue("italiana").title)
+        assertEquals(2, updated.packFacts().getValue("italiana").chapters)
+    }
+
+    @Test fun `the same version keeps its facts and does not read the pack again`() = runTest {
+        val disk = InMemoryKeyValueStore()
+        val access = HistoryInsightsAccess(HistoryInsightsStore(disk, version = "v1"))
+        access.refreshPackFacts(setOf("italiana")) { PackFacts("italiana", "A", 2) }
+        var reads = 0
+        assertTrue(!HistoryInsightsAccess(HistoryInsightsStore(disk, version = "v1")).refreshPackFacts(setOf("italiana")) { reads++; null })
+        assertEquals(0, reads)
+    }
+
+    @Test fun `the version of the content is made by the build from what it embeds`() {
+        assertTrue(ContentVersion.STAMP.matches(Regex("[0-9a-f]{64}")), ContentVersion.STAMP)
+    }
 }

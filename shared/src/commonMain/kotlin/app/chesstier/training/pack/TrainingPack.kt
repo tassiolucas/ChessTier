@@ -59,5 +59,8 @@ data class TrainingPack(
     /** ECO code, required for openings. */
     val eco: String? = null,
 ) {
+    /** [lineId] when it names a variant or trap this pack still has; null for the main line, an unknown id (an older save) or no id: those train the main line. */
+    fun trainableLine(lineId: String?): String? = lineId?.takeIf { id -> lines.drop(1).any { it.id == id } }
+
     companion object { const val SCHEMA = 1 }
 }

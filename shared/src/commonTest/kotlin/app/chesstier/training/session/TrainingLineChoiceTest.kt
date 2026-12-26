@@ -62,6 +62,13 @@ class TrainingLineChoiceTest {
         assertEquals("1.e4 e5 2.Cf3 Cc6 3.Bc4", TrainingHeading.line(PackLine("p", "P", listOf(stu("e4", "c"), opp("e5"), stu("Nf3", "c"), opp("Nc6"), stu("Bc4", "c")))))
     }
 
+    @Test fun `AC-ACA-27 a saved lineId that the pack no longer has trains the main line, never another`() {
+        assertEquals("pianissimo", PACK.trainableLine("pianissimo"))
+        assertNull(PACK.trainableLine("removida"))
+        assertNull(PACK.trainableLine("principal")) // the main line is the default
+        assertNull(PACK.trainableLine(null))
+    }
+
     @Test fun `AC-ACA-27 the opening training destination carries the line and keeps its old key`() {
         assertEquals("academy-opening-train:italiana", Destination.OpeningTrain("italiana").key)
         val variant = Destination.OpeningTrain("italiana", "pianissimo")

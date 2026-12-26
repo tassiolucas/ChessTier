@@ -9,8 +9,6 @@ import app.chesstier.training.learn.Chapters
 import app.chesstier.training.pack.TrainingPack
 import app.chesstier.training.session.TrainingSession
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
 /** What the Treino livre needs to know about an opening pack without loading it: its name and how many chapters it trains in (0 = whole). */
@@ -51,34 +49,43 @@ object HistoryFingerprint {
             .joinToString("|") { "${it.id}:${it.result}:${it.userColor}" }
 }
 
-/** Saved insights and pack facts. Boundary: a missing, damaged or other-games save reads as "nothing". */
-class HistoryInsightsStore(private val store: KeyValueStore) {
+@Serializable
+private class SavedInsights(val version: String, val insights: HistoryInsights)
+
+@Serializable
+private class SavedFacts(val version: String, val facts: Map<String, PackFacts>)
+
+/**
+ * Saved insights and pack facts. Boundary: a missing, damaged, other-games or other-[version] save reads as "nothing" (an app update that
+ * changes the embedded book or packs, or this analysis, must not keep titles, lines or chapter counts of the old content).
+ */
+class HistoryInsightsStore(private val store: KeyValueStore, private val version: String = ContentVersion.STAMP) {
     private var memo: HistoryInsights? = null
 
     /** The saved insights, only when they are for exactly [fingerprint]. */
     fun peek(fingerprint: String): HistoryInsights? {
         memo?.takeIf { it.fingerprint == fingerprint }?.let { return it }
-        val saved = store.getString(KEY)?.let { runCatching { json.decodeFromString(HistoryInsights.serializer(), it) }.getOrNull() }
-        return saved?.takeIf { it.fingerprint == fingerprint }?.also { memo = it }
+        val saved = store.getString(KEY)?.let { runCatching { json.decodeFromString(SavedInsights.serializer(), it) }.getOrNull() }
+        return saved?.takeIf { it.version == version }?.insights?.takeIf { it.fingerprint == fingerprint }?.also { memo = it }
     }
 
     fun save(insights: HistoryInsights) {
         memo = insights
-        runCatching { store.putString(KEY, json.encodeToString(HistoryInsights.serializer(), insights)) }.onFailure { logError("Falha ao salvar a leitura do histórico", it) }
+        runCatching { store.putString(KEY, json.encodeToString(SavedInsights.serializer(), SavedInsights(version, insights))) }.onFailure { logError("Falha ao salvar a leitura do histórico", it) }
     }
 
     fun packFacts(): Map<String, PackFacts> =
-        store.getString(FACTS_KEY)?.let { runCatching { json.decodeFromString(factsSerializer, it) }.getOrNull() }.orEmpty()
+        store.getString(FACTS_KEY)?.let { runCatching { json.decodeFromString(SavedFacts.serializer(), it) }.getOrNull() }
+            ?.takeIf { it.version == version }?.facts.orEmpty()
 
     fun savePackFacts(facts: Map<String, PackFacts>) {
-        runCatching { store.putString(FACTS_KEY, json.encodeToString(factsSerializer, facts)) }.onFailure { logError("Falha ao salvar os pacotes de abertura", it) }
+        runCatching { store.putString(FACTS_KEY, json.encodeToString(SavedFacts.serializer(), SavedFacts(version, facts))) }.onFailure { logError("Falha ao salvar os pacotes de abertura", it) }
     }
 
     private companion object {
-        const val KEY = "academy-history-insights.v1"
-        const val FACTS_KEY = "academy-pack-facts.v1"
+        const val KEY = "academy-history-insights.v2"
+        const val FACTS_KEY = "academy-pack-facts.v2"
         val json = Json { ignoreUnknownKeys = true }
-        val factsSerializer = MapSerializer(String.serializer(), PackFacts.serializer())
     }
 }
 

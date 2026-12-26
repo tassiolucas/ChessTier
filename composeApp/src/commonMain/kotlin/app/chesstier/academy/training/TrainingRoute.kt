@@ -111,7 +111,7 @@ fun TrainingRoute(
         loaded != null -> {
             // A configuration change (font scale, theme, language, density) recreates the screen: the flow is saved as its action log and replayed (#609).
             val learning = LocalAcademyLearning.current ?: remember { AcademyLearning.local() }
-            val line = remember(loaded, lineId) { lineId?.takeIf { id -> loaded.lines.drop(1).any { it.id == id } } }
+            val line = remember(loaded, lineId) { loaded.trainableLine(lineId) }
             val total = remember(loaded, line) { TrainingSession.of(loaded, line)?.moveCount }
             // Openings are split into chapters of 4 to 6 moves (AC-ACA-23); a line that fits in one trains as a whole.
             val chapters = remember(loaded, total, line) { if (line == null && loaded.phase == PackPhase.OPENING && total != null) Chapters.of(total).takeIf { it.size > 1 }.orEmpty() else emptyList() }
