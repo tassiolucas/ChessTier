@@ -4,7 +4,10 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.platform.logInfo
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -29,8 +32,23 @@ class OnDemandNetEngine(
     private var active: ChessEngine = light
     private var download: Job? = null
 
-    /** The real engine failed in this game: not retried on every move, only after a new [start] or a download that ends later. */
+    /** The real engine failed in this game: not retried on every move, only after a new [start], or once a check removed a bad file and the nets are all back. */
     private var realFailed = false
+
+    /** The last download stopped for lack of Wi-Fi and the nets are still missing: the next move asks again (no blocking, one download at a time). */
+    private var waitingForWifi = false
+
+    /** Last notice shown to the player ("Baixando…", "Sem Wi-Fi…"); [READY] clears it when the real engine takes over. */
+    private var lastNotice: String? = null
+
+    /** The call to [real] in flight, so [stop] can cancel it. */
+    private var inFlight: Job? = null
+
+    private fun notice(message: String) {
+        if (message == lastNotice) return
+        lastNotice = message
+        status(message)
+    }
 
     override fun setStatusListener(listener: (String) -> Unit) {
         status = listener
@@ -41,6 +59,8 @@ class OnDemandNetEngine(
     override suspend fun start(settings: EngineSettings) {
         this.settings = settings
         realFailed = false
+        waitingForWifi = false
+        lastNotice = null
         val keys = keysFor(settings)
         if (nets.allCached(keys)) {
             log("rede em cache ${keys.joinToString()}")
@@ -54,26 +74,32 @@ class OnDemandNetEngine(
         if (missing.isNotEmpty()) log("rede ausente ${missing.joinToString()}: baixando")
         active = light
         light.start(settings)
-        status(DOWNLOADING)
+        notice(DOWNLOADING)
         if (download?.isActive != true) download = scope.launch { fetch(keys) }
     }
 
     override suspend fun stop() {
         download?.cancel()
+        inFlight?.cancel()
         light.stop()
         real.stop() // also when it failed halfway: a half-started process must not stay alive
     }
 
-    override suspend fun bestMove(game: ChessGame): Move = withFallback { it.bestMove(game) }
+    override suspend fun bestMove(game: ChessGame): Move =
+        withFallback(MOVE_TIMEOUT_MS + settings.movetimeMs) { it.bestMove(game) }
 
-    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis = withFallback { it.analyse(game, depth) }
+    override suspend fun analyse(game: ChessGame, depth: Int): EngineAnalysis =
+        withFallback(ANALYSE_TIMEOUT_MS) { it.analyse(game, depth) }
 
-    /** The opponent always answers: if the real engine cannot (net missing or unusable), the light one plays this move. */
-    private suspend fun <T> withFallback(call: suspend (ChessEngine) -> T): T {
+    /**
+     * The opponent always answers: if the real engine cannot (net missing or unusable) or does not answer in [timeoutMs]
+     * (a live but mute process), the light one plays this move.
+     */
+    private suspend fun <T> withFallback(timeoutMs: Long, call: suspend (ChessEngine) -> T): T {
         val engine = current()
         if (engine === light) return call(light)
         return try {
-            call(engine)
+            guarded(timeoutMs, "lance") { call(engine) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -85,14 +111,47 @@ class OnDemandNetEngine(
 
     /** The real engine as soon as the nets are there, even if the download finished in the middle of the game. */
     private suspend fun current(): ChessEngine {
-        if (active !== real && !realFailed && nets.allCached(keysFor(settings))) switchToReal()
+        if (active !== real) {
+            val keys = keysFor(settings)
+            if (nets.allCached(keys)) {
+                if (!realFailed) switchToReal()
+            } else if (waitingForWifi && download?.isActive != true) {
+                download = scope.launch { fetch(keys) } // maybe the Wi-Fi is back: ask again without holding this move
+            }
+        }
         return active
+    }
+
+    /**
+     * Runs [call] on the real engine in a job of its own and waits at most [timeoutMs]. A blocking read (`readLine`) ignores
+     * cancellation, so the wait is on a [CompletableDeferred] and not on the call itself; on timeout the caller treats it as a
+     * failure and [markRealFailed] stops the engine, which kills the process and frees the blocked thread.
+     * Cancellation from outside is passed on as cancellation, not as an engine failure.
+     */
+    private suspend fun <T> guarded(timeoutMs: Long, what: String, call: suspend () -> T): T {
+        val result = CompletableDeferred<T>()
+        val job = scope.launch(engineContext) {
+            try { result.complete(call()) } catch (e: Throwable) { result.completeExceptionally(e) }
+        }
+        inFlight = job
+        try {
+            return withTimeout(timeoutMs) { result.await() }
+        } catch (e: TimeoutCancellationException) {
+            job.cancel()
+            throw EngineTimeoutException("o motor real não respondeu em ${timeoutMs / 1000}s ($what)")
+        } catch (e: CancellationException) {
+            job.cancel()
+            throw e
+        } finally {
+            if (inFlight === job) inFlight = null
+        }
     }
 
     /** True when the real engine is running; false (staying on [light]) when it could not start. */
     private suspend fun switchToReal(): Boolean = try {
-        real.start(settings)
+        guarded(START_TIMEOUT_MS, "início") { real.start(settings) }
         active = real
+        if (lastNotice != null && lastNotice != READY) notice(READY) // the "Baixando…"/"Sem Wi-Fi" notice no longer holds
         true
     } catch (e: CancellationException) {
         throw e
@@ -120,7 +179,8 @@ class OnDemandNetEngine(
             val bad = nets.discardCorrupt(keys)
             if (bad.isEmpty()) { log("rede conferida ${keys.joinToString()}: arquivos bons, o motor real falhou por outro motivo"); return@launch }
             log("rede corrompida descartada ${bad.joinToString()}: baixando de novo")
-            status(DOWNLOADING)
+            realFailed = false // the cause is gone: the real engine is tried again as soon as all the nets are on disk, whoever downloads them
+            notice(DOWNLOADING)
             fetch(keys)
         }
     }
@@ -130,11 +190,12 @@ class OnDemandNetEngine(
         val names = keys.joinToString()
         for (attempt in 1..MAX_DOWNLOAD_ATTEMPTS) {
             when (val r = nets.ensure(keys)) {
-                NetResult.Ready -> { log("rede pronta $names"); realFailed = false; status(READY); return }
-                NetResult.WaitingForWifi -> { log("rede aguardando wifi $names (Opções: Wi-Fi e dados móveis)"); status(WAITING_WIFI); return }
+                NetResult.Ready -> { log("rede pronta $names"); waitingForWifi = false; realFailed = false; notice(READY); return }
+                NetResult.WaitingForWifi -> { log("rede aguardando wifi $names (Opções: Wi-Fi e dados móveis)"); waitingForWifi = true; notice(WAITING_WIFI); return }
                 is NetResult.Failed -> {
                     log("rede falhou $names: ${r.reason}")
-                    if (attempt == MAX_DOWNLOAD_ATTEMPTS) { status(OFFLINE); return }
+                    waitingForWifi = false
+                    if (attempt == MAX_DOWNLOAD_ATTEMPTS) { notice(OFFLINE); return }
                     log("rede: nova tentativa ${attempt + 1}/$MAX_DOWNLOAD_ATTEMPTS de $names")
                     delay(RETRY_BASE_DELAY_MS shl (attempt - 1))
                 }
@@ -158,3 +219,6 @@ class OnDemandNetEngine(
         const val OFFLINE = "Sem rede: jogando com o motor básico."
     }
 }
+
+/** The real engine did not answer in time: a failure (not a cancellation), so the basic engine plays and the nets are checked. */
+class EngineTimeoutException(message: String) : Exception(message)

@@ -22,9 +22,11 @@ import kotlin.test.assertTrue
 private class BlockingEngine(val blockStart: Boolean, val blockMove: Boolean) : ChessEngine {
     private val released = CountDownLatch(1)
     val exited = CountDownLatch(1)
+    val entered = CountDownLatch(1)
     @Volatile var stops = 0
     @Volatile var freedByWatchdog = false
     private fun blockUntilKilled() {
+        entered.countDown()
         // Safety net so a test without the fix fails instead of hanging the build: frees the read after 15 s and says so.
         val watchdog = Thread { if (!released.await(15, TimeUnit.SECONDS)) { freedByWatchdog = true; released.countDown() } }.apply { isDaemon = true; start() }
         try { released.await() } finally { exited.countDown(); watchdog.interrupt() } // no interrupt handling: not cancellable
@@ -81,7 +83,7 @@ class OnDemandNetEngineBlockingTest {
         val engine = engine(real, Light())
         engine.start(settings)
         val move = launch(Dispatchers.Default) { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)) }
-        Thread.sleep(200) // let the call reach the blocked read
+        assertTrue(real.entered.await(5, TimeUnit.SECONDS), "the call never reached the blocked read")
         val t0 = System.nanoTime()
         move.cancelAndJoin() // returns although the read never does
         assertTrue((System.nanoTime() - t0) < TimeUnit.SECONDS.toNanos(5), "cancel waited for the blocked read")
