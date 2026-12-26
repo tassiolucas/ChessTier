@@ -8,12 +8,18 @@ import app.chesstier.board.MockChessnutBoard
 import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import app.chesstier.coach.director.TeachMode
+import app.chesstier.data.InMemoryKeyValueStore
+import app.chesstier.data.LocalProgressRepository
+import app.chesstier.data.SessionRepository
 import app.chesstier.engine.ChessEngine
 import app.chesstier.engine.EngineAnalysis
 import app.chesstier.engine.EngineSettings
 import app.chesstier.engine.EngineStoppedException
 import app.chesstier.game.PlayerColor
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -52,21 +58,33 @@ private class ProcessEngine(val honorsStop: Boolean = true, val slowStop: Comple
     var autoReply = false
     val started = mutableListOf<EngineSettings>()
 
-    /** Início lento (o lc0 carregando a rede): o processo nasce antes (padrão) ou só depois da porta ([spawnAfterGate]) e `stop` não o solta. */
+    /**
+     * Início lento (o lc0 carregando a rede): como a leitura bloqueante do processo, NÃO coopera com cancelamento
+     * (`NonCancellable`); só o portão aberto ou o `stop()` o soltam. O processo nasce antes do portão, ou só depois dele
+     * ([spawnAfterGate], o pior caso: nasce depois do stop). `stop()` mata o processo e o início volta com erro.
+     */
     var startGate: CompletableDeferred<Unit>? = null
     var spawnAfterGate = false
+    private var killed = false
 
     override suspend fun start(settings: EngineSettings) {
         started += settings
         if (alive > 0) log += "restart" // o nativo mata o processo anterior ao iniciar
         log += "start"
-        if (!spawnAfterGate) alive = 1
-        startGate?.await()
-        alive = 1
+        killed = false
+        withContext(NonCancellable) {
+            if (!spawnAfterGate) alive = 1
+            startGate?.await()
+            if (killed && !spawnAfterGate) { alive = 0; throw IllegalStateException("o processo morreu durante o início") }
+            alive = 1
+        }
+        currentCoroutineContext().ensureActive() // como o withContext(IO) do nativo: ao voltar, a chamada cortada sai com CancellationException
     }
 
     override suspend fun stop() {
         log += "stop-begin"
+        killed = true
+        startGate?.complete(Unit)
         slowStop?.await()
         alive = 0
         if (honorsStop) asked.forEach { if (!it.isCompleted) it.completeExceptionally(EngineStoppedException()) }
@@ -311,9 +329,9 @@ class OpponentEngineLifecycleTest {
         assertEquals(listOf("start"), engine.log)
     }
 
-    // AC-JOG-19 critério 3: a retomada cortada no meio (Activity recriada) não deixa o laço estacionado sem volta.
+    // AC-JOG-19 critério 7: Activity recriada durante a volta: a chamada velha é cortada mas o início bloqueado segue; a nova não pode desistir.
     @Test
-    fun aResumeCutInTheMiddleCanBeRepeatedAndTheOpponentStillPlaysOnce() = runTest {
+    fun aResumeCutWhileTheStartIsBlockedAndRepeatedLetsTheOpponentPlayOnce() = runTest {
         val engine = ProcessEngine()
         val facade = facade(engine)
         facade.begin()
@@ -321,20 +339,134 @@ class OpponentEngineLifecycleTest {
         until { engine.asked.isNotEmpty() }
         facade.parkOpponent()
         move.join()
-        engine.startGate = CompletableDeferred()
-        val first = backgroundScope.launch { facade.resumeOpponent() }
+        val gate = CompletableDeferred<Unit>()
+        engine.startGate = gate
+        val old = backgroundScope.launch { facade.resumeOpponent() }
         until { engine.log.count { it == "start" } == 2 }
-        first.cancelAndJoin()
-        engine.startGate = null
-        facade.resumeOpponent()
+        old.cancel() // a Activity foi recriada; o início bloqueado não volta com isso
+        val new = backgroundScope.launch { facade.resumeOpponent() }
+        engine.startGate = null // o início que vier depois já não bloqueia
+        gate.complete(Unit)
+        new.join()
         until { engine.asked.size >= 2 }
         engine.asked.last().complete("e7e5")
         until { facade.moves.value.size >= 2 }
         assertEquals(2, engine.asked.size, "um lance perdido e uma pergunta nova: o adversário joga uma vez")
         assertEquals(listOf("e4", "e5"), facade.moves.value)
         assertEquals(1, engine.alive)
-        facade.parkOpponent() // e sair depois de uma retomada cortada ainda para o processo
+        facade.parkOpponent()
         assertEquals(0, engine.alive)
+    }
+
+    // AC-JOG-19 critério 6: sair e voltar com o motor carregando (início que não coopera com cancelamento): a partida abre jogável, um motor só.
+    @Test
+    fun leavingAndReturningWhileTheEngineLoadsKeepsTheGamePlayableWithOneEngine() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val engine = ProcessEngine().also { it.startGate = gate }
+        val facade = facade(engine)
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        val opening = backgroundScope.launch { facade.startGame(PlayerColor.BLACK, null) }
+        until { "start" in engine.log }
+        facade.parkOpponent()
+        engine.startGate = null
+        facade.resumeOpponent()
+        gate.complete(Unit)
+        until { engine.asked.isNotEmpty() } // com as pretas o laço pergunta ao motor dentro do próprio startGame
+        engine.asked.single().complete("e2e4")
+        opening.join()
+        until { facade.moves.value.size >= 1 }
+        assertEquals(1, engine.asked.size, "o adversário joga uma vez só")
+        assertEquals(1, engine.alive)
+        assertTrue("restart" !in engine.log, engine.log.toString())
+        assertTrue(facade.gameActive.value)
+    }
+
+    @Test
+    fun leavingAndReturningWhileTheSavedGameLoadsRestoresItWithOneEngine() = runTest {
+        val sessions = InMemoryKeyValueStore()
+        saveAGame(sessions)
+        val gate = CompletableDeferred<Unit>()
+        val engine = ProcessEngine().also { it.startGate = gate }
+        val facade = resumedFacade(engine, sessions)
+        val restoring = backgroundScope.launch { facade.restoreLastSession() }
+        until { "start" in engine.log }
+        facade.parkOpponent()
+        engine.startGate = null
+        facade.resumeOpponent()
+        gate.complete(Unit)
+        restoring.join()
+        assertTrue(facade.gameActive.value)
+        assertEquals(2, facade.moves.value.size)
+        until { engine.alive == 1 }
+        assertTrue("restart" !in engine.log, engine.log.toString())
+        val reply = backgroundScope.launch { facade.simulateUci("d2d4") } // jogável: o aluno lança e o adversário responde
+        until { engine.asked.isNotEmpty() }
+        engine.asked.single().complete("d7d5")
+        reply.join()
+        until { facade.moves.value.size >= 4 }
+        assertEquals(1, engine.alive)
+    }
+
+    // AC-JOG-19 critério 6: sair, voltar e sair de novo rápido, com o início bloqueado e nascendo tarde: termina sem nenhum motor.
+    @Test
+    fun leavingReturningAndLeavingAgainWhileTheEngineLoadsEndsWithNoEngine() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val engine = ProcessEngine().also { it.startGate = gate; it.spawnAfterGate = true }
+        val facade = facade(engine)
+        facade.setTeachMode(TeachMode.NEVER); facade.initialize()
+        val opening = backgroundScope.launch { facade.startGame(PlayerColor.WHITE, null) }
+        until { "start" in engine.log }
+        facade.parkOpponent() // o stop mata o início; a volta começa um novo, que bloqueia de novo
+        val again = CompletableDeferred<Unit>().also { engine.startGate = it }
+        val back = backgroundScope.launch { facade.resumeOpponent() }
+        until { engine.log.count { it == "start" } == 2 }
+        facade.parkOpponent() // sai de novo com o segundo início preso
+        again.complete(Unit)
+        gate.complete(Unit)
+        opening.join(); back.join()
+        until { engine.alive == 0 }
+        assertEquals(0, engine.alive, "sobrou processo com o jogador fora")
+        engine.startGate = null
+        facade.resumeOpponent() // e a partida continua jogável quando ele voltar de verdade
+        assertEquals(1, engine.alive)
+    }
+
+    // AC-JOG-19 (revisão): cancelar durante o carregamento não é falha: sem mensagem técnica e a sessão salva continua acessível.
+    @Test
+    fun leavingWhileTheSavedGameLoadsIsNotAFailureAndTheSavedGameStaysReachable() = runTest {
+        val sessions = InMemoryKeyValueStore()
+        saveAGame(sessions)
+        val gate = CompletableDeferred<Unit>()
+        val engine = ProcessEngine().also { it.startGate = gate }
+        val facade = resumedFacade(engine, sessions)
+        val before = facade.prompt.value
+        val restoring = backgroundScope.launch { facade.restoreLastSession() }
+        until { "start" in engine.log }
+        restoring.cancel() // o efeito da tela é cancelado ao sair
+        facade.parkOpponent()
+        restoring.join()
+        assertEquals(before, facade.prompt.value, "a mensagem técnica do cancelamento foi parar na tela")
+        engine.startGate = null
+        facade.restoreLastSession() // voltou à partida
+        assertTrue(facade.gameActive.value, "a sessão salva ficou inacessível depois de sair carregando")
+        assertEquals(2, facade.moves.value.size)
+    }
+
+    private suspend fun resumedFacade(engine: ChessEngine, sessions: InMemoryKeyValueStore): TrainingFacade = TrainingFacade(
+        random = Random(1), board = MockChessnutBoard(), engine = engine,
+        progress = LocalProgressRepository(InMemoryKeyValueStore()), sessions = SessionRepository(sessions),
+    ).also { it.setTeachMode(TeachMode.NEVER); it.initialize() }
+
+    /** Uma partida com dois lances salva (o processo "morreu" depois): e4 e o primeiro lance legal do motor. */
+    private suspend fun saveAGame(sessions: InMemoryKeyValueStore) {
+        val first = TrainingFacade(
+            random = Random(1), board = MockChessnutBoard(), engine = ProcessEngine().also { it.autoReply = true },
+            progress = LocalProgressRepository(InMemoryKeyValueStore()), sessions = SessionRepository(sessions),
+        )
+        first.setTeachMode(TeachMode.NEVER); first.initialize()
+        first.startGame(PlayerColor.WHITE, null)
+        first.simulateUci("e2e4")
+        first.pauseGame()
     }
 
     // AC-JOG-19 critério 3: a força nova do desafio do andar não religa o motor com o jogador fora; vale ao voltar.
