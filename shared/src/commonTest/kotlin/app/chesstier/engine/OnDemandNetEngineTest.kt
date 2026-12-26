@@ -9,6 +9,10 @@ import app.chesstier.chess.ChessGame
 import app.chesstier.chess.Move
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -404,5 +408,138 @@ class OnDemandNetEngineTest {
         assertEquals(listOf("maia/1500"), check.await())
         assertEquals(NetResult.Ready, analyst.await())
         assertEquals(1, source.fetches)
+    }
+
+    // AC-JOG-18: motor real mudo (lc0 vivo que nunca responde), rede baixada por outro e Wi-Fi que volta.
+    /** Engine whose process is alive but never answers; [stop] is what ends the wait, like killing the process. */
+    private class MuteEngine(val disk: FakeDisk? = null, val path: String = "", val muteStart: Boolean = false, val muteMove: Boolean = false) : ChessEngine {
+        var starts = 0; var stops = 0; var moves = 0
+        private fun badFile() = disk != null && disk.done[path]?.size != 10
+        override suspend fun start(settings: EngineSettings) { starts++; if (muteStart && (disk == null || badFile())) kotlinx.coroutines.awaitCancellation() }
+        override suspend fun stop() { stops++ }
+        override suspend fun bestMove(game: ChessGame): Move {
+            if (muteMove || badFile()) kotlinx.coroutines.awaitCancellation()
+            moves++; return game.legalMoves().first()
+        }
+        override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+    }
+
+    private val shortRun = kotlin.time.Duration.parse("5s")
+    private val startGame = ChessGame.fromFen(ChessGame.STARTING_FEN)
+
+    @Test fun realEngineThatNeverStartsFallsBackAfterTheStartTimeout() = runTest(timeout = shortRun) {
+        val real = MuteEngine(muteStart = true); val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null), cachedDisk()), this)
+        engine.start(MAIA_1500)
+        assertEquals(OnDemandNetEngine.START_TIMEOUT_MS, currentTime)
+        assertTrue(real.stops >= 1)
+        engine.bestMove(startGame)
+        assertEquals(1, light.moves)
+    }
+
+    @Test fun realEngineThatNeverAnswersTheMoveFallsBackAfterTheMoveTimeout() = runTest(timeout = shortRun) {
+        val real = MuteEngine(muteMove = true); val light = RecordingEngine("light")
+        val settings = MAIA_1500.copy(movetimeMs = 2_000)
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null), cachedDisk()), this)
+        engine.start(settings)
+        val t0 = currentTime
+        engine.bestMove(startGame)
+        assertEquals(OnDemandNetEngine.MOVE_TIMEOUT_MS + 2_000, currentTime - t0)
+        assertEquals(1, light.moves)
+        assertTrue(real.stops >= 1)
+        engine.bestMove(startGame) // not retried and not waited for again
+        assertEquals(OnDemandNetEngine.MOVE_TIMEOUT_MS + 2_000, currentTime - t0)
+        assertEquals(2, light.moves)
+    }
+
+    @Test fun muteMaiaWithBadFileAndInternetIsDiscardedRedownloadedAndTheRealEngineTakesOver() = runTest(timeout = shortRun) {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = ByteArray(4) }
+        val real = MuteEngine(disk, MAIA_PATH, muteStart = true); val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = manifest()), disk), this)
+        engine.start(MAIA_1500)
+        engine.bestMove(startGame)
+        assertEquals(1, light.moves)
+        advanceUntilIdle()
+        assertTrue(goodBytes.contentEquals(disk.done[MAIA_PATH]))
+        engine.bestMove(startGame)
+        assertEquals(1, real.moves)
+    }
+
+    @Test fun muteMaiaWithoutInternetKeepsTheFileAndTheLightEnginePlays() = runTest(timeout = shortRun) {
+        val disk = FakeDisk().also { it.done[MAIA_PATH] = ByteArray(4) }
+        val real = MuteEngine(disk, MAIA_PATH, muteStart = true); val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(real, light, nets(FakeSource(manifest = null), disk), this)
+        engine.start(MAIA_1500)
+        engine.bestMove(startGame)
+        advanceUntilIdle()
+        assertNotNull(disk.done[MAIA_PATH])
+        assertEquals(1, light.moves)
+    }
+
+    @Test fun muteMaiaWithGoodFileDeletesNothingAndIsNotRestartedPerMove() = runTest(timeout = shortRun) {
+        val disk = cachedDisk()
+        val source = FakeSource(manifest = manifest())
+        val real = MuteEngine(muteStart = true); val light = RecordingEngine("light")
+        val engine = OnDemandNetEngine(real, light, nets(source, disk), this)
+        engine.start(MAIA_1500)
+        repeat(3) { engine.bestMove(startGame) }
+        advanceUntilIdle()
+        assertTrue(goodBytes.contentEquals(disk.done[MAIA_PATH]))
+        assertTrue(source.offsets.isEmpty())
+        assertEquals(1, real.starts)
+        assertEquals(3, light.moves)
+    }
+
+    @Test fun netDownloadedByAnotherLetsTheRealEngineTakeOverAndClearsTheNotice() = runTest(timeout = shortRun) {
+        val disk = FakeDisk().also { it.done[sfPath] = ByteArray(4) }
+        val real = NetReadingEngine(disk, sfPath); val light = RecordingEngine("light")
+        val messages = mutableListOf<String>()
+        val engine = sfEngine(real, light, nets(FakeSource(manifest = null), disk), this)
+        engine.setStatusListener { messages += it }
+        engine.start(sfSettings)
+        advanceUntilIdle() // truncated file deleted, no internet: retries end in OFFLINE
+        assertNull(disk.done[sfPath])
+        assertEquals(OnDemandNetEngine.OFFLINE, messages.last())
+        disk.done[sfPath] = goodBytes // the analyst downloaded it when the internet came back
+        engine.bestMove(startGame)
+        assertEquals(1, real.moves)
+        assertEquals(OnDemandNetEngine.READY, messages.last())
+    }
+
+    @Test fun missingNetAfterNoWifiIsRetriedOnTheNextMoveWithoutBlockingOrDoubleDownload() = runTest(timeout = shortRun) {
+        var onWifi = false
+        val source = FakeSource(manifest = manifest())
+        val real = RecordingEngine("real"); val light = RecordingEngine("light")
+        val messages = mutableListOf<String>()
+        val engine = OnDemandNetEngine(real, light, EngineNets(source, FakeDisk(), { true }, { onWifi }), this)
+        engine.setStatusListener { messages += it }
+        engine.start(MAIA_1500)
+        advanceUntilIdle()
+        assertEquals(OnDemandNetEngine.WAITING_WIFI, messages.last())
+        engine.bestMove(startGame); advanceUntilIdle() // still no Wi-Fi: no download, notice not repeated
+        assertEquals(1, messages.count { it == OnDemandNetEngine.WAITING_WIFI })
+        onWifi = true
+        engine.bestMove(startGame); engine.bestMove(startGame) // the move does not wait; two moves do not start two downloads
+        assertEquals(3, light.moves)
+        advanceUntilIdle()
+        assertEquals(1, source.offsets.size)
+        engine.bestMove(startGame)
+        assertEquals(1, real.moves)
+        assertEquals(OnDemandNetEngine.READY, messages.last())
+    }
+
+    @Test fun leavingTheGameWithAMuteEngineDoesNotHangAndIsNotAnEngineFailure() = runTest(timeout = shortRun) {
+        val real = MuteEngine(muteMove = true)
+        val logs = mutableListOf<String>()
+        val engine = OnDemandNetEngine(real, RecordingEngine("light"), nets(FakeSource(manifest = null), cachedDisk()), this, log = { logs += it })
+        engine.start(MAIA_1500)
+        val move = launch { engine.bestMove(startGame) }
+        runCurrent()
+        move.cancelAndJoin()
+        assertTrue(move.isCancelled)
+        assertTrue(logs.none { "falhou" in it }, logs.toString())
+        engine.stop()
+        advanceUntilIdle()
+        assertTrue(real.stops >= 1)
     }
 }

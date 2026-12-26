@@ -1,0 +1,93 @@
+package app.chesstier.engine
+
+import app.chesstier.assets.FakeDisk
+import app.chesstier.assets.FakeSource
+import app.chesstier.chess.ChessGame
+import app.chesstier.chess.Move
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** Engine like `ProcessChessEngine`: a thread blocked in a read that ignores coroutine cancellation; only [stop] (killing the process) frees it. */
+private class BlockingEngine(val blockStart: Boolean, val blockMove: Boolean) : ChessEngine {
+    private val released = CountDownLatch(1)
+    val exited = CountDownLatch(1)
+    @Volatile var stops = 0
+    @Volatile var freedByWatchdog = false
+    private fun blockUntilKilled() {
+        // Safety net so a test without the fix fails instead of hanging the build: frees the read after 15 s and says so.
+        val watchdog = Thread { if (!released.await(15, TimeUnit.SECONDS)) { freedByWatchdog = true; released.countDown() } }.apply { isDaemon = true; start() }
+        try { released.await() } finally { exited.countDown(); watchdog.interrupt() } // no interrupt handling: not cancellable
+    }
+    override suspend fun start(settings: EngineSettings) { if (blockStart) blockUntilKilled() }
+    override suspend fun stop() { stops++; released.countDown() }
+    override suspend fun bestMove(game: ChessGame): Move { if (blockMove) blockUntilKilled(); return game.legalMoves().first() }
+    override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+}
+
+private class Light : ChessEngine {
+    var moves = 0
+    override suspend fun start(settings: EngineSettings) {}
+    override suspend fun stop() {}
+    override suspend fun bestMove(game: ChessGame): Move { moves++; return game.legalMoves().first() }
+    override suspend fun analyse(game: ChessGame, depth: Int) = EngineAnalysis(0, emptyList())
+}
+
+private const val MAIA_PATH = "v1/engines/maia/maia-1500.pb.gz"
+
+// AC-JOG-18: o lc0 mudo bloqueia uma thread de verdade (readLine); o limite de tempo tem que soltá-la matando o motor.
+@OptIn(ExperimentalCoroutinesApi::class)
+class OnDemandNetEngineBlockingTest {
+    private val settings = EngineSettings(kind = EngineKind.HUMAN_MAIA, maiaRatingBin = 1500)
+    private fun cached() = FakeDisk().also { it.done[MAIA_PATH] = "0123456789".encodeToByteArray() }
+    private fun nets(disk: FakeDisk) = EngineNets(FakeSource(manifest = null), disk, { false }, { true })
+    private fun CoroutineScope.engine(real: ChessEngine, light: ChessEngine) =
+        OnDemandNetEngine(real, light, nets(cached()), this, engineContext = Dispatchers.Default)
+
+    @Test fun blockedStartIsCutByTheTimeoutAndItsThreadIsReleased() = runTest {
+        val real = BlockingEngine(blockStart = true, blockMove = false); val light = Light()
+        val engine = engine(real, light)
+        engine.start(settings)
+        assertEquals(OnDemandNetEngine.START_TIMEOUT_MS, testScheduler.currentTime)
+        assertTrue(real.exited.await(5, TimeUnit.SECONDS), "thread still blocked after stop()")
+        assertFalse(real.freedByWatchdog, "only stop() may free the read")
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves)
+    }
+
+    @Test fun blockedMoveIsCutByTheTimeoutAndTheLightEngineAnswers() = runTest {
+        val real = BlockingEngine(blockStart = false, blockMove = true); val light = Light()
+        val engine = engine(real, light)
+        engine.start(settings)
+        engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN))
+        assertEquals(1, light.moves)
+        assertTrue(real.exited.await(5, TimeUnit.SECONDS), "thread still blocked after stop()")
+        assertFalse(real.freedByWatchdog, "only stop() may free the read")
+        assertTrue(real.stops >= 1)
+    }
+
+    @Test fun leavingTheGameDoesNotWaitForTheBlockedReadAndStopFreesTheThread() = runTest {
+        val real = BlockingEngine(blockStart = false, blockMove = true)
+        val engine = engine(real, Light())
+        engine.start(settings)
+        val move = launch(Dispatchers.Default) { engine.bestMove(ChessGame.fromFen(ChessGame.STARTING_FEN)) }
+        Thread.sleep(200) // let the call reach the blocked read
+        val t0 = System.nanoTime()
+        move.cancelAndJoin() // returns although the read never does
+        assertTrue((System.nanoTime() - t0) < TimeUnit.SECONDS.toNanos(5), "cancel waited for the blocked read")
+        assertFalse(real.exited.await(100, TimeUnit.MILLISECONDS))
+        engine.stop()
+        assertTrue(real.exited.await(5, TimeUnit.SECONDS), "thread still blocked after stop()")
+        assertFalse(real.freedByWatchdog, "only stop() may free the read")
+    }
+}

@@ -21,6 +21,8 @@ class OnDemandNetEngine(
     private val keysFor: (EngineSettings) -> List<String> = ::netKeysFor,
     /** Estado da rede no logcat (tag [ENGINE_LOG_TAG]): o QA lê aqui por que a análise não veio (#839). */
     private val log: (String) -> Unit = { logInfo(it, ENGINE_LOG_TAG) },
+    /** Where the calls to [real] run (they may block a thread). Default: the dispatcher of [scope]. */
+    private val engineContext: kotlin.coroutines.CoroutineContext = kotlin.coroutines.EmptyCoroutineContext,
 ) : ChessEngine {
     private var status: (String) -> Unit = {}
     private var settings = EngineSettings()
@@ -144,6 +146,12 @@ class OnDemandNetEngine(
         const val ENGINE_LOG_TAG = "ChessTier/Engine"
         const val MAX_DOWNLOAD_ATTEMPTS = 4
         const val RETRY_BASE_DELAY_MS = 2_000L
+        /** Time the real engine has to start (the good Maia took up to 25 s on a slow emulator, counting the start). */
+        const val START_TIMEOUT_MS = 30_000L
+        /** Time for a move, on top of the engine's own movetime. */
+        const val MOVE_TIMEOUT_MS = 30_000L
+        /** Time for an analysis by the opponent engine (depth-bound, so no movetime to add): long enough not to cut a legit deep one. */
+        const val ANALYSE_TIMEOUT_MS = 120_000L
         const val DOWNLOADING = "Baixando a rede do nível… você já pode jogar."
         const val READY = "Rede pronta."
         const val WAITING_WIFI = "Sem Wi-Fi: jogando com o motor básico. Para baixar a rede do nível em dados móveis, mude em Opções."
