@@ -109,6 +109,24 @@ class OpeningHistoryTest {
         assertEquals(4, s.lastLeftMove)
     }
 
+    @Test fun `AC-ACA-27 the strongest reason is leaving the book, then losing, else none`() {
+        // Left the book (and lost): the reason is the exit, at the move of the latest one.
+        assertEquals(SuggestionReason.LeftBook(4), suggest(record("$MAIN_PGN 4. d4", "0-1"), record(MAIN_PGN, "0-1"), record(MAIN_PGN))?.reason)
+        // Only losses: counted in the suggested line.
+        assertEquals(SuggestionReason.Losses(1), suggest(record(MAIN_PGN, "0-1"), record(MAIN_PGN), record(MAIN_PGN))?.reason)
+        assertEquals(SuggestionReason.Losses(2), suggest(record(MAIN_PGN, "0-1"), record(MAIN_PGN, "0-1"), record(MAIN_PGN))?.reason)
+        // Played a lot, never lost, never left: nothing to say beyond the count.
+        assertNull(suggest(record(MAIN_PGN), record(MAIN_PGN), record(MAIN_PGN))?.reason)
+    }
+
+    @Test fun `AC-ACA-27 the reason is about the suggested line, not the whole opening`() {
+        // Pianissimo is lost twice, the main line never: the opening has 2 losses but the main line has none to claim.
+        val s = assertNotNull(suggest(record(PIANISSIMO_PGN, "0-1"), record(PIANISSIMO_PGN, "0-1"), record(MAIN_PGN)))
+        assertEquals("pianissimo", s.lineId)
+        assertEquals(SuggestionReason.Losses(2), s.reason)
+        assertEquals(3, s.playedInOpening)
+    }
+
     @Test fun `AC-ACA-27 a variant is suggested by its own lineId`() {
         val s = assertNotNull(suggest(record(PIANISSIMO_PGN, "0-1"), record(PIANISSIMO_PGN, "0-1"), record(MAIN_PGN, "1-0")))
         assertEquals("pianissimo", s.lineId)

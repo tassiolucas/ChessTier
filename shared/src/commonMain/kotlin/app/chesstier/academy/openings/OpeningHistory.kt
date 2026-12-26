@@ -48,7 +48,17 @@ data class OpeningSuggestion(
     val lost: Int,
     val leftBook: Int,
     val lastLeftMove: Int?,
-)
+) {
+    /** The one reason shown for this line: leaving the book (the move of the latest exit) beats losing; null when it has neither. */
+    val reason: SuggestionReason?
+        get() = lastLeftMove?.let { SuggestionReason.LeftBook(it) } ?: lost.takeIf { it > 0 }?.let { SuggestionReason.Losses(it) }
+}
+
+/** Why a line is suggested, in what the history proves about that line alone. */
+sealed interface SuggestionReason {
+    data class LeftBook(val move: Int) : SuggestionReason
+    data class Losses(val count: Int) : SuggestionReason
+}
 
 /**
  * Reads the player's local game history as openings and picks the line to train next. Pure and deterministic: the same games,
@@ -143,7 +153,7 @@ object OpeningHistory {
         val inOpening = HashMap<String, Int>()
         games.forEachIndexed { i, game ->
             val place = placeOf(game, packs) ?: return@forEachIndexed
-            inOpening.merge(place.pack.id, 1, Int::plus)
+            inOpening[place.pack.id] = (inOpening[place.pack.id] ?: 0) + 1
             val t = tallies.getOrPut(Triple(place.pack.id, place.lineId, game.color)) { Tally(place.pack, place.lineId, game.color) }
             val w = WINDOW - i
             val lost = game.outcome == MatchOutcome.LOSS

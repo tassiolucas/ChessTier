@@ -40,6 +40,7 @@ import app.chesstier.academy.AcademyAreaId
 import app.chesstier.academy.AcademyCard
 import app.chesstier.academy.AcademyHomeState
 import app.chesstier.academy.openings.OpeningSuggestion
+import app.chesstier.academy.openings.SuggestionReason
 import app.chesstier.academy.AcademyResume
 import app.chesstier.resources.Res
 import app.chesstier.resources.academy_home_card_endgames_body
@@ -61,7 +62,8 @@ import app.chesstier.resources.academy_home_eyebrow
 import app.chesstier.academy.tutorBandLabel
 import app.chesstier.resources.academy_history_button
 import app.chesstier.resources.academy_history_left
-import app.chesstier.resources.academy_history_lost
+import app.chesstier.resources.academy_history_loss_many
+import app.chesstier.resources.academy_history_loss_one
 import app.chesstier.resources.academy_history_overline
 import app.chesstier.resources.academy_history_played
 import app.chesstier.resources.academy_home_recommended
@@ -140,9 +142,13 @@ private fun ContinueCard(resume: AcademyResume, onContinue: (AcademyResume) -> U
 @Composable
 private fun SuggestionCard(suggestion: OpeningSuggestion, onTrain: (OpeningSuggestion) -> Unit) {
     val details = buildList {
-        add(stringResource(Res.string.academy_history_played, suggestion.title, suggestion.playedInOpening, suggestion.window))
-        if (suggestion.lost > 0) add(stringResource(Res.string.academy_history_lost, suggestion.lost))
-        suggestion.lastLeftMove?.let { add(stringResource(Res.string.academy_history_left, suggestion.leftBook, it)) }
+        add(stringResource(Res.string.academy_history_played, suggestion.playedInOpening, suggestion.window))
+        when (val reason = suggestion.reason) {
+            is SuggestionReason.LeftBook -> add(stringResource(Res.string.academy_history_left, reason.move))
+            is SuggestionReason.Losses ->
+                add(if (reason.count == 1) stringResource(Res.string.academy_history_loss_one) else stringResource(Res.string.academy_history_loss_many, reason.count))
+            null -> {}
+        }
     }
     ActionCard(
         stringResource(Res.string.academy_history_overline),
