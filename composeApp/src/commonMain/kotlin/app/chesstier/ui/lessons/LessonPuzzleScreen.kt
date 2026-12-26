@@ -163,7 +163,10 @@ private fun LessonPuzzleBody(facade: TrainingFacade, trail: TutorLessons, stop: 
         if (unavailable || (run == null && !advancing && !working)) {
             TitleLine()
             Text(stringResource(Res.string.lesson_puzzle_unavailable), Modifier.testTag("lesson-puzzle-unavailable"), color = ChessTier.colors.support)
-            DsButton(stringResource(Res.string.lesson_puzzle_retry), { retry++ }, Modifier.testTag("lesson-puzzle-retry"))
+            // Redo: the effect skips a done stop, so the retry reopens through the redo path (restart = false keeps the count and the stars).
+            // The notice stays until the position opens; it is cleared only on success, so it never blinks.
+            val onRetry = { if (redoIndex != null) scope.launch { if (facade.startLessonRedo(stop, trail, restart = false)) unavailable = false } else retry++ }
+            DsButton(stringResource(Res.string.lesson_puzzle_retry), { onRetry() }, Modifier.testTag("lesson-puzzle-retry"))
             return@BoardColumn
         }
         val shown = redoIndex?.plus(1) ?: (progress.positionsSolved + if (run?.solved == true && mounted) 0 else 1)

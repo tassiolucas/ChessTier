@@ -148,6 +148,26 @@ class LessonPuzzleUnavailableTest {
     }
 
     /**
+     * AC-AUL-36 (#1023): lição já concluída, "Refazer a lição" aberto e a posição some. "Tentar de novo" tem de reabrir a
+     * posição pelo caminho do refazer (nada contado) e o aviso sai; antes, o botão só fazia retry++ e o efeito pulava tudo.
+     */
+    @Test fun redoPositionThatVanishedOffersRetryAndReopens() = runScreenTest {
+        val progress = app.chesstier.data.InMemoryProgressRepository()
+        runBlocking { progress.saveLessonProgress(trail.tutorId, LessonProgress(completed = stops[0].number)) }
+        val facade = TrainingFacade(board = MockChessnutBoard(), random = Random(1), progress = progress, puzzleBankLoader = createPuzzleBankLoader(), lessonPacks = { readLessonPack(it) })
+        runBlocking { facade.initialize(); facade.completeFirstSteps() }
+        setContent { ChessTierTheme(night = false) { PaperBackground { LessonPuzzleScreen(facade, trail, stops[0]) {} } } }
+        check(await(90_000) { onAllNodes(androidx.compose.ui.test.hasText("Refazer a lição")).fetchSemanticsNodes().isNotEmpty() }) { "review screen must offer the redo; ${screenState(facade)}" }
+        onNodeWithText("Refazer a lição").performClick()
+        check(await(90_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the redo must open a position; ${screenState(facade)}" }
+        runBlocking { facade.endPuzzle() }
+        check(await(5_000) { count("lesson-puzzle-retry") == 1 }) { "position gone: the screen must offer the retry; ${screenState(facade)}" }
+        onNodeWithTag("lesson-puzzle-retry").performClick()
+        check(await(30_000) { count(PUZZLE_BOARD_TAG) == 1 }) { "the retry must reopen the position in the redo; ${screenState(facade)}" }
+        check(count("lesson-puzzle-retry") == 0 && count("lesson-puzzle-unavailable") == 0 && facade.puzzleRun.value != null)
+    }
+
+    /**
      * AC-AUL-36 (#1023): the normal step "Próxima posição" ends one run and opens the next; in between the screen must
      * not flash the unavailable notice or the retry button, frame by frame, and the next position opens.
      */
